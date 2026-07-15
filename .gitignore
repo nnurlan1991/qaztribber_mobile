@@ -1,0 +1,26 @@
+# Gradle files
+.gradle/
+build/
+android_app/build/
+android_app/app/build/
+android_app/.gradle/
+android_app/local.properties
+
+# ONNX Models (Too large for GitHub standard limit of 100MB)
+android_app/app/src/main/assets/*.onnx
+exported_models/
+
+# Python files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temp files
+temp/
+tmp/
