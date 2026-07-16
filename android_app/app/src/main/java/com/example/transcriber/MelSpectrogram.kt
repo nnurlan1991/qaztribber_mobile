@@ -2,7 +2,6 @@ package com.example.transcriber
 
 import android.content.Context
 import org.json.JSONArray
-import java.io.BufferedReader
 import java.io.InputStreamReader
 
 class MelSpectrogram(private val context: Context) {
@@ -34,25 +33,22 @@ class MelSpectrogram(private val context: Context) {
         }
     }
 
-    fun loadFilters(vocabFileName: String = "mel_filters.json") {
-        try {
-            context.assets.open(vocabFileName).use { inputStream ->
-                BufferedReader(InputStreamReader(inputStream, "UTF-8")).use { reader ->
-                    val content = reader.readText()
-                    val jsonArray = JSONArray(content)
-                    val filters = Array(nFreqs) { FloatArray(nMels) }
-                    for (f in 0 until nFreqs) {
-                        val rowArray = jsonArray.getJSONArray(f)
-                        for (m in 0 until nMels) {
-                            filters[f][m] = rowArray.getDouble(m).toFloat()
-                        }
-                    }
-                    melFilters = filters
+    fun loadFilters(fileName: String = "mel_filters.json"): Boolean = try {
+        context.assets.open(fileName).use { inputStream ->
+            InputStreamReader(inputStream, Charsets.UTF_8).use { reader ->
+                val source = JSONArray(reader.readText())
+                require(source.length() == nFreqs) { "Некорректный mel-фильтр" }
+                melFilters = Array(nFreqs) { frequency ->
+                    val row = source.getJSONArray(frequency)
+                    require(row.length() == nMels) { "Некорректный mel-фильтр" }
+                    FloatArray(nMels) { mel -> row.getDouble(mel).toFloat() }
                 }
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
+        true
+    } catch (_: Exception) {
+        melFilters = null
+        false
     }
 
     fun extractFeatures(audioData: FloatArray): FlatSpectrogram? {
@@ -72,20 +68,14 @@ class MelSpectrogram(private val context: Context) {
         for (t in 0 until seqLen) {
             val offset = t * hopLength
 
-            // 1. Apply Hann Window
-            val windowed = FloatArray(winLength)
-            for (n in 0 until winLength) {
-                windowed[n] = audioData[offset + n] * hannWindow[n]
-            }
-
-            // 2. Compute DFT (Power Spectrogram)
+            // Compute DFT directly from the windowed samples; avoids one allocation per frame.
             for (k in 0 until nFreqs) {
                 var real = 0f
                 var imag = 0f
                 val cosRow = dftCos[k]
                 val sinRow = dftSin[k]
                 for (n in 0 until winLength) {
-                    val wVal = windowed[n]
+                    val wVal = audioData[offset + n] * hannWindow[n]
                     real += wVal * cosRow[n]
                     imag -= wVal * sinRow[n]
                 }

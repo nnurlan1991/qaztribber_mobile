@@ -7,6 +7,9 @@ class CTCDecoder(private val vocab: List<String>) {
         // logits shape: [Time, VocabSize + 1]
         val timeSteps = logits.size
         if (timeSteps == 0) return ""
+        require(logits.all { it.size == vocab.size + 1 }) {
+            "Размер словаря не соответствует выходу ONNX-модели"
+        }
 
         val indices = IntArray(timeSteps)
         for (t in 0 until timeSteps) {

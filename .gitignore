@@ -8,7 +8,15 @@ android_app/local.properties
 
 # ONNX Models (Too large for GitHub standard limit of 100MB)
 android_app/app/src/main/assets/*.onnx
+assets/*.onnx
 exported_models/
+
+# Virtual envs and tooling
+.venv/
+.agents/
+.claude/
+.opencode/
+skills-lock.json
 
 # Python files
 __pycache__/

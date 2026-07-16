@@ -1,0 +1,2921 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "hyperedges": [
+      {
+        "id": "asr_pipeline_flow",
+        "label": "ASR Pipeline: Mic \u2192 MelSpectrogram \u2192 GigaAMEngine \u2192 CTCDecoder",
+        "nodes": [
+          "transcriber_microphonerecorder",
+          "transcriber_melspectrogram",
+          "transcriber_gigaamengine",
+          "transcriber_ctcdecoder"
+        ],
+        "relation": "participate_in",
+        "confidence": "INFERRED",
+        "confidence_score": 0.95,
+        "source_file": "CLAUDE.md"
+      },
+      {
+        "id": "background_recording_arch",
+        "label": "Background Recording Architecture",
+        "nodes": [
+          "transcriber_recordingcontroller",
+          "transcriber_recordingservice",
+          "transcriber_microphonerecorder"
+        ],
+        "relation": "form",
+        "confidence": "INFERRED",
+        "confidence_score": 0.95,
+        "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt"
+      },
+      {
+        "id": "model_conversion_pipeline",
+        "label": "Model Conversion Pipeline",
+        "nodes": [
+          "convert_gigaam_endtoendgigaam",
+          "convert_gigaam_validate_android_model",
+          "concept_onnx_int8_quantization",
+          "concept_android_safe_quantization"
+        ],
+        "relation": "participate_in",
+        "confidence": "INFERRED",
+        "confidence_score": 0.85,
+        "source_file": "convert_gigaam.py"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "label": "convert_gigaam.py",
+      "file_type": "code",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L1",
+      "community": 2,
+      "norm_label": "convert_gigaam.py",
+      "id": "convert_gigaam_py"
+    },
+    {
+      "label": ".__init__()",
+      "file_type": "code",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L12",
+      "community": 2,
+      "norm_label": ".__init__()",
+      "id": "qaztribber_mobile_convert_gigaam_endtoendgigaam_init"
+    },
+    {
+      "label": ".forward()",
+      "file_type": "code",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L19",
+      "community": 2,
+      "norm_label": ".forward()",
+      "id": "qaztribber_mobile_convert_gigaam_endtoendgigaam_forward"
+    },
+    {
+      "label": "export_e2e_onnx()",
+      "file_type": "code",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L27",
+      "community": 2,
+      "norm_label": "export_e2e_onnx()",
+      "id": "qaztribber_mobile_convert_gigaam_export_e2e_onnx"
+    },
+    {
+      "label": "main()",
+      "file_type": "code",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L71",
+      "community": 2,
+      "norm_label": "main()",
+      "id": "qaztribber_mobile_convert_gigaam_main"
+    },
+    {
+      "label": "build.gradle.kts",
+      "file_type": "code",
+      "source_file": "android_app/build.gradle.kts",
+      "source_location": "L1",
+      "community": 8,
+      "norm_label": "build.gradle.kts",
+      "id": "android_app_build_gradle_kts"
+    },
+    {
+      "label": "settings.gradle.kts",
+      "file_type": "code",
+      "source_file": "android_app/settings.gradle.kts",
+      "source_location": "L1",
+      "community": 9,
+      "norm_label": "settings.gradle.kts",
+      "id": "android_app_settings_gradle_kts"
+    },
+    {
+      "label": ".decodeAndResample()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L13",
+      "community": 3,
+      "norm_label": ".decodeandresample()",
+      "id": "transcriber_audioprocessor_audioprocessor_decodeandresample"
+    },
+    {
+      "label": ".resample()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L129",
+      "community": 3,
+      "norm_label": ".resample()",
+      "id": "transcriber_audioprocessor_audioprocessor_resample"
+    },
+    {
+      "label": ".onCreate()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L56",
+      "community": 4,
+      "norm_label": ".oncreate()",
+      "id": "transcriber_mainactivity_mainactivity_oncreate"
+    },
+    {
+      "label": ".onDestroy()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L88",
+      "community": 4,
+      "norm_label": ".ondestroy()",
+      "id": "transcriber_mainactivity_mainactivity_ondestroy"
+    },
+    {
+      "label": "TranscriberApp()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L94",
+      "community": 0,
+      "norm_label": "transcriberapp()",
+      "id": "transcriber_mainactivity_transcriberapp"
+    },
+    {
+      "label": "ModelTabButton()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L454",
+      "community": 0,
+      "norm_label": "modeltabbutton()",
+      "id": "transcriber_mainactivity_modeltabbutton"
+    },
+    {
+      "label": "RecordButton()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L478",
+      "community": 0,
+      "norm_label": "recordbutton()",
+      "id": "transcriber_mainactivity_recordbutton"
+    },
+    {
+      "label": "runInference()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L518",
+      "community": 0,
+      "norm_label": "runinference()",
+      "id": "transcriber_mainactivity_runinference"
+    },
+    {
+      "label": "transcribeAudioFile()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L534",
+      "community": 0,
+      "norm_label": "transcribeaudiofile()",
+      "id": "transcriber_mainactivity_transcribeaudiofile"
+    },
+    {
+      "label": ".loadModel()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L18",
+      "community": 1,
+      "norm_label": ".loadmodel()",
+      "id": "transcriber_gigaamengine_gigaamengine_loadmodel"
+    },
+    {
+      "label": ".close()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L87",
+      "community": 1,
+      "norm_label": ".close()",
+      "id": "transcriber_gigaamengine_gigaamengine_close"
+    },
+    {
+      "label": ".startRecording()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt",
+      "source_location": "L27",
+      "community": 5,
+      "norm_label": ".startrecording()",
+      "id": "transcriber_microphonerecorder_microphonerecorder_startrecording"
+    },
+    {
+      "label": ".stopRecording()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt",
+      "source_location": "L65",
+      "community": 5,
+      "norm_label": ".stoprecording()",
+      "id": "transcriber_microphonerecorder_microphonerecorder_stoprecording"
+    },
+    {
+      "label": ".loadFilters()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
+      "source_location": "L37",
+      "community": 6,
+      "norm_label": ".loadfilters()",
+      "id": "transcriber_melspectrogram_melspectrogram_loadfilters"
+    },
+    {
+      "label": ".extractFeatures()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
+      "source_location": "L58",
+      "community": 6,
+      "norm_label": ".extractfeatures()",
+      "id": "transcriber_melspectrogram_melspectrogram_extractfeatures"
+    },
+    {
+      "label": "FlatSpectrogram",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
+      "source_location": "L116",
+      "community": 6,
+      "norm_label": "flatspectrogram",
+      "id": "transcriber_melspectrogram_flatspectrogram"
+    },
+    {
+      "label": ".decode()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/CTCDecoder.kt",
+      "source_location": "L6",
+      "community": 1,
+      "norm_label": ".decode()",
+      "id": "transcriber_ctcdecoder_ctcdecoder_decode"
+    },
+    {
+      "label": "GigaAM-Multilingual Mobile ASR",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 7,
+      "norm_label": "gigaam-multilingual mobile asr",
+      "id": "readme_qaztribber_mobile"
+    },
+    {
+      "label": "gigaam_200m_int8.onnx",
+      "file_type": "code",
+      "source_file": "README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 7,
+      "norm_label": "gigaam_200m_int8.onnx",
+      "id": "readme_gigaam_200m_int8"
+    },
+    {
+      "label": "Android App Assets",
+      "file_type": "code",
+      "source_file": "README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 7,
+      "norm_label": "android app assets",
+      "id": "readme_android_assets"
+    },
+    {
+      "label": "vocab.json",
+      "file_type": "code",
+      "source_file": "README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 7,
+      "norm_label": "vocab.json",
+      "id": "readme_vocab_json"
+    },
+    {
+      "label": "mel_filters.json",
+      "file_type": "code",
+      "source_file": "README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 7,
+      "norm_label": "mel_filters.json",
+      "id": "readme_mel_filters_json"
+    },
+    {
+      "label": "ONNX INT8 Quantization",
+      "file_type": "rationale",
+      "source_file": "\u041f\u043b\u0430\u043d_\u0420\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0410\u0433\u0435\u043d\u0442\u0430\u043c.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 2,
+      "norm_label": "onnx int8 quantization",
+      "id": "\u043f\u043b\u0430\u043d_\u0440\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0430\u0433\u0435\u043d\u0442\u0430\u043c_onnx_int8_quantization"
+    },
+    {
+      "label": "CTCDecoder.kt",
+      "file_type": "code",
+      "source_file": "\u041f\u043b\u0430\u043d_\u0420\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0410\u0433\u0435\u043d\u0442\u0430\u043c.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 1,
+      "norm_label": "ctcdecoder.kt",
+      "id": "\u043f\u043b\u0430\u043d_\u0440\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0430\u0433\u0435\u043d\u0442\u0430\u043c_ctc_decoder"
+    },
+    {
+      "label": "SpeechToTextScreen.kt",
+      "file_type": "code",
+      "source_file": "\u041f\u043b\u0430\u043d_\u0420\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0410\u0433\u0435\u043d\u0442\u0430\u043c.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 1,
+      "norm_label": "speechtotextscreen.kt",
+      "id": "\u043f\u043b\u0430\u043d_\u0440\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0430\u0433\u0435\u043d\u0442\u0430\u043c_speech_to_text_screen"
+    },
+    {
+      "label": "SpeechViewModel.kt",
+      "file_type": "code",
+      "source_file": "\u041f\u043b\u0430\u043d_\u0420\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0410\u0433\u0435\u043d\u0442\u0430\u043c.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 1,
+      "norm_label": "speechviewmodel.kt",
+      "id": "\u043f\u043b\u0430\u043d_\u0440\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0430\u0433\u0435\u043d\u0442\u0430\u043c_speech_view_model"
+    },
+    {
+      "label": "GigaAM-Multilingual",
+      "file_type": "rationale",
+      "source_file": "\u043f\u0440\u043e\u043c\u043f\u0442.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 1,
+      "norm_label": "gigaam-multilingual",
+      "id": "\u043f\u0440\u043e\u043c\u043f\u0442_gigaam_multilingual"
+    },
+    {
+      "label": "onnxruntime",
+      "file_type": "code",
+      "source_file": "requirements.txt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 2,
+      "norm_label": "onnxruntime",
+      "id": "requirements_onnxruntime"
+    },
+    {
+      "label": "torch",
+      "file_type": "code",
+      "source_file": "requirements.txt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 2,
+      "norm_label": "torch",
+      "id": "requirements_torch"
+    },
+    {
+      "label": "torchaudio",
+      "file_type": "code",
+      "source_file": "requirements.txt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "community": 2,
+      "norm_label": "torchaudio",
+      "id": "requirements_torchaudio"
+    },
+    {
+      "label": "Fail conversion early if it produced an operator absent from ORT Android.",
+      "file_type": "rationale",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L77",
+      "id": "qaztribber_mobile_convert_gigaam_rationale_77",
+      "community": 2,
+      "norm_label": "fail conversion early if it produced an operator absent from ort android."
+    },
+    {
+      "label": "AudioInfo",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L17",
+      "id": "transcriber_audioprocessor_audioinfo",
+      "community": 3,
+      "norm_label": "audioinfo"
+    },
+    {
+      "label": ".inspectAudio()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L23",
+      "id": "transcriber_audioprocessor_audioprocessor_inspectaudio",
+      "community": 3,
+      "norm_label": ".inspectaudio()"
+    },
+    {
+      "label": ".decodePcm()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L127",
+      "id": "transcriber_audioprocessor_audioprocessor_decodepcm",
+      "community": 3,
+      "norm_label": ".decodepcm()"
+    },
+    {
+      "label": ".getIntegerOrDefault()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L157",
+      "id": "transcriber_audioprocessor_audioprocessor_getintegerordefault",
+      "community": 3,
+      "norm_label": ".getintegerordefault()"
+    },
+    {
+      "label": ".getLongOrDefault()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L158",
+      "id": "transcriber_audioprocessor_audioprocessor_getlongordefault",
+      "community": 3,
+      "norm_label": ".getlongordefault()"
+    },
+    {
+      "label": "AudioProcessingException",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L160",
+      "id": "transcriber_audioprocessor_audioprocessingexception",
+      "community": 3,
+      "norm_label": "audioprocessingexception"
+    },
+    {
+      "label": "FloatCollector",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L162",
+      "id": "transcriber_audioprocessor_floatcollector",
+      "community": 3,
+      "norm_label": "floatcollector"
+    },
+    {
+      "label": ".add()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L165",
+      "id": "transcriber_audioprocessor_floatcollector_add",
+      "community": 3,
+      "norm_label": ".add()"
+    },
+    {
+      "label": ".toArray()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L166",
+      "id": "transcriber_audioprocessor_floatcollector_toarray",
+      "community": 3,
+      "norm_label": ".toarray()"
+    },
+    {
+      "label": "QaztribberTheme()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L129",
+      "id": "transcriber_mainactivity_qaztribbertheme",
+      "community": 0,
+      "norm_label": "qaztribbertheme()"
+    },
+    {
+      "label": "HomeScreen()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L399",
+      "id": "transcriber_mainactivity_homescreen",
+      "community": 0,
+      "norm_label": "homescreen()"
+    },
+    {
+      "label": "HeaderRow()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L484",
+      "id": "transcriber_mainactivity_headerrow",
+      "community": 0,
+      "norm_label": "headerrow()"
+    },
+    {
+      "label": "OfflinePanel()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L509",
+      "id": "transcriber_mainactivity_offlinepanel",
+      "community": 0,
+      "norm_label": "offlinepanel()"
+    },
+    {
+      "label": "SectionCard()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L552",
+      "id": "transcriber_mainactivity_sectioncard",
+      "community": 0,
+      "norm_label": "sectioncard()"
+    },
+    {
+      "label": "AudioSection()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L577",
+      "id": "transcriber_mainactivity_audiosection",
+      "community": 0,
+      "norm_label": "audiosection()"
+    },
+    {
+      "label": "PendingFileCard()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L612",
+      "id": "transcriber_mainactivity_pendingfilecard",
+      "community": 0,
+      "norm_label": "pendingfilecard()"
+    },
+    {
+      "label": "LanguageSection()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L662",
+      "id": "transcriber_mainactivity_languagesection",
+      "community": 0,
+      "norm_label": "languagesection()"
+    },
+    {
+      "label": "LanguageChip()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L672",
+      "id": "transcriber_mainactivity_languagechip",
+      "community": 0,
+      "norm_label": "languagechip()"
+    },
+    {
+      "label": "PrimaryAction()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L689",
+      "id": "transcriber_mainactivity_primaryaction",
+      "community": 0,
+      "norm_label": "primaryaction()"
+    },
+    {
+      "label": "TextSection()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L714",
+      "id": "transcriber_mainactivity_textsection",
+      "community": 0,
+      "norm_label": "textsection()"
+    },
+    {
+      "label": "TextActionButton()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L764",
+      "id": "transcriber_mainactivity_textactionbutton",
+      "community": 0,
+      "norm_label": "textactionbutton()"
+    },
+    {
+      "label": "SettingsScreen()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L777",
+      "id": "transcriber_mainactivity_settingsscreen",
+      "community": 0,
+      "norm_label": "settingsscreen()"
+    },
+    {
+      "label": "SettingsLinkCard()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L807",
+      "id": "transcriber_mainactivity_settingslinkcard",
+      "community": 0,
+      "norm_label": "settingslinkcard()"
+    },
+    {
+      "label": "SettingsChoice()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L828",
+      "id": "transcriber_mainactivity_settingschoice",
+      "community": 0,
+      "norm_label": "settingschoice()"
+    },
+    {
+      "label": "Waveform()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L851",
+      "id": "transcriber_mainactivity_waveform",
+      "community": 0,
+      "norm_label": "waveform()"
+    },
+    {
+      "label": "modelName()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L890",
+      "id": "transcriber_mainactivity_modelname",
+      "community": 0,
+      "norm_label": "modelname()"
+    },
+    {
+      "label": "formatDuration()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L931",
+      "id": "transcriber_mainactivity_formatduration",
+      "community": 0,
+      "norm_label": "formatduration()"
+    },
+    {
+      "label": ".onBind()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L35",
+      "id": "transcriber_recordingservice_recordingservice_onbind",
+      "community": 4,
+      "norm_label": ".onbind()"
+    },
+    {
+      "label": ".onStartCommand()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L42",
+      "id": "transcriber_recordingservice_recordingservice_onstartcommand",
+      "community": 4,
+      "norm_label": ".onstartcommand()"
+    },
+    {
+      "label": ".startPulsing()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L59",
+      "id": "transcriber_recordingservice_recordingservice_startpulsing",
+      "community": 4,
+      "norm_label": ".startpulsing()"
+    },
+    {
+      "label": ".buildNotification()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L72",
+      "id": "transcriber_recordingservice_recordingservice_buildnotification",
+      "community": 4,
+      "norm_label": ".buildnotification()"
+    },
+    {
+      "label": ".createChannel()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L96",
+      "id": "transcriber_recordingservice_recordingservice_createchannel",
+      "community": 4,
+      "norm_label": ".createchannel()"
+    },
+    {
+      "label": ".loadVocabulary()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L78",
+      "id": "transcriber_gigaamengine_gigaamengine_loadvocabulary",
+      "community": 1,
+      "norm_label": ".loadvocabulary()"
+    },
+    {
+      "label": ".copyAssetToCache()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L90",
+      "id": "transcriber_gigaamengine_gigaamengine_copyassettocache",
+      "community": 1,
+      "norm_label": ".copyassettocache()"
+    },
+    {
+      "label": "ModelLoadResult",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L111",
+      "id": "transcriber_gigaamengine_modelloadresult",
+      "community": 1,
+      "norm_label": "modelloadresult"
+    },
+    {
+      "label": "Success",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L112",
+      "id": "transcriber_gigaamengine_success",
+      "community": 1,
+      "norm_label": "success"
+    },
+    {
+      "label": "Failure",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L113",
+      "id": "transcriber_gigaamengine_failure",
+      "community": 1,
+      "norm_label": "failure"
+    },
+    {
+      "label": ".append()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt",
+      "source_location": "L84",
+      "id": "transcriber_microphonerecorder_microphonerecorder_append",
+      "community": 5,
+      "norm_label": ".append()"
+    },
+    {
+      "label": ".start()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": "L24",
+      "id": "transcriber_recordingcontroller_recordingcontroller_start",
+      "community": 5,
+      "norm_label": ".start()"
+    },
+    {
+      "label": ".stop()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": "L53",
+      "id": "transcriber_recordingcontroller_recordingcontroller_stop",
+      "community": 5,
+      "norm_label": ".stop()"
+    },
+    {
+      "label": ".stopService()",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": "L63",
+      "id": "transcriber_recordingcontroller_recordingcontroller_stopservice",
+      "community": 5,
+      "norm_label": ".stopservice()"
+    },
+    {
+      "label": "GigaAMEngine",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "transcriber_gigaamengine",
+      "community": 1,
+      "norm_label": "gigaamengine"
+    },
+    {
+      "label": "MainActivity",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "transcriber_mainactivity",
+      "community": 0,
+      "norm_label": "mainactivity"
+    },
+    {
+      "label": "AudioProcessor",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "transcriber_audioprocessor",
+      "community": 3,
+      "norm_label": "audioprocessor"
+    },
+    {
+      "label": "MicrophoneRecorder",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "transcriber_microphonerecorder",
+      "community": 5,
+      "norm_label": "microphonerecorder"
+    },
+    {
+      "label": "MelSpectrogram",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "transcriber_melspectrogram",
+      "community": 6,
+      "norm_label": "melspectrogram"
+    },
+    {
+      "label": "CTCDecoder",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/CTCDecoder.kt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "transcriber_ctcdecoder",
+      "community": 1,
+      "norm_label": "ctcdecoder"
+    },
+    {
+      "label": "RecordingService",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "transcriber_recordingservice",
+      "community": 4,
+      "norm_label": "recordingservice"
+    },
+    {
+      "label": "RecordingController",
+      "file_type": "code",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "transcriber_recordingcontroller",
+      "community": 5,
+      "norm_label": "recordingcontroller"
+    },
+    {
+      "label": "EndToEndGigaAM",
+      "file_type": "code",
+      "source_file": "convert_gigaam.py",
+      "source_location": "line 16",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "convert_gigaam_endtoendgigaam",
+      "community": 2,
+      "norm_label": "endtoendgigaam"
+    },
+    {
+      "label": "validate_android_model",
+      "file_type": "code",
+      "source_file": "convert_gigaam.py",
+      "source_location": "line 76",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "convert_gigaam_validate_android_model",
+      "community": 2,
+      "norm_label": "validate_android_model"
+    },
+    {
+      "label": "README",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "root_readme",
+      "community": 2,
+      "norm_label": "readme"
+    },
+    {
+      "label": "\u043f\u0440\u043e\u043c\u043f\u0442 \u2014 Original Spec",
+      "file_type": "document",
+      "source_file": "\u043f\u0440\u043e\u043c\u043f\u0442.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "root_\u043f\u0440\u043e\u043c\u043f\u0442",
+      "community": 1,
+      "norm_label": "\u043f\u0440\u043e\u043c\u043f\u0442 \u2014 original spec"
+    },
+    {
+      "label": "CLAUDE.md \u2014 Project Docs",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "root_claude",
+      "community": 1,
+      "norm_label": "claude.md \u2014 project docs"
+    },
+    {
+      "label": "INT8 Dynamic Quantization",
+      "file_type": "rationale",
+      "source_file": "convert_gigaam.py",
+      "source_location": "line 13",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "concept_onnx_int8_quantization",
+      "community": 2,
+      "norm_label": "int8 dynamic quantization"
+    },
+    {
+      "label": "Android-Safe Quantization (no ConvInteger)",
+      "file_type": "rationale",
+      "source_file": "convert_gigaam.py",
+      "source_location": "line 10-13",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "concept_android_safe_quantization",
+      "community": 2,
+      "norm_label": "android-safe quantization (no convinteger)"
+    },
+    {
+      "label": "CTC Greedy Decoding",
+      "file_type": "concept",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/CTCDecoder.kt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "concept_ctc_greedy_decoding",
+      "community": 1,
+      "norm_label": "ctc greedy decoding"
+    },
+    {
+      "label": "Mel Spectrogram Feature Extraction",
+      "file_type": "concept",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "concept_mel_spectrogram",
+      "community": 6,
+      "norm_label": "mel spectrogram feature extraction"
+    },
+    {
+      "label": "Foreground Recording Service Pattern",
+      "file_type": "concept",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "concept_foreground_service",
+      "community": 4,
+      "norm_label": "foreground recording service pattern"
+    },
+    {
+      "label": "ASR Pipeline: Mic\u2192Mel\u2192ONNX\u2192CTC",
+      "file_type": "concept",
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "concept_pipeline",
+      "community": 1,
+      "norm_label": "asr pipeline: mic\u2192mel\u2192onnx\u2192ctc"
+    },
+    {
+      "label": "3-Hour Recording Limit",
+      "file_type": "rationale",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt",
+      "source_location": "line 101",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "concept_3hr_limit",
+      "community": 5,
+      "norm_label": "3-hour recording limit"
+    }
+  ],
+  "links": [
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "convert_gigaam.py",
+      "source_location": "line 34",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "convert_gigaam_py",
+      "target": "convert_gigaam_endtoendgigaam"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L32",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "convert_gigaam_py",
+      "target": "qaztribber_mobile_convert_gigaam_export_e2e_onnx"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L85",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "convert_gigaam_py",
+      "target": "qaztribber_mobile_convert_gigaam_main"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u041f\u043b\u0430\u043d_\u0420\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0410\u0433\u0435\u043d\u0442\u0430\u043c.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "convert_gigaam_py",
+      "target": "readme_vocab_json"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u041f\u043b\u0430\u043d_\u0420\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0410\u0433\u0435\u043d\u0442\u0430\u043c.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "convert_gigaam_py",
+      "target": "\u043f\u043b\u0430\u043d_\u0440\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0430\u0433\u0435\u043d\u0442\u0430\u043c_onnx_int8_quantization"
+    },
+    {
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "requirements.txt",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "convert_gigaam_py",
+      "target": "requirements_onnxruntime"
+    },
+    {
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "requirements.txt",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "convert_gigaam_py",
+      "target": "requirements_torch"
+    },
+    {
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "requirements.txt",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "convert_gigaam_py",
+      "target": "requirements_torchaudio"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "convert_gigaam.py",
+      "source_location": "line 166",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "convert_gigaam_py",
+      "target": "convert_gigaam_validate_android_model"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "convert_gigaam.py",
+      "source_location": "line 160",
+      "weight": 1.0,
+      "source": "convert_gigaam_py",
+      "target": "concept_onnx_int8_quantization"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L17",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "convert_gigaam_endtoendgigaam",
+      "target": "qaztribber_mobile_convert_gigaam_endtoendgigaam_init"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L24",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "convert_gigaam_endtoendgigaam",
+      "target": "qaztribber_mobile_convert_gigaam_endtoendgigaam_forward"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L34",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "qaztribber_mobile_convert_gigaam_export_e2e_onnx",
+      "target": "convert_gigaam_endtoendgigaam"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L166",
+      "weight": 1.0,
+      "source": "qaztribber_mobile_convert_gigaam_main",
+      "target": "convert_gigaam_validate_android_model",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L45",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_audioprocessor",
+      "target": "transcriber_audioprocessor_audioprocessor_decodeandresample"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L115",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_decodeandresample",
+      "target": "transcriber_audioprocessor_audioprocessor_resample"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L53",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_decodeandresample",
+      "target": "transcriber_audioprocessor_audioprocessingexception",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_decodeandresample",
+      "target": "transcriber_audioprocessor_audioprocessor_getlongordefault",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L67",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_decodeandresample",
+      "target": "transcriber_audioprocessor_audioprocessor_getintegerordefault",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_decodeandresample",
+      "target": "transcriber_audioprocessor_floatcollector",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L104",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_decodeandresample",
+      "target": "transcriber_audioprocessor_floatcollector_add",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L104",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_decodeandresample",
+      "target": "transcriber_audioprocessor_audioprocessor_decodepcm",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L113",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_decodeandresample",
+      "target": "transcriber_audioprocessor_floatcollector_toarray",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L64",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_decodeandresample",
+      "target": "transcriber_recordingcontroller_recordingcontroller_start"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L144",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_audioprocessor",
+      "target": "transcriber_audioprocessor_audioprocessor_resample"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L108",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_mainactivity_oncreate"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L115",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity_mainactivity_oncreate",
+      "target": "transcriber_mainactivity_transcriberapp"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L110",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_mainactivity_oncreate",
+      "target": "transcriber_gigaamengine"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L111",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_mainactivity_oncreate",
+      "target": "transcriber_melspectrogram"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L73",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_mainactivity_oncreate",
+      "target": "transcriber_microphonerecorder"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "transcriber_recordingservice",
+      "target": "transcriber_mainactivity_mainactivity_oncreate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L39",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_mainactivity_oncreate",
+      "target": "transcriber_recordingservice_recordingservice_createchannel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L122",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_mainactivity_ondestroy"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L53",
+      "weight": 1.0,
+      "source": "transcriber_recordingservice",
+      "target": "transcriber_mainactivity_mainactivity_ondestroy",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L164",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_transcriberapp"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L125",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity_transcriberapp",
+      "target": "transcriber_mainactivity_transcribeaudiofile"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L193",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity_transcriberapp",
+      "target": "transcriber_mainactivity_modeltabbutton"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L322",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity_transcriberapp",
+      "target": "transcriber_mainactivity_recordbutton"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L332",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity_transcriberapp",
+      "target": "transcriber_mainactivity_runinference"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L41",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "transcriber_mainactivity_transcriberapp"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L303",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_transcriberapp",
+      "target": "transcriber_mainactivity_qaztribbertheme",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L306",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_transcriberapp",
+      "target": "transcriber_mainactivity_settingsscreen",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L333",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_transcriberapp",
+      "target": "transcriber_mainactivity_homescreen",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L182",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_transcriberapp",
+      "target": "transcriber_audioprocessor_floatcollector_add"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L251",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_transcriberapp",
+      "target": "transcriber_microphonerecorder_microphonerecorder_startrecording"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L324",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_transcriberapp",
+      "target": "transcriber_gigaamengine_gigaamengine_loadmodel"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L454",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_modeltabbutton"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L866",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_recordbutton"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L592",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_audiosection",
+      "target": "transcriber_mainactivity_recordbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L892",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_runinference"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L913",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity_transcribeaudiofile",
+      "target": "transcriber_mainactivity_runinference"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L898",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_transcribeaudiofile"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L919",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_transcribeaudiofile",
+      "target": "transcriber_microphonerecorder_microphonerecorder_append"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L20",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "transcriber_gigaamengine_gigaamengine_loadmodel"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L32",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_gigaamengine_gigaamengine_loadmodel",
+      "target": "transcriber_gigaamengine_gigaamengine_close"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine_gigaamengine_loadmodel",
+      "target": "transcriber_ctcdecoder"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine_gigaamengine_loadmodel",
+      "target": "transcriber_gigaamengine_gigaamengine_loadvocabulary",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine_gigaamengine_loadmodel",
+      "target": "transcriber_gigaamengine_gigaamengine_copyassettocache",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L35",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine_gigaamengine_loadmodel",
+      "target": "transcriber_gigaamengine_success",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine_gigaamengine_loadmodel",
+      "target": "transcriber_gigaamengine_failure",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L71",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "transcriber_gigaamengine_gigaamengine_close"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt",
+      "source_location": "L30",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_microphonerecorder",
+      "target": "transcriber_microphonerecorder_microphonerecorder_startrecording"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt",
+      "source_location": "L58",
+      "weight": 1.0,
+      "source": "transcriber_microphonerecorder_microphonerecorder_startrecording",
+      "target": "transcriber_microphonerecorder_microphonerecorder_append",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt",
+      "source_location": "L71",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_microphonerecorder",
+      "target": "transcriber_microphonerecorder_microphonerecorder_stoprecording"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
+      "source_location": "L36",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_melspectrogram",
+      "target": "transcriber_melspectrogram_melspectrogram_loadfilters"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
+      "source_location": "L54",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_melspectrogram",
+      "target": "transcriber_melspectrogram_melspectrogram_extractfeatures"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
+      "source_location": "L103",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_melspectrogram_melspectrogram_extractfeatures",
+      "target": "transcriber_melspectrogram_flatspectrogram"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
+      "source_location": "L106",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_melspectrogram",
+      "target": "transcriber_melspectrogram_flatspectrogram"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/CTCDecoder.kt",
+      "source_location": "L6",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_ctcdecoder",
+      "target": "transcriber_ctcdecoder_ctcdecoder_decode"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "README.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "readme_qaztribber_mobile",
+      "target": "readme_gigaam_200m_int8"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "README.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "readme_gigaam_200m_int8",
+      "target": "readme_android_assets"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u041f\u043b\u0430\u043d_\u0420\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0410\u0433\u0435\u043d\u0442\u0430\u043c.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "readme_gigaam_200m_int8"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "README.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "readme_vocab_json",
+      "target": "readme_android_assets"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "README.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "readme_mel_filters_json",
+      "target": "readme_android_assets"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u041f\u043b\u0430\u043d_\u0420\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0410\u0433\u0435\u043d\u0442\u0430\u043c.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "readme_vocab_json"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/CTCDecoder.kt",
+      "source_location": "L3",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "\u043f\u043b\u0430\u043d_\u0440\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0430\u0433\u0435\u043d\u0442\u0430\u043c_ctc_decoder",
+      "target": "transcriber_ctcdecoder"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u041f\u043b\u0430\u043d_\u0420\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0410\u0433\u0435\u043d\u0442\u0430\u043c.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "\u043f\u043b\u0430\u043d_\u0440\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0430\u0433\u0435\u043d\u0442\u0430\u043c_ctc_decoder"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u041f\u043b\u0430\u043d_\u0420\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0410\u0433\u0435\u043d\u0442\u0430\u043c.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "\u043f\u043b\u0430\u043d_\u0440\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0430\u0433\u0435\u043d\u0442\u0430\u043c_speech_to_text_screen",
+      "target": "\u043f\u043b\u0430\u043d_\u0440\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0430\u0433\u0435\u043d\u0442\u0430\u043c_speech_view_model"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u041f\u043b\u0430\u043d_\u0420\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0410\u0433\u0435\u043d\u0442\u0430\u043c.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "\u043f\u043b\u0430\u043d_\u0440\u0435\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438_\u0430\u0433\u0435\u043d\u0442\u0430\u043c_speech_view_model",
+      "target": "transcriber_gigaamengine"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u043f\u0440\u043e\u043c\u043f\u0442.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "\u043f\u0440\u043e\u043c\u043f\u0442_gigaam_multilingual",
+      "target": "transcriber_gigaamengine"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": "convert_gigaam.py",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "qaztribber_mobile_convert_gigaam_rationale_77",
+      "target": "convert_gigaam_validate_android_model",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor",
+      "target": "transcriber_audioprocessor_audioinfo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_inspectaudio",
+      "target": "transcriber_audioprocessor_audioinfo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor",
+      "target": "transcriber_audioprocessor_audioprocessor_inspectaudio",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L29",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_inspectaudio",
+      "target": "transcriber_audioprocessor_audioprocessingexception",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_audioprocessor_inspectaudio",
+      "target": "transcriber_audioprocessor_audioprocessor_getlongordefault",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L127",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor",
+      "target": "transcriber_audioprocessor_audioprocessor_decodepcm",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L157",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor",
+      "target": "transcriber_audioprocessor_audioprocessor_getintegerordefault",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L158",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor",
+      "target": "transcriber_audioprocessor_audioprocessor_getlongordefault",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L160",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor",
+      "target": "transcriber_audioprocessor_audioprocessingexception",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L162",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor",
+      "target": "transcriber_audioprocessor_floatcollector",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L165",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_floatcollector",
+      "target": "transcriber_audioprocessor_floatcollector_add",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "L166",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor_floatcollector",
+      "target": "transcriber_audioprocessor_floatcollector_toarray",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L129",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_qaztribbertheme",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L399",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_homescreen",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L429",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_homescreen",
+      "target": "transcriber_mainactivity_headerrow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L431",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_homescreen",
+      "target": "transcriber_mainactivity_offlinepanel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L434",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_homescreen",
+      "target": "transcriber_mainactivity_audiosection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L445",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_homescreen",
+      "target": "transcriber_mainactivity_pendingfilecard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L454",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_homescreen",
+      "target": "transcriber_mainactivity_languagesection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L458",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_homescreen",
+      "target": "transcriber_mainactivity_primaryaction",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L470",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_homescreen",
+      "target": "transcriber_mainactivity_textsection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L484",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_headerrow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L509",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_offlinepanel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L552",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_sectioncard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L583",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_audiosection",
+      "target": "transcriber_mainactivity_sectioncard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L719",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_textsection",
+      "target": "transcriber_mainactivity_sectioncard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L577",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_audiosection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L591",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_audiosection",
+      "target": "transcriber_mainactivity_waveform",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L612",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_pendingfilecard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L635",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_pendingfilecard",
+      "target": "transcriber_mainactivity_formatduration",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L662",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_languagesection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L666",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_languagesection",
+      "target": "transcriber_mainactivity_languagechip",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L672",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_languagechip",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L689",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_primaryaction",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L714",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_textsection",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L748",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_textsection",
+      "target": "transcriber_mainactivity_textactionbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L764",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_textactionbutton",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L777",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_settingsscreen",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L793",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_settingsscreen",
+      "target": "transcriber_mainactivity_settingschoice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L803",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity_settingsscreen",
+      "target": "transcriber_mainactivity_settingslinkcard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L807",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_settingslinkcard",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L828",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_settingschoice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L851",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_waveform",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L890",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_modelname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": "L931",
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_mainactivity_formatduration",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L35",
+      "weight": 1.0,
+      "source": "transcriber_recordingservice",
+      "target": "transcriber_recordingservice_recordingservice_onbind",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L42",
+      "weight": 1.0,
+      "source": "transcriber_recordingservice",
+      "target": "transcriber_recordingservice_recordingservice_onstartcommand",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L43",
+      "weight": 1.0,
+      "source": "transcriber_recordingservice_recordingservice_onstartcommand",
+      "target": "transcriber_recordingservice_recordingservice_buildnotification",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L49",
+      "weight": 1.0,
+      "source": "transcriber_recordingservice_recordingservice_onstartcommand",
+      "target": "transcriber_recordingservice_recordingservice_startpulsing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L59",
+      "weight": 1.0,
+      "source": "transcriber_recordingservice",
+      "target": "transcriber_recordingservice_recordingservice_startpulsing",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L67",
+      "weight": 1.0,
+      "source": "transcriber_recordingservice_recordingservice_startpulsing",
+      "target": "transcriber_recordingservice_recordingservice_buildnotification",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "transcriber_recordingservice",
+      "target": "transcriber_recordingservice_recordingservice_buildnotification",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": "L96",
+      "weight": 1.0,
+      "source": "transcriber_recordingservice",
+      "target": "transcriber_recordingservice_recordingservice_createchannel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L78",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "transcriber_gigaamengine_gigaamengine_loadvocabulary",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L90",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "transcriber_gigaamengine_gigaamengine_copyassettocache",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L111",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "transcriber_gigaamengine_modelloadresult",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L112",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "transcriber_gigaamengine_success",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "L113",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "transcriber_gigaamengine_failure",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt",
+      "source_location": "L84",
+      "weight": 1.0,
+      "source": "transcriber_microphonerecorder",
+      "target": "transcriber_microphonerecorder_microphonerecorder_append",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "transcriber_recordingcontroller",
+      "target": "transcriber_recordingcontroller_recordingcontroller_start",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "transcriber_recordingcontroller_recordingcontroller_start",
+      "target": "transcriber_recordingcontroller_recordingcontroller_stopservice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "transcriber_recordingcontroller_recordingcontroller_start",
+      "target": "transcriber_microphonerecorder"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": "L53",
+      "weight": 1.0,
+      "source": "transcriber_recordingcontroller",
+      "target": "transcriber_recordingcontroller_recordingcontroller_stop",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": "L59",
+      "weight": 1.0,
+      "source": "transcriber_recordingcontroller_recordingcontroller_stop",
+      "target": "transcriber_recordingcontroller_recordingcontroller_stopservice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": "L63",
+      "weight": 1.0,
+      "source": "transcriber_recordingcontroller",
+      "target": "transcriber_recordingcontroller_recordingcontroller_stopservice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_gigaamengine"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "line 62",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "transcriber_ctcdecoder"
+    },
+    {
+      "relation": "shares_data_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
+      "source_location": "line 44",
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "transcriber_melspectrogram"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u043f\u0440\u043e\u043c\u043f\u0442.md",
+      "source_location": "line 44",
+      "weight": 1.0,
+      "source": "root_\u043f\u0440\u043e\u043c\u043f\u0442",
+      "target": "transcriber_gigaamengine"
+    },
+    {
+      "relation": "participate_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_gigaamengine",
+      "target": "concept_pipeline"
+    },
+    {
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "convert_gigaam.py",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "convert_gigaam_endtoendgigaam",
+      "target": "transcriber_gigaamengine"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_melspectrogram"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_audioprocessor"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_mainactivity",
+      "target": "transcriber_recordingcontroller"
+    },
+    {
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_microphonerecorder",
+      "target": "transcriber_audioprocessor"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
+      "source_location": "line 15",
+      "weight": 1.0,
+      "source": "transcriber_audioprocessor",
+      "target": "concept_3hr_limit"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u043f\u0440\u043e\u043c\u043f\u0442.md",
+      "source_location": "line 27",
+      "weight": 1.0,
+      "source": "root_\u043f\u0440\u043e\u043c\u043f\u0442",
+      "target": "transcriber_audioprocessor"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": "line 33",
+      "weight": 1.0,
+      "source": "transcriber_recordingcontroller",
+      "target": "transcriber_microphonerecorder"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt",
+      "source_location": "line 101",
+      "weight": 1.0,
+      "source": "transcriber_microphonerecorder",
+      "target": "concept_3hr_limit"
+    },
+    {
+      "relation": "participate_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_microphonerecorder",
+      "target": "concept_pipeline"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_melspectrogram",
+      "target": "concept_mel_spectrogram"
+    },
+    {
+      "relation": "participate_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_melspectrogram",
+      "target": "concept_pipeline"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/CTCDecoder.kt",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_ctcdecoder",
+      "target": "concept_ctc_greedy_decoding"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u043f\u0440\u043e\u043c\u043f\u0442.md",
+      "source_location": "line 53",
+      "weight": 1.0,
+      "source": "root_\u043f\u0440\u043e\u043c\u043f\u0442",
+      "target": "transcriber_ctcdecoder"
+    },
+    {
+      "relation": "participate_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_ctcdecoder",
+      "target": "concept_pipeline"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt",
+      "source_location": "line 45",
+      "weight": 1.0,
+      "source": "transcriber_recordingcontroller",
+      "target": "transcriber_recordingservice"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "transcriber_recordingservice",
+      "target": "concept_foreground_service"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "\u043f\u0440\u043e\u043c\u043f\u0442.md",
+      "source_location": "line 10",
+      "weight": 1.0,
+      "source": "root_\u043f\u0440\u043e\u043c\u043f\u0442",
+      "target": "convert_gigaam_endtoendgigaam"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "convert_gigaam.py",
+      "source_location": "line 80",
+      "weight": 1.0,
+      "source": "convert_gigaam_validate_android_model",
+      "target": "concept_android_safe_quantization"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "README.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "root_readme",
+      "target": "concept_onnx_int8_quantization"
+    },
+    {
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "root_claude",
+      "target": "root_\u043f\u0440\u043e\u043c\u043f\u0442"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "root_claude",
+      "target": "concept_pipeline"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "convert_gigaam.py",
+      "source_location": "line 10-13",
+      "weight": 1.0,
+      "source": "concept_onnx_int8_quantization",
+      "target": "concept_android_safe_quantization"
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "asr_pipeline_flow",
+      "label": "ASR Pipeline: Mic \u2192 MelSpectrogram \u2192 GigaAMEngine \u2192 CTCDecoder",
+      "nodes": [
+        "transcriber_microphonerecorder",
+        "transcriber_melspectrogram",
+        "transcriber_gigaamengine",
+        "transcriber_ctcdecoder"
+      ],
+      "relation": "participate_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "CLAUDE.md"
+    },
+    {
+      "id": "background_recording_arch",
+      "label": "Background Recording Architecture",
+      "nodes": [
+        "transcriber_recordingcontroller",
+        "transcriber_recordingservice",
+        "transcriber_microphonerecorder"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingController.kt"
+    },
+    {
+      "id": "model_conversion_pipeline",
+      "label": "Model Conversion Pipeline",
+      "nodes": [
+        "convert_gigaam_endtoendgigaam",
+        "convert_gigaam_validate_android_model",
+        "concept_onnx_int8_quantization",
+        "concept_android_safe_quantization"
+      ],
+      "relation": "participate_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "convert_gigaam.py"
+    }
+  ],
+  "built_at_commit": "85aa479d777be6af6badfca442ff4150d96bec32"
+}

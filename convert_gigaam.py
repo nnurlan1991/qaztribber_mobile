@@ -7,6 +7,11 @@ from transformers import AutoModel
 import onnx
 from onnxruntime.quantization import quantize_dynamic, QuantType
 
+# The stock Android CPU build of ONNX Runtime does not implement ConvInteger.
+# Quantizing only the dense projection layers preserves most of the size benefit
+# while keeping the Conformer convolution blocks executable on mobile devices.
+ANDROID_SAFE_QUANTIZED_OPS = ["MatMul", "Gemm"]
+
 # Define the wrapper class for end-to-end inference (raw waveform -> logits)
 class EndToEndGigaAM(nn.Module):
     def __init__(self, model):
@@ -68,14 +73,16 @@ def export_e2e_onnx(model, out_path):
             layer.self_attn.flash_attn = fa
             layer.self_attn.torch_sdpa_attn = sdpa
 
-def main():
-    import tempfile
-    d_temp = "d:/temp"
-    os.makedirs(d_temp, exist_ok=True)
-    os.environ['TEMP'] = d_temp
-    os.environ['TMP'] = d_temp
-    tempfile.tempdir = d_temp
+def validate_android_model(model_path):
+    """Fail conversion early if it produced an operator absent from ORT Android."""
+    model = onnx.load(model_path, load_external_data=False)
+    onnx.checker.check_model(model)
+    unsupported = [node.name or node.op_type for node in model.graph.node if node.op_type == "ConvInteger"]
+    if unsupported:
+        raise RuntimeError(f"Android-incompatible ConvInteger nodes found: {unsupported[:3]}")
 
+
+def main():
     parser = argparse.ArgumentParser(description="Convert GigaAM-Multilingual to ONNX and quantize to INT8")
     parser.add_argument("--model", type=str, choices=["200m", "600m"], default="200m",
                         help="Model version: 200m (ctc) or 600m (large_ctc)")
@@ -149,12 +156,14 @@ def main():
         return
 
     # 3. INT8 Quantization
-    print(f"Performing dynamic INT8 quantization on {onnx_path}...")
+    print(f"Performing Android-safe dynamic INT8 quantization on {onnx_path}...")
     quantize_dynamic(
         model_input=onnx_path,
         model_output=onnx_quant_path,
-        weight_type=QuantType.QInt8
+        weight_type=QuantType.QInt8,
+        op_types_to_quantize=ANDROID_SAFE_QUANTIZED_OPS,
     )
+    validate_android_model(onnx_quant_path)
     print(f"Successfully quantized model saved to {onnx_quant_path}")
     print(f"Original size: {os.path.getsize(onnx_path) / (1024*1024):.2f} MB")
     print(f"Quantized size: {os.path.getsize(onnx_quant_path) / (1024*1024):.2f} MB")
