@@ -16,7 +16,12 @@ exported_models/
 .agents/
 .claude/
 .opencode/
+.swarm/
 skills-lock.json
+
+# Graphify temp files
+graphify-out/.graphify_*
+graphify-out/cache/
 
 # Python files
 __pycache__/

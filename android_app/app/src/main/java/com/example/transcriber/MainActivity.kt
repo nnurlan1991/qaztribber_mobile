@@ -172,6 +172,7 @@ fun TranscriberApp(
     var selectedTheme by rememberSaveable { mutableStateOf(preferences.getString("theme", LIGHT_THEME) ?: LIGHT_THEME) }
     var selectedLanguage by rememberSaveable { mutableStateOf(preferences.getString("lang", "mixed") ?: "mixed") }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showTextOverlay by rememberSaveable { mutableStateOf(false) }
     var modelStatus by rememberSaveable { mutableStateOf("Модель не загружена") }
     var isModelLoading by rememberSaveable { mutableStateOf(false) }
     var isModelLoaded by rememberSaveable { mutableStateOf(false) }
@@ -329,6 +330,31 @@ fun TranscriberApp(
                         context.startActivity(intent)
                     }
                 )
+            } else if (showTextOverlay && transcriptionResult.isNotEmpty() && !isTranscribing) {
+                TextOverlay(
+                    transcriptionResult = transcriptionResult,
+                    onCopy = {
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("transcription", transcriptionResult))
+                        Toast.makeText(context, "Текст скопирован", Toast.LENGTH_SHORT).show()
+                    },
+                    onNewRecording = {
+                        showTextOverlay = false
+                        transcriptionResult = ""
+                        pendingFileUri = null
+                        pendingFileDuration = 0L
+                        estimatedMinutes = 0
+                        isTranscribing = false
+                    },
+                    onOpenGemini = {
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("transcription", transcriptionResult))
+                        Toast.makeText(context, "Текст скопирован. Вставьте его в Gemini", Toast.LENGTH_LONG).show()
+                        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://gemini.google.com/gem/1JBgcHx9CZmalO7WdJlQ2JBl9yUgAnKde?usp=sharing"))
+                        context.startActivity(intent)
+                    },
+                    onBack = { showTextOverlay = false }
+                )
             } else {
                 HomeScreen(
                     selectedModel = selectedModel,
@@ -369,19 +395,14 @@ fun TranscriberApp(
                         Toast.makeText(context, "Текст скопирован", Toast.LENGTH_SHORT).show()
                     },
                     onNewRecording = {
+                        showTextOverlay = false
                         transcriptionResult = ""
                         pendingFileUri = null
                         pendingFileDuration = 0L
                         estimatedMinutes = 0
                         isTranscribing = false
                     },
-                    onOpenGemini = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("transcription", transcriptionResult))
-                        Toast.makeText(context, "Текст скопирован. Вставьте его в Gemini", Toast.LENGTH_LONG).show()
-                        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://gemini.google.com/gem/1JBgcHx9CZmalO7WdJlQ2JBl9yUgAnKde?usp=sharing"))
-                        context.startActivity(intent)
-                    },
+                    onShowTextOverlay = { showTextOverlay = true },
                     onStopTranscription = {
                         isTranscribing = false
                         if (transcriptionResult.isBlank()) transcriptionResult = "Транскрипция остановлена"
@@ -418,18 +439,17 @@ private fun HomeScreen(
     onCancelFile: () -> Unit,
     onCopy: () -> Unit,
     onNewRecording: () -> Unit,
-    onOpenGemini: () -> Unit,
+    onShowTextOverlay: () -> Unit,
     onStopTranscription: () -> Unit,
     onLanguageSelected: (String) -> Unit
 ) {
-    val c = MaterialTheme.colorScheme
     Column(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp)
+        modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         HeaderRow(selectedModel, isModelLoaded, onOpenSettings)
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(10.dp))
         OfflinePanel(isModelLoaded, modelStatus, onLoadModel, isModelLoading)
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(10.dp))
 
         AudioSection(
             isRecording = isRecording,
@@ -441,7 +461,7 @@ private fun HomeScreen(
         )
 
         if (hasPendingFile) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
             PendingFileCard(
                 duration = pendingFileDuration,
                 estimatedMinutes = estimatedMinutes,
@@ -450,9 +470,9 @@ private fun HomeScreen(
             )
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
         LanguageSection(selectedLanguage, onLanguageSelected)
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(10.dp))
 
         if (!hasPendingFile) {
             PrimaryAction(
@@ -465,19 +485,15 @@ private fun HomeScreen(
             )
         }
 
-        if (transcriptionResult.isNotEmpty() || isTranscribing) {
-            Spacer(Modifier.height(16.dp))
-            TextSection(
-                isTranscribing = isTranscribing,
-                transcriptionResult = transcriptionResult,
-                onCopy = onCopy,
-                onNewRecording = onNewRecording,
-                onOpenGemini = onOpenGemini,
-                onStopTranscription = onStopTranscription
-            )
+        if (isTranscribing) {
+            Spacer(Modifier.height(8.dp))
+            TranscribingBar(transcriptionResult, onStopTranscription)
+        } else if (transcriptionResult.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            TextResultBar(transcriptionResult, onShowTextOverlay, onCopy, onNewRecording)
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.weight(1f))
     }
 }
 
@@ -515,7 +531,7 @@ private fun OfflinePanel(isModelLoaded: Boolean, modelStatus: String, onLoadMode
         modifier = Modifier.fillMaxWidth().border(1.dp, c.inverseOnSurface.copy(alpha = 0.15f), RoundedCornerShape(24.dp))
     ) {
         Row(
-            Modifier.padding(16.dp).fillMaxWidth(),
+            Modifier.padding(12.dp).fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -558,7 +574,7 @@ private fun SectionCard(number: String, title: String, status: String? = null, c
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth().border(1.dp, c.onSurface.copy(alpha = 0.15f), RoundedCornerShape(24.dp))
     ) {
-        Column(Modifier.padding(20.dp)) {
+        Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Surface(shape = RoundedCornerShape(8.dp), color = c.onBackground) {
                     Text(number, color = c.surface, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
@@ -568,7 +584,7 @@ private fun SectionCard(number: String, title: String, status: String? = null, c
                 Spacer(Modifier.weight(1f))
                 if (status != null) Text(status, fontSize = 11.sp, color = c.primary, fontWeight = FontWeight.Bold)
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(10.dp))
             content()
         }
     }
@@ -587,14 +603,14 @@ private fun AudioSection(
             border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurfaceVariant.copy(alpha = 0.2f)),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Waveform(amplitudes, active = isRecording)
                 RecordButton(isRecording, !isTranscribing, onRecord)
-                Spacer(Modifier.height(6.dp))
-                Text(if (isRecording) "Остановить" else "Запись", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = c.onSurface)
+                Spacer(Modifier.height(4.dp))
+                Text(if (isRecording) "Остановить" else "Запись", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.onSurface)
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         OutlinedButton(
             onClick = onPickAudio,
             enabled = !isRecording && !isTranscribing,
@@ -623,7 +639,7 @@ private fun PendingFileCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(18.dp)) {
+        Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = CircleShape, color = c.primary.copy(alpha = 0.12f)) {
                     Icon(Icons.Default.UploadFile, null, tint = c.primary, modifier = Modifier.size(22.dp).padding(4.dp))
@@ -637,7 +653,7 @@ private fun PendingFileCard(
                     )
                 }
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = onStart,
@@ -645,14 +661,14 @@ private fun PendingFileCard(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)
                 ) {
-                    Text("Расшифровать", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("Расшифровать", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
                 OutlinedButton(
                     onClick = onCancel,
                     modifier = Modifier.weight(1f).height(46.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Отмена", fontSize = 14.sp)
+                    Text("Отмена", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -712,50 +728,106 @@ private fun PrimaryAction(
 }
 
 @Composable
-private fun TextSection(
-    isTranscribing: Boolean, transcriptionResult: String, onCopy: () -> Unit, onNewRecording: () -> Unit, onOpenGemini: () -> Unit, onStopTranscription: () -> Unit
-) {
+private fun TranscribingBar(transcriptionResult: String, onStop: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    SectionCard("2", "Текст", if (isTranscribing) "…" else "✓") {
-        if (isTranscribing) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = c.primary)
-                Spacer(Modifier.width(10.dp))
-                Text(transcriptionResult, fontSize = 13.sp, color = c.onSurfaceVariant, maxLines = 1)
-            }
-            Spacer(Modifier.height(12.dp))
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = c.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.15f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = c.primary)
+            Text(transcriptionResult, fontSize = 13.sp, color = c.onSurfaceVariant, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
             Button(
-                onClick = onStopTranscription,
-                modifier = Modifier.fillMaxWidth().height(46.dp),
-                shape = RoundedCornerShape(12.dp),
+                onClick = onStop,
+                shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)
             ) {
-                Icon(Icons.Default.Stop, null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Остановить", fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text("Стоп", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
-        } else {
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = c.surfaceVariant,
-                border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurfaceVariant.copy(alpha = 0.2f)),
-                modifier = Modifier.fillMaxWidth()
+        }
+    }
+}
+
+@Composable
+private fun TextResultBar(
+    transcriptionResult: String,
+    onShowText: () -> Unit,
+    onCopy: () -> Unit,
+    onNewRecording: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = c.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.primary.copy(alpha = 0.3f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(Icons.Default.Check, null, tint = c.primary, modifier = Modifier.size(20.dp))
+            Text("Текст готов", color = c.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            IconButton(onClick = onCopy) { Icon(Icons.Default.ContentCopy, "Копировать", tint = c.primary, modifier = Modifier.size(20.dp)) }
+            Button(
+                onClick = onShowText,
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)
             ) {
-                Text(transcriptionResult, color = c.onSurface, fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(14.dp))
+                Text("Открыть", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextActionButton("Скопировать", Modifier.weight(1f), onCopy)
-                TextActionButton("Новая запись", Modifier.weight(1f), onNewRecording)
-            }
-            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun TextOverlay(
+    transcriptionResult: String,
+    onCopy: () -> Unit,
+    onNewRecording: () -> Unit,
+    onOpenGemini: () -> Unit,
+    onBack: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    BackHandler { onBack() }
+    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface) }
+            Text("Текст", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 8.dp))
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = onCopy) { Icon(Icons.Default.ContentCopy, "Копировать", tint = c.primary) }
+        }
+        Spacer(Modifier.height(12.dp))
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = c.surfaceVariant,
+            modifier = Modifier.weight(1f).fillMaxWidth()
+        ) {
+            Text(
+                transcriptionResult,
+                color = c.onSurface,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                modifier = Modifier.padding(16.dp).verticalScroll(rememberScrollState())
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextActionButton("Новая запись", Modifier.weight(1f), onNewRecording)
             Button(
                 onClick = onOpenGemini,
-                modifier = Modifier.fillMaxWidth().height(46.dp),
+                modifier = Modifier.weight(1f).height(46.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = c.onBackground, contentColor = c.surface)
             ) {
-                Text("Сформировать протокол в Gemini", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("Gemini", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -852,7 +924,7 @@ private fun SettingsChoice(title: String, subtitle: String, selected: Boolean, i
 private fun Waveform(amplitudes: List<Float>, active: Boolean) {
     val c = MaterialTheme.colorScheme
     Row(
-        modifier = Modifier.fillMaxWidth().height(80.dp).padding(vertical = 14.dp),
+        modifier = Modifier.fillMaxWidth().height(56.dp).padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -873,16 +945,16 @@ private fun RecordButton(isRecording: Boolean, enabled: Boolean, onClick: () -> 
     val recordColor = if (isRecording) Color(0xFFFF4D8D) else c.primary
     
     Box(
-        Modifier.size(80.dp).scale(if (isRecording) pulse else 1f).clip(CircleShape)
+        Modifier.size(64.dp).scale(if (isRecording) pulse else 1f).clip(CircleShape)
             .background(if (!enabled) c.surfaceVariant else recordColor.copy(alpha = if (isRecording) 0.3f else 0.15f))
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Box(
-            Modifier.size(56.dp).clip(CircleShape).background(if (!enabled) c.onSurfaceVariant.copy(alpha = 0.2f) else recordColor),
+            Modifier.size(44.dp).clip(CircleShape).background(if (!enabled) c.onSurfaceVariant.copy(alpha = 0.2f) else recordColor),
             contentAlignment = Alignment.Center
         ) {
-            Icon(if (isRecording) Icons.Default.Stop else Icons.Default.Mic, if (isRecording) "Остановить запись" else "Начать запись", tint = if (enabled) c.onPrimary else c.onSurfaceVariant, modifier = Modifier.size(28.dp))
+            Icon(if (isRecording) Icons.Default.Stop else Icons.Default.Mic, if (isRecording) "Остановить запись" else "Начать запись", tint = if (enabled) c.onPrimary else c.onSurfaceVariant, modifier = Modifier.size(24.dp))
         }
     }
 }
