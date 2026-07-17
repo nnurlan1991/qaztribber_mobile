@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -80,12 +81,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -94,6 +97,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import com.example.transcriber.AudioCompressor
 import com.example.transcriber.FileStorage
 import com.example.transcriber.ui.AboutScreen
@@ -402,6 +406,24 @@ private fun AppContent(
     var isRecording by rememberSaveable { mutableStateOf(false) }
     val amplitudes = remember { mutableStateListOf<Float>().apply { repeat(32) { add(0.08f) } } }
 
+    // Проактивный запрос POST_NOTIFICATIONS (Android 13+) — нужен для foreground-уведомлений
+    // при записи, транскрибации и скачивании модели. Запрашивается один раз при старте.
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) {
+            Toast.makeText(context, "Без уведомлений статус-бар не будет виден при сворачивании", Toast.LENGTH_LONG).show()
+        }
+    }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
     // Сессии пользователя (история + активная).
     val sessions by repo.observeUserSessions(userId).collectAsState(initial = emptyList())
     val activeSession = sessions.firstOrNull { it.statusEnum in TranscriptionStatus.ACTIVE_SET }
@@ -533,7 +555,8 @@ private fun AppContent(
                     repo.updateStatus(result.sessionId, TranscriptionStatus.BUFFERING)
                     repo.updateStatus(result.sessionId, TranscriptionStatus.TRANSCRIBING)
                     TranscriptionWorker.enqueue(context, result.sessionId, Uri.fromFile(result.wavFile), selectedModel, userId)
-                    // Воркер сам управляет уведомлением; останавливаем сервис записи
+                    // Воркер сам управляет уведомлением (id=4202); гасим переходный сервис.
+                    TranscriptionForegroundService.stop(context)
                 }
             }
         }
@@ -554,8 +577,8 @@ private fun AppContent(
                 RecordingController.start(context, sessionId, ::updateAmplitude) { finishRecording() }
                 isRecording = true
                 repo.updateStatus(sessionId, TranscriptionStatus.RECORDING)
-                // Пункт 4: foreground-уведомление при записи
-                TranscriptionForegroundService.start(context, "Запись аудио…")
+                // Уведомление о записи управляется RecordingService (foregroundServiceType=microphone),
+                // которое стартует внутри RecordingController. Доп. сервис не нужен.
             } catch (error: IllegalStateException) {
                 repo.updateStatus(sessionId, TranscriptionStatus.ERROR, error.message)
             }
@@ -565,6 +588,17 @@ private fun AppContent(
     val requestPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         if (grants[Manifest.permission.RECORD_AUDIO] == true) startRecording()
         else Toast.makeText(context, "Разрешите доступ к микрофону для записи", Toast.LENGTH_SHORT).show()
+    }
+
+    fun requestNewRecording() {
+        val micGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        val notifGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!micGranted || !notifGranted) {
+            requestPermission.launch(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS))
+        } else {
+            startRecording()
+        }
     }
 
     val selectAudio = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -611,6 +645,8 @@ private fun AppContent(
                 val text = withContext(Dispatchers.IO) {
                     transcribeAudioFile(context, uri, engine, melExtractor) { current, total ->
                         scope.launch { repo.updateProgress(sessionId, current, total) }
+                        val pct = if (total > 0) current * 100 / total else 0
+                        TranscriptionForegroundService.updateStage(context, "Фрагмент $current/$total", pct)
                     }
                 }
                 repo.updateStatus(sessionId, TranscriptionStatus.SAVING)
@@ -624,6 +660,8 @@ private fun AppContent(
                 // BATCH: фоновый воркер.
                 repo.updateStatus(sessionId, TranscriptionStatus.TRANSCRIBING)
                 TranscriptionWorker.enqueue(context, sessionId, uri, selectedModel, userId)
+                // Воркер показывает собственное уведомление; гасим переходный сервис.
+                TranscriptionForegroundService.stop(context)
             }
         }
     }
@@ -633,12 +671,6 @@ private fun AppContent(
         pendingFileDuration = 0L
         pendingFileName = null
         estimatedMinutes = 0
-    }
-
-    fun requestNewRecording() {
-        val micGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        if (!micGranted) requestPermission.launch(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS))
-        else startRecording()
     }
 
     // Текущий статус для StatusPanel.
@@ -678,35 +710,8 @@ private fun AppContent(
 
     // ---------- Навигация ----------
     when (screen) {
-        is Screen.Settings -> SettingsScreen(
-            selectedModel = selectedModel, selectedTheme = selectedTheme, modelStatus = modelStatus, isModelLoaded = isModelLoaded,
-            isSmallDownloaded = ModelStorage.isModelDownloaded(context, ModelStorage.SMALL_MODEL),
-            isLargeDownloaded = ModelStorage.isModelDownloaded(context, ModelStorage.LARGE_MODEL),
-            scope = scope,
-            onBack = { onScreenChange(Screen.Home) }, onThemeSelected = onThemeSelected,
-            onModelSelected = { model ->
-                // Пункт 7: переключаем только если модель скачана
-                val modelFileName = if (model == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
-                if (!ModelStorage.isModelDownloaded(context, modelFileName)) {
-                    // Нескачанная модель — открываем экран аккаунта для скачивания
-                    Toast.makeText(context, "Модель не скачана. Скачайте в разделе «Аккаунт»", Toast.LENGTH_LONG).show()
-                    onScreenChange(Screen.Account)
-                } else if (model != selectedModel) {
-                    selectedModel = model; isModelLoaded = false; isModelLoading = true
-                    modelStatus = if (model == SMALL_MODEL) "Загрузка 220M…" else "Загрузка 600M…"
-                    prefs.edit().putString("model", model).apply()
-                    onScreenChange(Screen.Home); loadModel(model)
-                }
-            },
-            onOpenLink = { url ->
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-            },
-            onOpenAbout = { onScreenChange(Screen.About) },
-            onSignOut = onSignOut,
-            onOpenAccount = { onScreenChange(Screen.Account) }
-        )
-        is Screen.Account -> {
-            // Экран аккаунта с управлением моделями и удалением аккаунта.
+        is Screen.Settings -> {
+            // Управление моделями перенесено из AccountScreen — скачивание/удаление прямо в настройках.
             val downloader = remember { ModelDownloader(context) }
             var isSmallDl by remember { mutableStateOf(ModelStorage.isModelDownloaded(context, ModelStorage.SMALL_MODEL)) }
             var isLargeDl by remember { mutableStateOf(ModelStorage.isModelDownloaded(context, ModelStorage.LARGE_MODEL)) }
@@ -720,7 +725,7 @@ private fun AppContent(
             var largeSpeed by remember { mutableStateOf(0L) }; var largeEta by remember { mutableStateOf(0L) }
             var dlError by remember { mutableStateOf<String?>(null) }
             var activeDl by remember { mutableStateOf<String?>(null) }
-            var accountDownloadJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+            var downloadJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
 
             fun doDownload(modelName: String) {
                 if (activeDl != null) return
@@ -729,15 +734,14 @@ private fun AppContent(
                 val isSmall = modelName == ModelStorage.SMALL_MODEL
                 if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CONNECTING
                 else largeState = com.example.transcriber.ui.DownloadState.CONNECTING
-                // Пункт 4: foreground-уведомление при скачивании
                 val displayName = if (isSmall) "220M" else "600M"
                 TranscriptionForegroundService.start(context, "Скачивание модели $displayName…")
-                accountDownloadJob = scope.launch {
+                downloadJob = scope.launch {
                     val r = downloader.download(modelName) { p, d, t, s, e ->
                         if (isSmall) { smallState = com.example.transcriber.ui.DownloadState.DOWNLOADING; smallProgress = p; smallDl = d; smallTotal = t; smallSpeed = s; smallEta = e }
                         else { largeState = com.example.transcriber.ui.DownloadState.DOWNLOADING; largeProgress = p; largeDl = d; largeTotal = t; largeSpeed = s; largeEta = e }
                         val pct = if (t > 0) (p * 100).toInt() else 0
-                        TranscriptionForegroundService.updateStage(context, "Скачивание $displayName: $pct%")
+                        TranscriptionForegroundService.updateStage(context, "Скачивание $displayName: $pct%", pct)
                     }
                     activeDl = null
                     isDownloading = false
@@ -745,7 +749,6 @@ private fun AppContent(
                         is ModelDownloader.DownloadResult.Success -> {
                             if (isSmall) { smallState = com.example.transcriber.ui.DownloadState.COMPLETED; isSmallDl = true }
                             else { largeState = com.example.transcriber.ui.DownloadState.COMPLETED; isLargeDl = true }
-                            // Пункт 7: делаем модель активной и сохраняем по умолчанию, но НЕ загружаем в память сразу
                             val newModel = if (isSmall) SMALL_MODEL else LARGE_MODEL
                             selectedModel = newModel
                             prefs.edit().putString("model", newModel).apply()
@@ -754,27 +757,37 @@ private fun AppContent(
                         is ModelDownloader.DownloadResult.Error -> { dlError = r.message; if (isSmall) smallState = com.example.transcriber.ui.DownloadState.ERROR else largeState = com.example.transcriber.ui.DownloadState.ERROR }
                         ModelDownloader.DownloadResult.Cancelled -> { if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CANCELLED else largeState = com.example.transcriber.ui.DownloadState.CANCELLED }
                     }
-                    // Останавливаем foreground-сервис скачивания (если нет другой активности)
                     if (!isModelLoading && !isRecording && activeSession == null) {
                         TranscriptionForegroundService.stop(context)
                     }
                 }
             }
 
-            com.example.transcriber.ui.AccountScreen(
-                user = currentUser,
+            SettingsScreen(
+                selectedModel = selectedModel, selectedTheme = selectedTheme, modelStatus = modelStatus, isModelLoaded = isModelLoaded,
                 isSmallDownloaded = isSmallDl, isLargeDownloaded = isLargeDl,
                 smallModelSize = ModelStorage.modelSizeBytes(context, ModelStorage.SMALL_MODEL),
                 largeModelSize = ModelStorage.modelSizeBytes(context, ModelStorage.LARGE_MODEL),
                 smallModelState = smallState, largeModelState = largeState,
                 smallProgress = smallProgress, smallDownloaded = smallDl, smallTotal = smallTotal, smallSpeed = smallSpeed, smallEta = smallEta,
                 largeProgress = largeProgress, largeDownloaded = largeDl, largeTotal = largeTotal, largeSpeed = largeSpeed, largeEta = largeEta,
-                errorMessage = dlError,
+                downloadError = dlError,
+                scope = scope,
+                onBack = { onScreenChange(Screen.Home) }, onThemeSelected = onThemeSelected,
+                onModelSelected = { model ->
+                    val modelFileName = if (model == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
+                    if (ModelStorage.isModelDownloaded(context, modelFileName) && model != selectedModel) {
+                        selectedModel = model; isModelLoaded = false; isModelLoading = true
+                        modelStatus = if (model == SMALL_MODEL) "Загрузка 220M…" else "Загрузка 600M…"
+                        prefs.edit().putString("model", model).apply()
+                        onScreenChange(Screen.Home); loadModel(model)
+                    }
+                },
                 onDownloadSmall = { doDownload(ModelStorage.SMALL_MODEL) },
                 onDownloadLarge = { doDownload(ModelStorage.LARGE_MODEL) },
                 onCancelDownload = {
-                    accountDownloadJob?.cancel()
-                    accountDownloadJob = null
+                    downloadJob?.cancel()
+                    downloadJob = null
                     activeDl = null
                     isDownloading = false
                     if (smallState == com.example.transcriber.ui.DownloadState.DOWNLOADING || smallState == com.example.transcriber.ui.DownloadState.CONNECTING)
@@ -794,6 +807,17 @@ private fun AppContent(
                     isLargeDl = false; largeState = com.example.transcriber.ui.DownloadState.IDLE
                     if (selectedModel == LARGE_MODEL) { isModelLoaded = false; modelStatus = "Модель удалена" }
                 },
+                onOpenLink = { url ->
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                },
+                onOpenAbout = { onScreenChange(Screen.About) },
+                onSignOut = onSignOut,
+                onOpenAccount = { onScreenChange(Screen.Account) }
+            )
+        }
+        is Screen.Account -> {
+            com.example.transcriber.ui.AccountScreen(
+                user = currentUser,
                 onSignOut = onSignOut,
                 onDeleteAccount = {
                     scope.launch {
@@ -1290,11 +1314,21 @@ private fun TextOverlay(
 private fun SettingsScreen(
     selectedModel: String, selectedTheme: String, modelStatus: String, isModelLoaded: Boolean,
     isSmallDownloaded: Boolean, isLargeDownloaded: Boolean,
+    smallModelSize: Long, largeModelSize: Long,
+    smallModelState: com.example.transcriber.ui.DownloadState, largeModelState: com.example.transcriber.ui.DownloadState,
+    smallProgress: Float, smallDownloaded: Long, smallTotal: Long, smallSpeed: Long, smallEta: Long,
+    largeProgress: Float, largeDownloaded: Long, largeTotal: Long, largeSpeed: Long, largeEta: Long,
+    downloadError: String?,
     scope: kotlinx.coroutines.CoroutineScope,
     onBack: () -> Unit, onThemeSelected: (String) -> Unit, onModelSelected: (String) -> Unit,
+    onDownloadSmall: () -> Unit, onDownloadLarge: () -> Unit,
+    onCancelDownload: () -> Unit, onRetryDownload: () -> Unit,
+    onDeleteSmall: () -> Unit, onDeleteLarge: () -> Unit,
     onOpenLink: (String) -> Unit, onOpenAbout: () -> Unit, onSignOut: () -> Unit, onOpenAccount: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
+    var showDeleteSmallDialog by remember { mutableStateOf(false) }
+    var showDeleteLargeDialog by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface) }
@@ -1308,17 +1342,38 @@ private fun SettingsScreen(
         Spacer(Modifier.height(24.dp))
         Text("Модель распознавания", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
         Spacer(Modifier.height(8.dp))
-        // Пункт 7: нескачанные модели отображаются серыми, но кликабельны → открывают экран аккаунта
-        SettingsChoice("220M · Быстрая",
-            if (!isSmallDownloaded) "Не скачана — нажмите для загрузки"
-            else if (isModelLoaded && selectedModel == SMALL_MODEL) modelStatus else "Повседневная запись",
-            selectedModel == SMALL_MODEL && isSmallDownloaded, Icons.Default.Mic,
-            dimmed = !isSmallDownloaded) { onModelSelected(SMALL_MODEL) }
-        SettingsChoice("600M · Точная",
-            if (!isLargeDownloaded) "Не скачана — нажмите для загрузки"
-            else if (isModelLoaded && selectedModel == LARGE_MODEL) modelStatus else "Максимальная точность",
-            selectedModel == LARGE_MODEL && isLargeDownloaded, Icons.Default.Mic,
-            dimmed = !isLargeDownloaded) { onModelSelected(LARGE_MODEL) }
+        com.example.transcriber.ui.ModelManagementCard(
+            title = "220M · Быстрая",
+            subtitle = "Повседневная запись",
+            isDownloaded = isSmallDownloaded,
+            sizeBytes = smallModelSize,
+            state = smallModelState,
+            progress = smallProgress, downloadedBytes = smallDownloaded, totalBytes = smallTotal,
+            speedBps = smallSpeed, etaSec = smallEta,
+            errorMessage = downloadError,
+            isActive = isSmallDownloaded && selectedModel == SMALL_MODEL,
+            onSelect = if (isSmallDownloaded) { { onModelSelected(SMALL_MODEL) } } else null,
+            onDownload = onDownloadSmall,
+            onCancel = onCancelDownload,
+            onRetry = onRetryDownload,
+            onDelete = { showDeleteSmallDialog = true }
+        )
+        com.example.transcriber.ui.ModelManagementCard(
+            title = "600M · Точная",
+            subtitle = "Максимальная точность",
+            isDownloaded = isLargeDownloaded,
+            sizeBytes = largeModelSize,
+            state = largeModelState,
+            progress = largeProgress, downloadedBytes = largeDownloaded, totalBytes = largeTotal,
+            speedBps = largeSpeed, etaSec = largeEta,
+            errorMessage = downloadError,
+            isActive = isLargeDownloaded && selectedModel == LARGE_MODEL,
+            onSelect = if (isLargeDownloaded) { { onModelSelected(LARGE_MODEL) } } else null,
+            onDownload = onDownloadLarge,
+            onCancel = onCancelDownload,
+            onRetry = onRetryDownload,
+            onDelete = { showDeleteLargeDialog = true }
+        )
         Spacer(Modifier.height(24.dp))
         Text("Аккаунт", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
         Spacer(Modifier.height(8.dp))
@@ -1332,7 +1387,7 @@ private fun SettingsScreen(
                 Icon(Icons.Default.Person, null, tint = c.primary)
                 Column(Modifier.weight(1f).padding(start = 13.dp)) {
                     Text("Личный кабинет", fontWeight = FontWeight.SemiBold, color = c.onSurface)
-                    Text("Модели, удаление аккаунта", color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                    Text("Профиль, удаление аккаунта", color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
                 }
                 Icon(Icons.Default.ChevronRight, null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
             }
@@ -1405,6 +1460,33 @@ private fun SettingsScreen(
         Spacer(Modifier.height(8.dp))
         SettingsLinkCard("О приложении", "Разработчик, модель, лицензия", Icons.Default.Info) { onOpenAbout() }
         SettingsLinkCard("Новости проекта", "Обновления и планы развития", Icons.Default.Notifications) { onOpenLink("https://t.me/nursnurlan") }
+    }
+    // Диалоги удаления моделей
+    if (showDeleteSmallDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showDeleteSmallDialog = false },
+            title = { Text("Удалить модель 220M?") },
+            text = { Text("Файл модели (${com.example.transcriber.ui.formatMb(smallModelSize)}) будет удалён для освобождения места.") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { showDeleteSmallDialog = false; onDeleteSmall() }) {
+                    Text("Удалить", color = c.error)
+                }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { showDeleteSmallDialog = false }) { Text("Отмена") } }
+        )
+    }
+    if (showDeleteLargeDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showDeleteLargeDialog = false },
+            title = { Text("Удалить модель 600M?") },
+            text = { Text("Файл модели (${com.example.transcriber.ui.formatMb(largeModelSize)}) будет удалён для освобождения места.") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { showDeleteLargeDialog = false; onDeleteLarge() }) {
+                    Text("Удалить", color = c.error)
+                }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { showDeleteLargeDialog = false }) { Text("Отмена") } }
+        )
     }
 }
 
@@ -1516,6 +1598,16 @@ private fun QaztribberTheme(theme: String, content: @Composable () -> Unit) {
             labelMedium = labelMedium.copy(fontFamily = Manrope, letterSpacing = 0.5.sp),
             labelSmall = labelSmall.copy(fontFamily = Manrope, letterSpacing = 0.5.sp)
         )
+    }
+    val isLight = theme != DARK_THEME
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as android.app.Activity).window
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = isLight
+            controller.isAppearanceLightNavigationBars = isLight
+        }
     }
     MaterialTheme(colorScheme = colors, typography = typography, content = content)
 }

@@ -57,29 +57,12 @@ import com.example.transcriber.ModelStorage
 @Composable
 fun AccountScreen(
     user: AuthManager.User?,
-    isSmallDownloaded: Boolean,
-    isLargeDownloaded: Boolean,
-    smallModelSize: Long,
-    largeModelSize: Long,
-    smallModelState: DownloadState,
-    largeModelState: DownloadState,
-    smallProgress: Float, smallDownloaded: Long, smallTotal: Long, smallSpeed: Long, smallEta: Long,
-    largeProgress: Float, largeDownloaded: Long, largeTotal: Long, largeSpeed: Long, largeEta: Long,
-    errorMessage: String?,
-    onDownloadSmall: () -> Unit,
-    onDownloadLarge: () -> Unit,
-    onCancelDownload: () -> Unit,
-    onRetryDownload: () -> Unit,
-    onDeleteSmall: () -> Unit,
-    onDeleteLarge: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
     onBack: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
     var showDeleteAccountDialog by remember { mutableStateOf(false) }
-    var showDeleteSmallDialog by remember { mutableStateOf(false) }
-    var showDeleteLargeDialog by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -119,43 +102,6 @@ fun AccountScreen(
                 }
             }
         }
-
-        Spacer(Modifier.height(24.dp))
-        Text("Языковые модели", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
-        Spacer(Modifier.height(8.dp))
-
-        // Малая модель
-        ModelManagementCard(
-            title = "220M · Быстрая",
-            subtitle = "Повседневная запись",
-            isDownloaded = isSmallDownloaded,
-            sizeBytes = smallModelSize,
-            state = smallModelState,
-            progress = smallProgress, downloadedBytes = smallDownloaded, totalBytes = smallTotal,
-            speedBps = smallSpeed, etaSec = smallEta,
-            errorMessage = errorMessage,
-            onDownload = onDownloadSmall,
-            onCancel = onCancelDownload,
-            onRetry = onRetryDownload,
-            onDelete = { showDeleteSmallDialog = true }
-        )
-        Spacer(Modifier.height(10.dp))
-
-        // Большая модель
-        ModelManagementCard(
-            title = "600M · Точная",
-            subtitle = "Максимальная точность",
-            isDownloaded = isLargeDownloaded,
-            sizeBytes = largeModelSize,
-            state = largeModelState,
-            progress = largeProgress, downloadedBytes = largeDownloaded, totalBytes = largeTotal,
-            speedBps = largeSpeed, etaSec = largeEta,
-            errorMessage = errorMessage,
-            onDownload = onDownloadLarge,
-            onCancel = onCancelDownload,
-            onRetry = onRetryDownload,
-            onDelete = { showDeleteLargeDialog = true }
-        )
 
         Spacer(Modifier.height(24.dp))
 
@@ -207,36 +153,10 @@ fun AccountScreen(
             dismissButton = { TextButton(onClick = { showDeleteAccountDialog = false }) { Text("Отмена") } }
         )
     }
-    if (showDeleteSmallDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteSmallDialog = false },
-            title = { Text("Удалить модель 220M?") },
-            text = { Text("Файл модели (${formatMb(smallModelSize)}) будет удалён для освобождения места.") },
-            confirmButton = {
-                TextButton(onClick = { showDeleteSmallDialog = false; onDeleteSmall() }) {
-                    Text("Удалить", color = c.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { showDeleteSmallDialog = false }) { Text("Отмена") } }
-        )
-    }
-    if (showDeleteLargeDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteLargeDialog = false },
-            title = { Text("Удалить модель 600M?") },
-            text = { Text("Файл модели (${formatMb(largeModelSize)}) будет удалён для освобождения места.") },
-            confirmButton = {
-                TextButton(onClick = { showDeleteLargeDialog = false; onDeleteLarge() }) {
-                    Text("Удалить", color = c.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { showDeleteLargeDialog = false }) { Text("Отмена") } }
-        )
-    }
 }
 
 @Composable
-private fun ModelManagementCard(
+fun ModelManagementCard(
     title: String,
     subtitle: String,
     isDownloaded: Boolean,
@@ -245,6 +165,8 @@ private fun ModelManagementCard(
     progress: Float, downloadedBytes: Long, totalBytes: Long,
     speedBps: Long, etaSec: Long,
     errorMessage: String?,
+    isActive: Boolean = false,
+    onSelect: (() -> Unit)? = null,
     onDownload: () -> Unit,
     onCancel: () -> Unit,
     onRetry: () -> Unit,
@@ -252,14 +174,18 @@ private fun ModelManagementCard(
 ) {
     val c = MaterialTheme.colorScheme
     Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).then(
+            if (isDownloaded && onSelect != null) Modifier.clickable(onClick = onSelect) else Modifier
+        ),
         colors = CardDefaults.cardColors(containerColor = c.surface),
         shape = RoundedCornerShape(18.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (isDownloaded) Color(0xFF2E7D32).copy(alpha = 0.3f) else c.onSurface.copy(alpha = 0.15f)
-        ),
-        modifier = Modifier.fillMaxWidth()
+            if (isActive) c.primary.copy(alpha = 0.4f)
+            else if (isDownloaded) Color(0xFF2E7D32).copy(alpha = 0.3f)
+            else c.onSurface.copy(alpha = 0.15f)
+        )
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -273,6 +199,19 @@ private fun ModelManagementCard(
                         if (isDownloaded) "$subtitle · ${formatMb(sizeBytes)}" else subtitle,
                         color = c.onSurfaceVariant, fontSize = 12.sp
                     )
+                }
+                if (isActive) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = c.primary.copy(alpha = 0.12f),
+                        modifier = Modifier.padding(end = 4.dp)
+                    ) {
+                        Text("Активна", color = c.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                    }
+                } else if (isDownloaded && onSelect != null) {
+                    Text("Выбрать", color = c.primary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(end = 4.dp))
                 }
                 if (isDownloaded) {
                     IconButton(onClick = onDelete) {
@@ -311,7 +250,7 @@ private fun ModelManagementCard(
     }
 }
 
-private fun formatMb(bytes: Long): String = when {
+fun formatMb(bytes: Long): String = when {
     bytes >= 1_000_000_000 -> "%.2f ГБ".format(bytes / 1_000_000_000.0)
     bytes >= 1_000_000 -> "%.0f МБ".format(bytes / 1_000_000.0)
     else -> "$bytes Б"

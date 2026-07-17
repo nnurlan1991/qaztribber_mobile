@@ -27,14 +27,16 @@ class TranscriptionForegroundService : Service() {
         const val ACTION_START = "com.example.transcriber.ACTION_START"
         const val ACTION_STOP = "com.example.transcriber.ACTION_STOP"
         const val EXTRA_STAGE = "stage"
+        const val EXTRA_PROGRESS = "progress" // 0..100, -1 = без полосы
 
         private var wakeLock: PowerManager.WakeLock? = null
 
-        /** Запускает foreground-сервис с указанным этапом. */
-        fun start(context: Context, stage: String) {
+        /** Запускает foreground-сервис с указанным этапом. [progress] 0..100 или -1. */
+        fun start(context: Context, stage: String, progress: Int = -1) {
             val intent = Intent(context, TranscriptionForegroundService::class.java).apply {
                 action = ACTION_START
                 putExtra(EXTRA_STAGE, stage)
+                putExtra(EXTRA_PROGRESS, progress)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
@@ -43,11 +45,12 @@ class TranscriptionForegroundService : Service() {
             }
         }
 
-        /** Обновляет текст уведомления (без перезапуска сервиса). */
-        fun updateStage(context: Context, stage: String) {
+        /** Обновляет текст и полосу прогресса уведомления. [progress] 0..100 или -1. */
+        fun updateStage(context: Context, stage: String, progress: Int = -1) {
             val intent = Intent(context, TranscriptionForegroundService::class.java).apply {
                 action = ACTION_START
                 putExtra(EXTRA_STAGE, stage)
+                putExtra(EXTRA_PROGRESS, progress)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
@@ -77,8 +80,9 @@ class TranscriptionForegroundService : Service() {
             }
             ACTION_START -> {
                 val stage = intent.getStringExtra(EXTRA_STAGE) ?: "Обработка…"
+                val progress = intent.getIntExtra(EXTRA_PROGRESS, -1)
                 // ВАЖНО: startForeground вызывается первым, до любых других операций
-                startForegroundCompat(stage)
+                startForegroundCompat(stage, progress)
                 acquireWakeLock()
             }
         }
@@ -86,14 +90,15 @@ class TranscriptionForegroundService : Service() {
     }
 
     private fun acquireWakeLock() {
-        // Продлеваем WakeLock при каждом вызове — чтобы long-running операции
-        // (скачивание 800МБ, транскрибация) не прерывались при выключении экрана.
-        wakeLock?.let { if (it.isHeld) it.release() }
+        // Не пересоздаём WakeLock на каждом updateStage — только если ещё не удерживается.
+        if (wakeLock?.isHeld == true) return
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "QazTriber::TranscriptionLock").apply {
-            setReferenceCounted(false)
-            acquire(60 * 60 * 1000L) // 1 час
+        if (wakeLock == null) {
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "QazTriber::TranscriptionLock").apply {
+                setReferenceCounted(false)
+            }
         }
+        wakeLock?.acquire(60 * 60 * 1000L) // 1 час
     }
 
     private fun releaseWakeLock() {
@@ -101,9 +106,9 @@ class TranscriptionForegroundService : Service() {
         wakeLock = null
     }
 
-    private fun startForegroundCompat(stage: String) {
+    private fun startForegroundCompat(stage: String, progress: Int) {
         createChannel()
-        val notification = buildNotification(stage)
+        val notification = buildNotification(stage, progress)
         // Тип берётся из манифеста (foregroundServiceType="dataSync")
         startForeground(NOTIFICATION_ID, notification)
     }
@@ -125,7 +130,7 @@ class TranscriptionForegroundService : Service() {
         }
     }
 
-    private fun buildNotification(stage: String): Notification {
+    private fun buildNotification(stage: String, progress: Int): Notification {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         val pendingIntent = launchIntent?.let {
             PendingIntent.getActivity(
@@ -133,14 +138,18 @@ class TranscriptionForegroundService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
         }
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("QazTriber")
             .setContentText(stage)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setOngoing(true)
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
+            .setOnlyAlertOnce(true)
+        if (progress in 0..100) {
+            builder.setProgress(100, progress, false)
+        }
+        return builder.build()
     }
 
     override fun onDestroy() {

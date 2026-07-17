@@ -2,7 +2,8 @@
 <resources>
     <style name="Theme.Transcriber" parent="android:Theme.Material.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowBackground">#f7f3f0</item>
+        <item name="android:windowBackground">#F9F9FF</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>
