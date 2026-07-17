@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -57,6 +58,8 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.UploadFile
@@ -69,11 +72,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -124,6 +130,7 @@ import com.example.transcriber.ui.SessionDetailScreen
 import com.example.transcriber.ui.StatusPanel
 import com.example.transcriber.ui.t
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -345,6 +352,7 @@ private fun OnboardingGate(
                 is ModelDownloader.DownloadResult.Success -> {
                     if (isSmall) { smallState = com.example.transcriber.ui.DownloadState.COMPLETED; isSmallDownloaded = true }
                     else { largeState = com.example.transcriber.ui.DownloadState.COMPLETED; isLargeDownloaded = true }
+                    CompletionFeedback.play(context)
                 }
                 is ModelDownloader.DownloadResult.Error -> {
                     errorMsg = result.message
@@ -444,10 +452,23 @@ private fun AppContent(
     var isModelLoading by rememberSaveable { mutableStateOf(false) }
     var isModelLoaded by rememberSaveable { mutableStateOf(false) }
     var isRecording by rememberSaveable { mutableStateOf(false) }
+    // Секундомер записи: тикает каждую секунду пока идёт запись.
+    var recordingSeconds by rememberSaveable { mutableStateOf(0) }
     // Пункт 2: мгновенный UI-флаг «идёт транскрибация» — выставляется сразу после Stop,
     // до того как БД успеет обновить статус сессии. Блокирует повторный старт записи.
     var isTranscribing by remember { mutableStateOf(false) }
     val amplitudes = remember { mutableStateListOf<Float>().apply { repeat(32) { add(0.08f) } } }
+
+    // Секундомер: запускается при старте записи, сбрасывается при остановке.
+    LaunchedEffect(isRecording) {
+        if (isRecording) {
+            recordingSeconds = 0
+            while (isRecording) {
+                delay(1000)
+                recordingSeconds++
+            }
+        }
+    }
 
     // Проактивный запрос POST_NOTIFICATIONS (Android 13+) — нужен для foreground-уведомлений
     // при записи, транскрибации и скачивании модели. Запрашивается один раз при старте.
@@ -470,7 +491,6 @@ private fun AppContent(
     // Сессии пользователя (история + активная).
     val sessions by repo.observeUserSessions(userId).collectAsState(initial = emptyList())
     val activeSession = sessions.firstOrNull { it.statusEnum in TranscriptionStatus.ACTIVE_SET }
-    val latestSession = sessions.firstOrNull()
 
     var pendingFileUri by remember { mutableStateOf<Uri?>(null) }
     var pendingFileDuration by rememberSaveable { mutableStateOf(0L) }
@@ -537,6 +557,7 @@ private fun AppContent(
                     modelStatus = if (model == SMALL_MODEL) AppStrings.get(appLanguage, "model_small_ready") else AppStrings.get(appLanguage, "model_large_ready")
                     // Пункт 7: сохраняем как модель по умолчанию
                     prefs.edit().putString("model", model).apply()
+                    CompletionFeedback.play(context)
                     scope.launch(Dispatchers.Default) {
                         val dummy = FloatArray(16000)
                         val t0 = System.currentTimeMillis()
@@ -603,6 +624,7 @@ private fun AppContent(
                     repo.finalizeTranscript(result.sessionId, text, TranscriptionStatus.COMPLETED)
                     isTranscribing = false
                     TranscriptionForegroundService.stop(context)
+                    CompletionFeedback.play(context)
                     // Фоновая конвертация WAV → AAC для экономии места
                     scope.launch(Dispatchers.IO) {
                         AudioCompressor.compressWavToAac(context, result.sessionId)
@@ -769,6 +791,7 @@ private fun AppContent(
                 repo.updateStatus(sessionId, TranscriptionStatus.SAVING)
                 repo.finalizeTranscript(sessionId, text, TranscriptionStatus.COMPLETED)
                 if (!isRecording) TranscriptionForegroundService.stop(context)
+                CompletionFeedback.play(context)
                 // Фоновая конвертация WAV → AAC
                 scope.launch(Dispatchers.IO) {
                     AudioCompressor.compressWavToAac(context, sessionId)
@@ -876,6 +899,7 @@ private fun AppContent(
                             selectedModel = newModel
                             prefs.edit().putString("model", newModel).apply()
                             com.example.transcriber.ui.showGoldToast(context, AppStrings.get(appLanguage, "model_downloaded_selected", displayName), Toast.LENGTH_SHORT)
+                            CompletionFeedback.play(context)
                         }
                         is ModelDownloader.DownloadResult.Error -> { dlError = r.message; if (isSmall) smallState = com.example.transcriber.ui.DownloadState.ERROR else largeState = com.example.transcriber.ui.DownloadState.ERROR }
                         ModelDownloader.DownloadResult.Cancelled -> { if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CANCELLED else largeState = com.example.transcriber.ui.DownloadState.CANCELLED }
@@ -1065,12 +1089,14 @@ private fun AppContent(
             isModelLoading = isModelLoading,
             isRecording = isRecording,
             isTranscribing = isTranscribing,
+            recordingSeconds = recordingSeconds,
             amplitudes = amplitudes,
             activeStatus = statusInfo?.first,
             activeStatusMessage = statusInfo?.second,
             activeProgressCurrent = statusInfo?.third?.progressCurrent ?: 0,
             activeProgressTotal = statusInfo?.third?.progressTotal ?: 0,
-            latestSession = latestSession,
+            recentSessions = sessions.take(5),
+            pendingFileUri = pendingFileUri,
             pendingFileDuration = pendingFileDuration,
             estimatedMinutes = estimatedMinutes,
             pendingFileName = pendingFileName,
@@ -1113,7 +1139,7 @@ private fun AppContent(
             },
             onStartFileTranscription = { startFileTranscription("FILE") },
             onCancelFile = ::cancelPendingFile,
-            onOpenLatestText = { latestSession?.let { onScreenChange(Screen.Detail(it.id)) } },
+            onOpenSession = { id -> onScreenChange(Screen.Detail(id)) },
             onStopActive = {
                 if (isRecording) {
                     finishRecording()
@@ -1142,12 +1168,14 @@ private fun HomeScreen(
     isModelLoading: Boolean,
     isRecording: Boolean,
     isTranscribing: Boolean,
+    recordingSeconds: Int,
     amplitudes: List<Float>,
     activeStatus: TranscriptionStatus?,
     activeStatusMessage: String?,
     activeProgressCurrent: Int,
     activeProgressTotal: Int,
-    latestSession: com.example.transcriber.db.SessionEntity?,
+    recentSessions: List<com.example.transcriber.db.SessionEntity>,
+    pendingFileUri: Uri?,
     pendingFileDuration: Long,
     estimatedMinutes: Int,
     pendingFileName: String?,
@@ -1162,14 +1190,15 @@ private fun HomeScreen(
     onPickAudio: () -> Unit,
     onStartFileTranscription: () -> Unit,
     onCancelFile: () -> Unit,
-    onOpenLatestText: () -> Unit,
+    onOpenSession: (String) -> Unit,
     onStopActive: () -> Unit,
     onLanguageSelected: (String) -> Unit
 ) {
     val c = MaterialTheme.colorScheme
-    val scrollState = rememberScrollState()
+    // Главный экран — закреплён, без глобальной прокрутки.
+    // Скроллится только блок «Последние записи» внутри своего контейнера.
     Column(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scrollState)
+        modifier = Modifier.fillMaxSize().statusBarsPadding()
     ) {
         // Top bar: logo + wordmark + quick actions
         QazTopBar(title = "Qaztribber") {
@@ -1202,7 +1231,7 @@ private fun HomeScreen(
             IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, com.example.transcriber.ui.t("nav_settings"), tint = c.onSurface, modifier = Modifier.size(22.dp)) }
         }
 
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 8.dp)) {
             if (!isModelLoaded) {
                 QazGlassCard(modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1231,6 +1260,17 @@ private fun HomeScreen(
                         onClick = onRecord
                     )
                     Spacer(Modifier.height(12.dp))
+                    // Секундомер записи
+                    if (isRecording) {
+                        Text(
+                            formatTimerSeconds(recordingSeconds),
+                            color = c.primary,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.sp
+                        )
+                        Spacer(Modifier.height(6.dp))
+                    }
                     Text(
                         if (isRecording) com.example.transcriber.ui.t("home_recording")
                         else if (isTranscribing) "Транскрибация…"
@@ -1262,10 +1302,11 @@ private fun HomeScreen(
                 )
             }
 
-            // Pending file card
+            // Pending file card with audio preview
             if (hasPendingFile) {
                 Spacer(Modifier.height(10.dp))
                 PendingFileCard(
+                    fileUri = pendingFileUri,
                     name = pendingFileName,
                     duration = pendingFileDuration,
                     estimatedMinutes = estimatedMinutes,
@@ -1289,20 +1330,23 @@ private fun HomeScreen(
                 onStop = onStopActive
             )
 
-            // Latest result preview
-            if (activeStatus == null && latestSession != null && latestSession.statusEnum == TranscriptionStatus.COMPLETED) {
+            // Последние записи — мини-история на главном экране.
+            // Блок скроллится внутри себя; глобально экран закреплён.
+            if (activeStatus == null && recentSessions.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                QazSectionHeader(icon = Icons.Default.History, title = "Последние записи")
                 Spacer(Modifier.height(8.dp))
-                TextResultBar(
-                    preview = latestSession.transcriptPreview.ifBlank { "Текст готов" },
-                    onShowText = onOpenLatestText,
-                    onNewRecording = onRecord
-                )
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    recentSessions.forEach { session ->
+                        RecentSessionRow(session, onClick = { onOpenSession(session.id) })
+                        Spacer(Modifier.height(6.dp))
+                    }
+                }
             }
 
             Spacer(Modifier.height(16.dp))
         }
 
-        Spacer(Modifier.weight(1f))
         QazBottomBar(active = HomeNav.Record, onHistory = onOpenHistory, onMore = onOpenMore, onSettings = onOpenSettings)
     }
 }
@@ -1452,9 +1496,61 @@ private fun AudioSection(
 
 @Composable
 private fun PendingFileCard(
-    name: String?, duration: Long, estimatedMinutes: Int, onStart: () -> Unit, onCancel: () -> Unit
+    fileUri: Uri?,
+    name: String?,
+    duration: Long,
+    estimatedMinutes: Int,
+    onStart: () -> Unit,
+    onCancel: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
+    val context = LocalContext.current
+
+    // Плеер предпрослушивания: инициализируется при выборе файла, сбрасывается при смене.
+    var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+    var isPlaying by remember { mutableStateOf(false) }
+    var currentPosition by remember { mutableStateOf(0) }
+    var playerDuration by remember { mutableStateOf(0) }
+    var playerError by remember { mutableStateOf(false) }
+
+    // Сброс и инициализация плеера при смене URI
+    DisposableEffect(fileUri) {
+        mediaPlayer?.release()
+        mediaPlayer = null
+        isPlaying = false
+        currentPosition = 0
+        playerDuration = 0
+        playerError = false
+        if (fileUri != null) {
+            runCatching {
+                MediaPlayer().apply {
+                    setDataSource(context, fileUri)
+                    prepare()
+                    playerDuration = this.duration
+                    setOnCompletionListener {
+                        isPlaying = false
+                        currentPosition = 0
+                        seekTo(0)
+                    }
+                }
+            }.onSuccess { mp -> mediaPlayer = mp }
+             .onFailure { playerError = true }
+        }
+        onDispose {
+            mediaPlayer?.release()
+            mediaPlayer = null
+            isPlaying = false
+        }
+    }
+
+    // Обновление позиции во время воспроизведения
+    LaunchedEffect(isPlaying) {
+        while (isPlaying) {
+            mediaPlayer?.let { currentPosition = it.currentPosition }
+            delay(200)
+        }
+    }
+
     Card(
         colors = CardDefaults.cardColors(containerColor = c.surface),
         shape = RoundedCornerShape(22.dp),
@@ -1473,6 +1569,58 @@ private fun PendingFileCard(
                         fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
                 }
             }
+
+            // Плеер предпрослушивания
+            if (fileUri != null && !playerError && mediaPlayer != null) {
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        shape = CircleShape,
+                        color = c.primary,
+                        modifier = Modifier.size(40.dp).clickable {
+                            mediaPlayer?.let { mp ->
+                                if (isPlaying) { mp.pause(); isPlaying = false }
+                                else { mp.start(); isPlaying = true }
+                            }
+                        }
+                    ) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(
+                                if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                "Play/Pause",
+                                tint = c.onPrimary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Slider(
+                            value = if (playerDuration > 0) currentPosition.toFloat() / playerDuration else 0f,
+                            onValueChange = { fraction ->
+                                mediaPlayer?.let { mp ->
+                                    val newPos = (fraction * playerDuration).toInt()
+                                    mp.seekTo(newPos)
+                                    currentPosition = newPos
+                                }
+                            },
+                            colors = SliderDefaults.colors(
+                                thumbColor = c.primary,
+                                activeTrackColor = c.primary,
+                                inactiveTrackColor = c.onSurfaceVariant.copy(alpha = 0.2f)
+                            )
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(formatTimerSeconds(currentPosition / 1000), color = c.onSurfaceVariant, fontSize = 11.sp)
+                            Text(formatTimerSeconds(playerDuration / 1000), color = c.onSurfaceVariant, fontSize = 11.sp)
+                        }
+                    }
+                }
+            } else if (playerError) {
+                Spacer(Modifier.height(8.dp))
+                Text("Предпрослушивание недоступно", color = c.onSurfaceVariant, fontSize = 12.sp)
+            }
+
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
@@ -1489,47 +1637,55 @@ private fun PendingFileCard(
 }
 
 @Composable
-private fun LanguageSection(selectedLanguage: String, onLanguageSelected: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        LanguageChip("KZ", selectedLanguage == "kz", Modifier.weight(1f)) { onLanguageSelected("kz") }
-        LanguageChip("RU", selectedLanguage == "ru", Modifier.weight(1f)) { onLanguageSelected("ru") }
-        LanguageChip("KZ+RU", selectedLanguage == "mixed", Modifier.weight(1f)) { onLanguageSelected("mixed") }
-    }
-}
-
-@Composable
-private fun LanguageChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun RecentSessionRow(session: com.example.transcriber.db.SessionEntity, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
+    val status = session.statusEnum
     Surface(
-        modifier = modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
-        shape = RoundedCornerShape(10.dp),
-        color = if (selected) c.onBackground else c.surfaceVariant
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        color = c.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.1f))
     ) {
-        Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-            color = if (selected) c.surface else c.onSurface,
-            textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 9.dp).fillMaxWidth())
-    }
-}
-
-@Composable
-private fun TextResultBar(preview: String, onShowText: () -> Unit, onNewRecording: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(14.dp), color = c.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, c.primary.copy(alpha = 0.3f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Default.Check, null, tint = c.primary, modifier = Modifier.size(20.dp))
-            Text(preview, color = c.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Button(onClick = onShowText, shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)) {
-                Text("Открыть", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = CircleShape, color = c.primary.copy(alpha = 0.1f)) {
+                Icon(
+                    if (session.sourceType == "MIC") Icons.Default.Mic else Icons.Default.UploadFile,
+                    null, tint = c.primary, modifier = Modifier.size(18.dp).padding(3.dp)
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    session.transcriptPreview.ifBlank { status.label },
+                    color = c.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    "${formatDateHome(session.createdAt)} · ${formatDurationMsHome(session.durationMs)}",
+                    color = c.onSurfaceVariant, fontSize = 11.sp
+                )
+            }
+            Surface(shape = RoundedCornerShape(6.dp), color = c.primary.copy(alpha = 0.1f)) {
+                Text(status.label, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = c.primary,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
             }
         }
     }
+}
+
+private fun formatTimerSeconds(totalSeconds: Int): String {
+    val s = totalSeconds.coerceAtLeast(0)
+    return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60)
+    else "%d:%02d".format(s / 60, s % 60)
+}
+
+private fun formatDateHome(ts: Long): String =
+    java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(ts))
+
+private fun formatDurationMsHome(ms: Long): String {
+    val s = ms / 1000
+    return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60)
+    else "%d:%02d".format(s / 60, s % 60)
 }
 
 @Composable

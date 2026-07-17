@@ -107,6 +107,7 @@ class TranscriptionWorker(
             repo.updateStatus(sessionId, TranscriptionStatus.SAVING)
             repo.finalizeTranscript(sessionId, fullText, TranscriptionStatus.COMPLETED)
             setForeground(buildForegroundInfo(sessionId, "Завершено", chunks, chunks))
+            CompletionFeedback.play(applicationContext)
             Result.success()
         } catch (e: AudioProcessor.AudioProcessingException) {
             repo.updateStatus(sessionId, TranscriptionStatus.ERROR, "Аудио: ${e.message}")
