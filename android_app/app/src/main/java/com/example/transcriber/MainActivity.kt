@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
@@ -36,16 +37,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.UploadFile
@@ -63,6 +71,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -84,9 +94,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.example.transcriber.AudioCompressor
+import com.example.transcriber.FileStorage
+import com.example.transcriber.ui.AboutScreen
+import com.example.transcriber.ui.AuthScreen
+import com.example.transcriber.ui.DictaphoneScreen
+import com.example.transcriber.ui.HistoryScreen
+import com.example.transcriber.ui.SessionDetailScreen
+import com.example.transcriber.ui.StatusPanel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
 private const val SMALL_MODEL = "small"
 private const val LARGE_MODEL = "large"
@@ -107,22 +126,1366 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Пункт 4: экран не гаснет пока приложение активно (доп. к PARTIAL_WAKE_LOCK)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val app = application as TranscriberApp
         gigaEngine = GigaAMEngine(this)
         melExtractor = MelSpectrogram(this)
         melExtractor.loadFilters("mel_filters.json")
 
+        // Восстановление зависших фоновых задач (задача 4).
+        val sessionIdFromNotification = intent?.getStringExtra(EXTRA_SESSION_ID)
+        kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+            TranscriptionResumer.resumePending(this@MainActivity, app.sessionRepository)
+        }
+
         setContent {
-            TranscriberApp(
-                gigaEngine = gigaEngine,
-                melExtractor = melExtractor
+            TranscriberRoot(
+                engine = gigaEngine,
+                melExtractor = melExtractor,
+                initialSessionId = sessionIdFromNotification
             )
         }
     }
 
     override fun onDestroy() {
-        if (RecordingController.isRecording) RecordingController.stop(this)
+        if (RecordingController.isRecording) RecordingController.abort(this)
         gigaEngine.close()
         super.onDestroy()
+    }
+
+    companion object {
+        const val EXTRA_SESSION_ID = "session_id"
+    }
+}
+
+/** Корневой composable: auth-gate + навигация между экранами. */
+@Composable
+private fun TranscriberRoot(
+    engine: GigaAMEngine,
+    melExtractor: MelSpectrogram,
+    initialSessionId: String?
+) {
+    val context = LocalContext.current
+    val app = remember { context.applicationContext as TranscriberApp }
+    val auth = remember { app.authManager }
+    val repo = remember { app.sessionRepository }
+    val currentUser by auth.currentUser.collectAsState()
+    var authSkipped by rememberSaveable { mutableStateOf(false) }
+
+    var screen by remember {
+        mutableStateOf<Screen>(if (initialSessionId != null) Screen.Detail(initialSessionId) else Screen.Home)
+    }
+    val scope = rememberCoroutineScope()
+
+    val themePref = remember { context.getSharedPreferences("qaztribber_settings", Context.MODE_PRIVATE) }
+    var selectedTheme by rememberSaveable { mutableStateOf(themePref.getString("theme", LIGHT_THEME) ?: LIGHT_THEME) }
+
+    QaztribberTheme(selectedTheme) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            // Онбординг-гейт: если модели не скачаны и онбординг не пройден — показываем OnboardingScreen.
+            // Используем mutableStateOf чтобы экран обновлялся при скачивании модели и нажатии «Продолжить».
+            var hasAnyModel by remember { mutableStateOf(ModelStorage.hasAnyModel(context)) }
+            var onboardingDone by remember { mutableStateOf(themePref.getBoolean("onboarding_done", false)) }
+            val showOnboarding = !hasAnyModel && !onboardingDone
+
+            when {
+                currentUser == null && !authSkipped -> {
+                    AuthScreen(
+                        authManager = auth,
+                        onAuthSuccess = { /* StateFlow обновится */ },
+                        onSkip = { authSkipped = true }
+                    )
+                }
+                showOnboarding || screen is Screen.Onboarding -> {
+                    OnboardingGate(
+                        engine = engine,
+                        melExtractor = melExtractor,
+                        repo = repo,
+                        userId = auth.currentUserId(),
+                        onDone = {
+                            themePref.edit().putBoolean("onboarding_done", true).apply()
+                            onboardingDone = true
+                            hasAnyModel = ModelStorage.hasAnyModel(context)
+                            screen = Screen.Home
+                        }
+                    )
+                }
+                else -> AppContent(
+                    engine = engine,
+                    melExtractor = melExtractor,
+                    repo = repo,
+                    userId = auth.currentUserId(),
+                    currentUser = currentUser,
+                    authManager = auth,
+                    screen = screen,
+                    onScreenChange = { screen = it },
+                    selectedTheme = selectedTheme,
+                    onThemeSelected = { theme ->
+                        selectedTheme = theme
+                        themePref.edit().putString("theme", theme).apply()
+                    },
+                    onSignOut = {
+                        auth.signOut()
+                        authSkipped = false
+                        screen = Screen.Home
+                    }
+                )
+            }
+        }
+    }
+}
+
+/** Composable, управляющий состоянием скачивания моделей на экране онбординга. */
+@Composable
+private fun OnboardingGate(
+    engine: GigaAMEngine,
+    melExtractor: MelSpectrogram,
+    repo: SessionRepository,
+    userId: String,
+    onDone: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val downloader = remember { ModelDownloader(context) }
+    val prefs = remember { context.getSharedPreferences("qaztribber_settings", android.content.Context.MODE_PRIVATE) }
+
+    var isSmallDownloaded by remember { mutableStateOf(ModelStorage.isModelDownloaded(context, ModelStorage.SMALL_MODEL)) }
+    var isLargeDownloaded by remember { mutableStateOf(ModelStorage.isModelDownloaded(context, ModelStorage.LARGE_MODEL)) }
+
+    var smallState by remember { mutableStateOf(com.example.transcriber.ui.DownloadState.IDLE) }
+    var largeState by remember { mutableStateOf(com.example.transcriber.ui.DownloadState.IDLE) }
+    var smallProgress by remember { mutableStateOf(0f) }
+    var largeProgress by remember { mutableStateOf(0f) }
+    var smallDl by remember { mutableStateOf(0L) }; var smallTotal by remember { mutableStateOf(0L) }
+    var largeDl by remember { mutableStateOf(0L) }; var largeTotal by remember { mutableStateOf(0L) }
+    var smallSpeed by remember { mutableStateOf(0L) }; var smallEta by remember { mutableStateOf(0L) }
+    var largeSpeed by remember { mutableStateOf(0L) }; var largeEta by remember { mutableStateOf(0L) }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+    var activeDownload by remember { mutableStateOf<String?>(null) }
+    var isModelLoading by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var isDownloading by remember { mutableStateOf(false) }
+
+    // WakeLock — держит CPU активным при скачивании даже при выключенном экране
+    val wakeLock = remember {
+        val pm = context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+        pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "QazTriber::DownloadLock")
+    }
+    LaunchedEffect(isDownloading, isModelLoading) {
+        if (isDownloading || isModelLoading) {
+            if (!wakeLock.isHeld) wakeLock.acquire(60 * 60 * 1000L)
+        } else {
+            if (wakeLock.isHeld) wakeLock.release()
+        }
+    }
+
+    fun downloadModel(modelName: String) {
+        if (activeDownload != null) return
+        activeDownload = modelName
+        errorMsg = null
+        isDownloading = true
+        val isSmall = modelName == ModelStorage.SMALL_MODEL
+        if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CONNECTING
+        else largeState = com.example.transcriber.ui.DownloadState.CONNECTING
+
+        downloadJob = scope.launch {
+            val result = downloader.download(modelName) { progress, dl, total, speed, eta ->
+                if (isSmall) {
+                    smallState = com.example.transcriber.ui.DownloadState.DOWNLOADING
+                    smallProgress = progress; smallDl = dl; smallTotal = total; smallSpeed = speed; smallEta = eta
+                } else {
+                    largeState = com.example.transcriber.ui.DownloadState.DOWNLOADING
+                    largeProgress = progress; largeDl = dl; largeTotal = total; largeSpeed = speed; largeEta = eta
+                }
+            }
+            activeDownload = null
+            isDownloading = false
+            when (result) {
+                is ModelDownloader.DownloadResult.Success -> {
+                    if (isSmall) { smallState = com.example.transcriber.ui.DownloadState.COMPLETED; isSmallDownloaded = true }
+                    else { largeState = com.example.transcriber.ui.DownloadState.COMPLETED; isLargeDownloaded = true }
+                }
+                is ModelDownloader.DownloadResult.Error -> {
+                    errorMsg = result.message
+                    if (isSmall) smallState = com.example.transcriber.ui.DownloadState.ERROR
+                    else largeState = com.example.transcriber.ui.DownloadState.ERROR
+                }
+                ModelDownloader.DownloadResult.Cancelled -> {
+                    if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CANCELLED
+                    else largeState = com.example.transcriber.ui.DownloadState.CANCELLED
+                }
+            }
+        }
+    }
+
+    com.example.transcriber.ui.OnboardingScreen(
+        smallModelState = smallState,
+        largeModelState = largeState,
+        smallProgress = smallProgress, smallDownloaded = smallDl, smallTotal = smallTotal, smallSpeed = smallSpeed, smallEta = smallEta,
+        largeProgress = largeProgress, largeDownloaded = largeDl, largeTotal = largeTotal, largeSpeed = largeSpeed, largeEta = largeEta,
+        errorMessage = errorMsg,
+        isSmallDownloaded = isSmallDownloaded,
+        isLargeDownloaded = isLargeDownloaded,
+        isModelLoading = isModelLoading,
+        onDownloadSmall = { downloadModel(ModelStorage.SMALL_MODEL) },
+        onDownloadLarge = { downloadModel(ModelStorage.LARGE_MODEL) },
+        onCancel = {
+            downloadJob?.cancel()
+            activeDownload = null
+            isDownloading = false
+            if (smallState == com.example.transcriber.ui.DownloadState.DOWNLOADING || smallState == com.example.transcriber.ui.DownloadState.CONNECTING)
+                smallState = com.example.transcriber.ui.DownloadState.CANCELLED
+            if (largeState == com.example.transcriber.ui.DownloadState.DOWNLOADING || largeState == com.example.transcriber.ui.DownloadState.CONNECTING)
+                largeState = com.example.transcriber.ui.DownloadState.CANCELLED
+        },
+        onRetry = { downloadModel(activeDownload ?: ModelStorage.SMALL_MODEL) },
+        onContinue = {
+            // Загружаем модель в память, потом переходим на Home
+            val modelToLoad = if (isSmallDownloaded) ModelStorage.SMALL_MODEL
+                              else if (isLargeDownloaded) ModelStorage.LARGE_MODEL else return@OnboardingScreen
+            val modelKey = if (isSmallDownloaded) SMALL_MODEL else LARGE_MODEL
+            isModelLoading = true
+            scope.launch {
+                val file = ModelStorage.modelFile(context, modelToLoad)
+                val result = withContext(Dispatchers.IO) { engine.loadModel(file, "vocab.json") }
+                isModelLoading = false
+                when (result) {
+                    is GigaAMEngine.ModelLoadResult.Success -> {
+                        prefs.edit().putString("model", modelKey).apply()
+                        prefs.edit().putBoolean("onboarding_done", true).apply()
+                        onDone()
+                    }
+                    is GigaAMEngine.ModelLoadResult.Failure -> {
+                        Toast.makeText(context, "Не удалось загрузить модель: ${result.message}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    )
+}
+
+private sealed class Screen {
+    data object Home : Screen()
+    data object Settings : Screen()
+    data object History : Screen()
+    data object Dictaphone : Screen()
+    data object Account : Screen()
+    data object Onboarding : Screen()
+    data object About : Screen()
+    data class Detail(val sessionId: String) : Screen()
+    data class Text(val sessionId: String) : Screen()
+}
+
+@Composable
+private fun AppContent(
+    engine: GigaAMEngine,
+    melExtractor: MelSpectrogram,
+    repo: SessionRepository,
+    userId: String,
+    currentUser: AuthManager.User?,
+    authManager: AuthManager,
+    screen: Screen,
+    onScreenChange: (Screen) -> Unit,
+    selectedTheme: String,
+    onThemeSelected: (String) -> Unit,
+    onSignOut: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val prefs = remember { context.getSharedPreferences("qaztribber_settings", Context.MODE_PRIVATE) }
+    var selectedModel by rememberSaveable { mutableStateOf(prefs.getString("model", SMALL_MODEL) ?: SMALL_MODEL) }
+    var selectedLanguage by rememberSaveable { mutableStateOf(prefs.getString("lang", "mixed") ?: "mixed") }
+    var modelStatus by rememberSaveable { mutableStateOf("Модель не загружена") }
+    var isModelLoading by rememberSaveable { mutableStateOf(false) }
+    var isModelLoaded by rememberSaveable { mutableStateOf(false) }
+    var isRecording by rememberSaveable { mutableStateOf(false) }
+    val amplitudes = remember { mutableStateListOf<Float>().apply { repeat(32) { add(0.08f) } } }
+
+    // Сессии пользователя (история + активная).
+    val sessions by repo.observeUserSessions(userId).collectAsState(initial = emptyList())
+    val activeSession = sessions.firstOrNull { it.statusEnum in TranscriptionStatus.ACTIVE_SET }
+    val latestSession = sessions.firstOrNull()
+
+    var pendingFileUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingFileDuration by rememberSaveable { mutableStateOf(0L) }
+    var pendingFileName by rememberSaveable { mutableStateOf<String?>(null) }
+    var estimatedMinutes by rememberSaveable { mutableStateOf(0) }
+    var benchmarkRatio by rememberSaveable { mutableStateOf(0f) }
+
+    // Пункт 4: WakeLock — PARTIAL_WAKE_LOCK держит CPU активным даже при выключенном экране.
+    // Применяется при скачивании моделей, загрузке модели, записи и транскрибации.
+    val wakeLockManager = remember {
+        val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "QazTriber::CpuLock")
+    }
+    // Флаг: идёт ли скачивание модели (онбординг или экран аккаунта)
+    var isDownloading by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(isModelLoading, isRecording, activeSession != null, isDownloading) {
+        val busy = isModelLoading || isRecording || activeSession != null || isDownloading
+        if (busy) {
+            if (!wakeLockManager.isHeld) wakeLockManager.acquire(60 * 60 * 1000L) // 1 час
+        } else {
+            if (wakeLockManager.isHeld) wakeLockManager.release()
+        }
+    }
+
+    fun updateAmplitude(value: Float) {
+        if (amplitudes.isNotEmpty()) amplitudes.removeAt(0)
+        amplitudes.add(value.coerceIn(0.06f, 1f))
+    }
+
+    /** Пункт 1: Проверка готовности модели перед транскрибацией. Возвращает null если готова, иначе причину. */
+    fun checkModelReadiness(model: String = selectedModel): String? {
+        val modelFileName = if (model == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
+        return when {
+            !ModelStorage.isModelDownloaded(context, modelFileName) ->
+                "Модель не скачана. Откройте «Аккаунт» для скачивания."
+            isModelLoading -> "Модель загружается, подождите…"
+            !isModelLoaded -> "Модель не загружена в память. Нажмите «Загрузить»."
+            else -> null
+        }
+    }
+
+    fun loadModel(model: String = selectedModel, showUserFeedback: Boolean = true) {
+        val modelFileName = if (model == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
+        // Проверка: скачана ли модель.
+        if (!ModelStorage.isModelDownloaded(context, modelFileName)) {
+            modelStatus = "Модель не скачана. Откройте «Аккаунт» для скачивания."
+            isModelLoaded = false
+            if (showUserFeedback) Toast.makeText(context, "Сначала скачайте модель в разделе «Аккаунт»", Toast.LENGTH_LONG).show()
+            return
+        }
+        // Пункт 3: если модель уже в памяти — не загружаем повторно.
+        if (isModelLoaded && model == selectedModel) return
+        isModelLoading = true
+        isModelLoaded = false
+        modelStatus = if (model == SMALL_MODEL) "Загрузка 220M…" else "Загрузка 600M…"
+        scope.launch {
+            val file = ModelStorage.modelFile(context, modelFileName)
+            val result = withContext(Dispatchers.IO) { engine.loadModel(file, "vocab.json") }
+            isModelLoading = false
+            when (result) {
+                is GigaAMEngine.ModelLoadResult.Success -> {
+                    isModelLoaded = true
+                    selectedModel = model
+                    modelStatus = if (model == SMALL_MODEL) "220M готова" else "600M готова"
+                    // Пункт 7: сохраняем как модель по умолчанию
+                    prefs.edit().putString("model", model).apply()
+                    scope.launch(Dispatchers.Default) {
+                        val dummy = FloatArray(16000)
+                        val t0 = System.currentTimeMillis()
+                        val spec = melExtractor.extractFeatures(dummy)
+                        if (spec != null) engine.transcribe(spec.flatData, spec.seqLen)
+                        val elapsed = (System.currentTimeMillis() - t0) / 1000f
+                        benchmarkRatio = if (elapsed > 0f) elapsed else 1f
+                    }
+                }
+                is GigaAMEngine.ModelLoadResult.Failure -> modelStatus = "Не удалось загрузить: ${result.message}"
+            }
+        }
+    }
+
+    // Пункт 3: Автозагрузка последней выбранной модели при запуске (один раз, после определения loadModel).
+    val modelAutoLoadTriggered = remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!modelAutoLoadTriggered.value) {
+            modelAutoLoadTriggered.value = true
+            val savedModel = prefs.getString("model", SMALL_MODEL) ?: SMALL_MODEL
+            val modelFileName = if (savedModel == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
+            if (ModelStorage.isModelDownloaded(context, modelFileName) && !isModelLoaded && !isModelLoading) {
+                loadModel(savedModel, showUserFeedback = false)
+            } else if (!ModelStorage.isModelDownloaded(context, modelFileName)) {
+                val otherFileName = if (savedModel == SMALL_MODEL) ModelStorage.LARGE_MODEL else ModelStorage.SMALL_MODEL
+                if (ModelStorage.isModelDownloaded(context, otherFileName)) {
+                    val otherModel = if (savedModel == SMALL_MODEL) LARGE_MODEL else SMALL_MODEL
+                    selectedModel = otherModel
+                    prefs.edit().putString("model", otherModel).apply()
+                    loadModel(otherModel, showUserFeedback = false)
+                } else {
+                    modelStatus = "Модель не скачана. Скачайте в разделе «Аккаунт»."
+                }
+            }
+        }
+    }
+
+    /** Завершает запись и применяет умный режим (on-air vs batch). */
+    fun finishRecording() {
+        isRecording = false
+        TranscriptionForegroundService.updateStage(context, "Транскрибация…")
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { RecordingController.stop(context) } ?: return@launch
+            when (result) {
+                is RecordingResult.OnAir -> {
+                    repo.updateStatus(result.sessionId, TranscriptionStatus.BUFFERING)
+                    repo.updateStatus(result.sessionId, TranscriptionStatus.TRANSCRIBING)
+                    val spec = melExtractor.extractFeatures(result.samples)
+                    val text = if (spec != null) engine.transcribe(spec.flatData, spec.seqLen) else "Не удалось подготовить аудио"
+                    repo.updateStatus(result.sessionId, TranscriptionStatus.SAVING)
+                    repo.finalizeTranscript(result.sessionId, text, TranscriptionStatus.COMPLETED)
+                    TranscriptionForegroundService.stop(context)
+                    // Фоновая конвертация WAV → AAC для экономии места
+                    scope.launch(Dispatchers.IO) {
+                        AudioCompressor.compressWavToAac(context, result.sessionId)
+                    }
+                }
+                is RecordingResult.Batch -> {
+                    repo.updateStatus(result.sessionId, TranscriptionStatus.BUFFERING)
+                    repo.updateStatus(result.sessionId, TranscriptionStatus.TRANSCRIBING)
+                    TranscriptionWorker.enqueue(context, result.sessionId, Uri.fromFile(result.wavFile), selectedModel, userId)
+                    // Воркер сам управляет уведомлением; останавливаем сервис записи
+                }
+            }
+        }
+    }
+
+    fun startRecording() {
+        // Пункт 1: проверка готовности модели перед стартом
+        val readinessError = checkModelReadiness()
+        if (readinessError != null) {
+            Toast.makeText(context, readinessError, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (activeSession != null && activeSession.statusEnum != TranscriptionStatus.RECORDING) return
+        val sessionId = UUID.randomUUID().toString()
+        scope.launch {
+            repo.createSession(sessionId, "MIC", null, 0L, userId, selectedModel)
+            try {
+                RecordingController.start(context, sessionId, ::updateAmplitude) { finishRecording() }
+                isRecording = true
+                repo.updateStatus(sessionId, TranscriptionStatus.RECORDING)
+                // Пункт 4: foreground-уведомление при записи
+                TranscriptionForegroundService.start(context, "Запись аудио…")
+            } catch (error: IllegalStateException) {
+                repo.updateStatus(sessionId, TranscriptionStatus.ERROR, error.message)
+            }
+        }
+    }
+
+    val requestPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        if (grants[Manifest.permission.RECORD_AUDIO] == true) startRecording()
+        else Toast.makeText(context, "Разрешите доступ к микрофону для записи", Toast.LENGTH_SHORT).show()
+    }
+
+    val selectAudio = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null && isModelLoaded) {
+            scope.launch {
+                val info = withContext(Dispatchers.IO) { runCatching { AudioProcessor.inspectAudio(context, uri) } }
+                if (info.isFailure) {
+                    Toast.makeText(context, "Файл не принят: ${info.exceptionOrNull()?.message ?: "не удалось прочитать"}", Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
+                val durationUs = info.getOrThrow().durationUs
+                val ratio = if (benchmarkRatio > 0f) benchmarkRatio else 1f
+                pendingFileUri = uri
+                pendingFileDuration = durationUs
+                pendingFileName = uri.lastPathSegment?.substringAfterLast('/') ?: "Аудиофайл"
+                estimatedMinutes = ((durationUs / 1_000_000L) * ratio / 60).toInt().coerceAtLeast(1)
+            }
+        }
+    }
+
+    /** Запуск транскрибации выбранного файла. On-air для коротких, воркер для длинных. */
+    fun startFileTranscription(sourceLabel: String = "FILE") {
+        // Пункт 1: проверка готовности модели
+        val readinessError = checkModelReadiness()
+        if (readinessError != null) {
+            Toast.makeText(context, readinessError, Toast.LENGTH_LONG).show()
+            return
+        }
+        val uri = pendingFileUri ?: return
+        val durationMs = pendingFileDuration / 1000
+        val sessionId = UUID.randomUUID().toString()
+        val name = pendingFileName ?: "Аудиофайл"
+        pendingFileUri = null
+        pendingFileName = null
+        scope.launch {
+            repo.createSession(sessionId, sourceLabel, name, durationMs, userId, selectedModel, sourceUri = uri.toString())
+            // Пункт 4: foreground-уведомление при транскрибации
+            TranscriptionForegroundService.start(context, "Транскрибация…")
+            if (durationMs < SegmentationConfig.ON_AIR_THRESHOLD_MS) {
+                // ON-AIR: синхронный инференс по чанкам, как раньше.
+                repo.updateStatus(sessionId, TranscriptionStatus.TRANSCRIBING)
+                val chunks = ((pendingFileDuration + CHUNK_DURATION_US - 1) / CHUNK_DURATION_US).toInt()
+                repo.updateProgress(sessionId, 0, chunks)
+                val text = withContext(Dispatchers.IO) {
+                    transcribeAudioFile(context, uri, engine, melExtractor) { current, total ->
+                        scope.launch { repo.updateProgress(sessionId, current, total) }
+                    }
+                }
+                repo.updateStatus(sessionId, TranscriptionStatus.SAVING)
+                repo.finalizeTranscript(sessionId, text, TranscriptionStatus.COMPLETED)
+                if (!isRecording) TranscriptionForegroundService.stop(context)
+                // Фоновая конвертация WAV → AAC
+                scope.launch(Dispatchers.IO) {
+                    AudioCompressor.compressWavToAac(context, sessionId)
+                }
+            } else {
+                // BATCH: фоновый воркер.
+                repo.updateStatus(sessionId, TranscriptionStatus.TRANSCRIBING)
+                TranscriptionWorker.enqueue(context, sessionId, uri, selectedModel, userId)
+            }
+        }
+    }
+
+    fun cancelPendingFile() {
+        pendingFileUri = null
+        pendingFileDuration = 0L
+        pendingFileName = null
+        estimatedMinutes = 0
+    }
+
+    fun requestNewRecording() {
+        val micGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (!micGranted) requestPermission.launch(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS))
+        else startRecording()
+    }
+
+    // Текущий статус для StatusPanel.
+    val statusInfo = activeSession?.let { s ->
+        val msg = when (s.statusEnum) {
+            TranscriptionStatus.TRANSCRIBING -> if (s.progressTotal > 0) "Фрагмент ${s.progressCurrent}/${s.progressTotal}" else "Обработка…"
+            TranscriptionStatus.ERROR -> s.errorMessage
+            else -> null
+        }
+        Triple(s.statusEnum, msg, s)
+    }
+
+    // Пункт 2: Единая логика кнопки «Назад» — везде возвращает назад, выход по двойному тапу на Home.
+    val backPressedTime = remember { mutableStateOf(0L) }
+    val activity = context as android.app.Activity
+    BackHandler {
+        val now = System.currentTimeMillis()
+        when (screen) {
+            is Screen.Home -> {
+                if (now - backPressedTime.value < 3000) {
+                    activity.finishAffinity()
+                } else {
+                    backPressedTime.value = now
+                    Toast.makeText(context, "Нажмите «Назад» ещё раз для выхода", Toast.LENGTH_SHORT).show()
+                }
+            }
+            is Screen.Settings -> onScreenChange(Screen.Home)
+            is Screen.Account -> onScreenChange(Screen.Settings)
+            is Screen.About -> onScreenChange(Screen.Settings)
+            is Screen.History -> onScreenChange(Screen.Home)
+            is Screen.Dictaphone -> onScreenChange(Screen.Home)
+            is Screen.Detail -> onScreenChange(Screen.History)
+            is Screen.Text -> onScreenChange(Screen.Home)
+            is Screen.Onboarding -> { /* блокируем выход с онбординга */ }
+        }
+    }
+
+    // ---------- Навигация ----------
+    when (screen) {
+        is Screen.Settings -> SettingsScreen(
+            selectedModel = selectedModel, selectedTheme = selectedTheme, modelStatus = modelStatus, isModelLoaded = isModelLoaded,
+            isSmallDownloaded = ModelStorage.isModelDownloaded(context, ModelStorage.SMALL_MODEL),
+            isLargeDownloaded = ModelStorage.isModelDownloaded(context, ModelStorage.LARGE_MODEL),
+            scope = scope,
+            onBack = { onScreenChange(Screen.Home) }, onThemeSelected = onThemeSelected,
+            onModelSelected = { model ->
+                // Пункт 7: переключаем только если модель скачана
+                val modelFileName = if (model == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
+                if (!ModelStorage.isModelDownloaded(context, modelFileName)) {
+                    // Нескачанная модель — открываем экран аккаунта для скачивания
+                    Toast.makeText(context, "Модель не скачана. Скачайте в разделе «Аккаунт»", Toast.LENGTH_LONG).show()
+                    onScreenChange(Screen.Account)
+                } else if (model != selectedModel) {
+                    selectedModel = model; isModelLoaded = false; isModelLoading = true
+                    modelStatus = if (model == SMALL_MODEL) "Загрузка 220M…" else "Загрузка 600M…"
+                    prefs.edit().putString("model", model).apply()
+                    onScreenChange(Screen.Home); loadModel(model)
+                }
+            },
+            onOpenLink = { url ->
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            },
+            onOpenAbout = { onScreenChange(Screen.About) },
+            onSignOut = onSignOut,
+            onOpenAccount = { onScreenChange(Screen.Account) }
+        )
+        is Screen.Account -> {
+            // Экран аккаунта с управлением моделями и удалением аккаунта.
+            val downloader = remember { ModelDownloader(context) }
+            var isSmallDl by remember { mutableStateOf(ModelStorage.isModelDownloaded(context, ModelStorage.SMALL_MODEL)) }
+            var isLargeDl by remember { mutableStateOf(ModelStorage.isModelDownloaded(context, ModelStorage.LARGE_MODEL)) }
+            var smallState by remember { mutableStateOf(com.example.transcriber.ui.DownloadState.IDLE) }
+            var largeState by remember { mutableStateOf(com.example.transcriber.ui.DownloadState.IDLE) }
+            var smallProgress by remember { mutableStateOf(0f) }
+            var largeProgress by remember { mutableStateOf(0f) }
+            var smallDl by remember { mutableStateOf(0L) }; var smallTotal by remember { mutableStateOf(0L) }
+            var largeDl by remember { mutableStateOf(0L) }; var largeTotal by remember { mutableStateOf(0L) }
+            var smallSpeed by remember { mutableStateOf(0L) }; var smallEta by remember { mutableStateOf(0L) }
+            var largeSpeed by remember { mutableStateOf(0L) }; var largeEta by remember { mutableStateOf(0L) }
+            var dlError by remember { mutableStateOf<String?>(null) }
+            var activeDl by remember { mutableStateOf<String?>(null) }
+            var accountDownloadJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+
+            fun doDownload(modelName: String) {
+                if (activeDl != null) return
+                activeDl = modelName; dlError = null
+                isDownloading = true
+                val isSmall = modelName == ModelStorage.SMALL_MODEL
+                if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CONNECTING
+                else largeState = com.example.transcriber.ui.DownloadState.CONNECTING
+                // Пункт 4: foreground-уведомление при скачивании
+                val displayName = if (isSmall) "220M" else "600M"
+                TranscriptionForegroundService.start(context, "Скачивание модели $displayName…")
+                accountDownloadJob = scope.launch {
+                    val r = downloader.download(modelName) { p, d, t, s, e ->
+                        if (isSmall) { smallState = com.example.transcriber.ui.DownloadState.DOWNLOADING; smallProgress = p; smallDl = d; smallTotal = t; smallSpeed = s; smallEta = e }
+                        else { largeState = com.example.transcriber.ui.DownloadState.DOWNLOADING; largeProgress = p; largeDl = d; largeTotal = t; largeSpeed = s; largeEta = e }
+                        val pct = if (t > 0) (p * 100).toInt() else 0
+                        TranscriptionForegroundService.updateStage(context, "Скачивание $displayName: $pct%")
+                    }
+                    activeDl = null
+                    isDownloading = false
+                    when (r) {
+                        is ModelDownloader.DownloadResult.Success -> {
+                            if (isSmall) { smallState = com.example.transcriber.ui.DownloadState.COMPLETED; isSmallDl = true }
+                            else { largeState = com.example.transcriber.ui.DownloadState.COMPLETED; isLargeDl = true }
+                            // Пункт 7: делаем модель активной и сохраняем по умолчанию, но НЕ загружаем в память сразу
+                            val newModel = if (isSmall) SMALL_MODEL else LARGE_MODEL
+                            selectedModel = newModel
+                            prefs.edit().putString("model", newModel).apply()
+                            Toast.makeText(context, "Модель $displayName скачана и выбрана", Toast.LENGTH_SHORT).show()
+                        }
+                        is ModelDownloader.DownloadResult.Error -> { dlError = r.message; if (isSmall) smallState = com.example.transcriber.ui.DownloadState.ERROR else largeState = com.example.transcriber.ui.DownloadState.ERROR }
+                        ModelDownloader.DownloadResult.Cancelled -> { if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CANCELLED else largeState = com.example.transcriber.ui.DownloadState.CANCELLED }
+                    }
+                    // Останавливаем foreground-сервис скачивания (если нет другой активности)
+                    if (!isModelLoading && !isRecording && activeSession == null) {
+                        TranscriptionForegroundService.stop(context)
+                    }
+                }
+            }
+
+            com.example.transcriber.ui.AccountScreen(
+                user = currentUser,
+                isSmallDownloaded = isSmallDl, isLargeDownloaded = isLargeDl,
+                smallModelSize = ModelStorage.modelSizeBytes(context, ModelStorage.SMALL_MODEL),
+                largeModelSize = ModelStorage.modelSizeBytes(context, ModelStorage.LARGE_MODEL),
+                smallModelState = smallState, largeModelState = largeState,
+                smallProgress = smallProgress, smallDownloaded = smallDl, smallTotal = smallTotal, smallSpeed = smallSpeed, smallEta = smallEta,
+                largeProgress = largeProgress, largeDownloaded = largeDl, largeTotal = largeTotal, largeSpeed = largeSpeed, largeEta = largeEta,
+                errorMessage = dlError,
+                onDownloadSmall = { doDownload(ModelStorage.SMALL_MODEL) },
+                onDownloadLarge = { doDownload(ModelStorage.LARGE_MODEL) },
+                onCancelDownload = {
+                    accountDownloadJob?.cancel()
+                    accountDownloadJob = null
+                    activeDl = null
+                    isDownloading = false
+                    if (smallState == com.example.transcriber.ui.DownloadState.DOWNLOADING || smallState == com.example.transcriber.ui.DownloadState.CONNECTING)
+                        smallState = com.example.transcriber.ui.DownloadState.CANCELLED
+                    if (largeState == com.example.transcriber.ui.DownloadState.DOWNLOADING || largeState == com.example.transcriber.ui.DownloadState.CONNECTING)
+                        largeState = com.example.transcriber.ui.DownloadState.CANCELLED
+                    TranscriptionForegroundService.stop(context)
+                },
+                onRetryDownload = { doDownload(activeDl ?: ModelStorage.SMALL_MODEL) },
+                onDeleteSmall = {
+                    ModelStorage.deleteModel(context, ModelStorage.SMALL_MODEL)
+                    isSmallDl = false; smallState = com.example.transcriber.ui.DownloadState.IDLE
+                    if (selectedModel == SMALL_MODEL) { isModelLoaded = false; modelStatus = "Модель удалена" }
+                },
+                onDeleteLarge = {
+                    ModelStorage.deleteModel(context, ModelStorage.LARGE_MODEL)
+                    isLargeDl = false; largeState = com.example.transcriber.ui.DownloadState.IDLE
+                    if (selectedModel == LARGE_MODEL) { isModelLoaded = false; modelStatus = "Модель удалена" }
+                },
+                onSignOut = onSignOut,
+                onDeleteAccount = {
+                    scope.launch {
+                        val r = authManager.deleteAccount()
+                        if (r.isSuccess) { onSignOut() }
+                        else Toast.makeText(context, "Не удалось удалить: ${r.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                    }
+                },
+                onBack = { onScreenChange(Screen.Settings) }
+            )
+        }
+        is Screen.History -> HistoryScreen(
+            sessions = sessions,
+            isLoading = false,
+            filesExist = { id -> repo.filesExist(id) },
+            onOpenSession = { id -> onScreenChange(Screen.Detail(id)) },
+            onDeleteSession = { id ->
+                scope.launch {
+                    repo.deleteSession(id)
+                    Toast.makeText(context, "Сессия удалена", Toast.LENGTH_SHORT).show()
+                }
+            },
+            onBack = { onScreenChange(Screen.Home) },
+            onNewRecording = { onScreenChange(Screen.Home) }
+        )
+        Screen.Onboarding -> {
+            OnboardingGate(
+                engine = engine,
+                melExtractor = melExtractor,
+                repo = repo,
+                userId = userId,
+                onDone = {
+                    prefs.edit().putBoolean("onboarding_done", true).apply()
+                    onScreenChange(Screen.Home)
+                }
+            )
+        }
+        is Screen.Dictaphone -> DictaphoneScreen(
+            onPick = { uri ->
+                // Перенаправляем выбор записи диктофона в тот же флоу, что и обычный файл.
+                scope.launch {
+                    val info = withContext(Dispatchers.IO) { runCatching { AudioProcessor.inspectAudio(context, uri) } }
+                    if (info.isFailure) {
+                        Toast.makeText(context, "Не удалось прочитать: ${info.exceptionOrNull()?.message}", Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
+                    pendingFileUri = uri
+                    pendingFileDuration = info.getOrThrow().durationUs
+                    pendingFileName = uri.lastPathSegment?.substringAfterLast('/') ?: "Запись диктофона"
+                    estimatedMinutes = ((pendingFileDuration / 1_000_000L) / 60).toInt().coerceAtLeast(1)
+                    onScreenChange(Screen.Home)
+                }
+            },
+            onBack = { onScreenChange(Screen.Home) }
+        )
+        is Screen.Detail -> {
+            val sid = screen.sessionId
+            val session by repo.observeSession(sid).collectAsState(initial = null)
+            val transcript = remember(session?.id, session?.statusEnum) {
+                if (session != null && session!!.statusEnum == TranscriptionStatus.COMPLETED)
+                    FileStorage.readTranscript(context, sid) else ""
+            }
+            SessionDetailScreen(
+                session = session,
+                transcriptText = transcript,
+                filesExist = repo.filesExist(sid),
+                onBack = { onScreenChange(Screen.History) },
+                onDelete = {
+                    scope.launch {
+                        repo.deleteSession(sid)
+                        Toast.makeText(context, "Сессия удалена", Toast.LENGTH_SHORT).show()
+                        onScreenChange(Screen.History)
+                    }
+                },
+                onNewRecording = { onScreenChange(Screen.Home) }
+            )
+        }
+        is Screen.Text -> {
+            val sid = screen.sessionId
+            val text = remember(sid) { FileStorage.readTranscript(context, sid) }
+            TextOverlay(
+                transcriptionResult = text,
+                onCopy = {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("transcription", text))
+                    Toast.makeText(context, "Текст скопирован", Toast.LENGTH_SHORT).show()
+                },
+                onNewRecording = {
+                    onScreenChange(Screen.Home)
+                },
+                onBack = { onScreenChange(Screen.Home) }
+            )
+        }
+        Screen.About -> AboutScreen(onBack = { onScreenChange(Screen.Settings) })
+        Screen.Home -> HomeScreen(
+            selectedModel = selectedModel,
+            selectedLanguage = selectedLanguage,
+            modelStatus = modelStatus,
+            isModelLoaded = isModelLoaded,
+            isModelLoading = isModelLoading,
+            isRecording = isRecording,
+            amplitudes = amplitudes,
+            activeStatus = statusInfo?.first,
+            activeStatusMessage = statusInfo?.second,
+            activeProgressCurrent = statusInfo?.third?.progressCurrent ?: 0,
+            activeProgressTotal = statusInfo?.third?.progressTotal ?: 0,
+            latestSession = latestSession,
+            pendingFileDuration = pendingFileDuration,
+            estimatedMinutes = estimatedMinutes,
+            pendingFileName = pendingFileName,
+            hasPendingFile = pendingFileUri != null,
+            onOpenSettings = { onScreenChange(Screen.Settings) },
+            onOpenHistory = { onScreenChange(Screen.History) },
+            onOpenDictaphone = { onScreenChange(Screen.Dictaphone) },
+            onSignOut = onSignOut,
+            onLoadModel = { loadModel(selectedModel) },
+            onRecord = {
+                // Пункт 2: если идёт активная транскрибация (не запись) — открываем экран статуса
+                if (activeSession != null && activeSession.statusEnum != TranscriptionStatus.RECORDING && !isRecording) {
+                    onScreenChange(Screen.Detail(activeSession.id))
+                    return@HomeScreen
+                }
+                // Во время записи — останавливаем
+                if (isRecording) {
+                    finishRecording()
+                    return@HomeScreen
+                }
+                // Пункт 1: проверка готовности модели
+                val readinessError = checkModelReadiness()
+                if (readinessError != null) {
+                    Toast.makeText(context, readinessError, Toast.LENGTH_LONG).show()
+                    return@HomeScreen
+                }
+                requestNewRecording()
+            },
+            onPickAudio = {
+                // Пункт 1: проверка готовности модели
+                val readinessError = checkModelReadiness()
+                if (readinessError != null) {
+                    Toast.makeText(context, readinessError, Toast.LENGTH_LONG).show()
+                    return@HomeScreen
+                }
+                selectAudio.launch("audio/*")
+            },
+            onStartFileTranscription = { startFileTranscription("FILE") },
+            onCancelFile = ::cancelPendingFile,
+            onOpenLatestText = { latestSession?.let { onScreenChange(Screen.Detail(it.id)) } },
+            onStopActive = {
+                if (isRecording) {
+                    finishRecording()
+                } else {
+                    activeSession?.let { s ->
+                        scope.launch {
+                            TranscriptionWorker.cancel(context, s.id)
+                            repo.updateStatus(s.id, TranscriptionStatus.INTERRUPTED, "Остановлено пользователем")
+                        }
+                    }
+                }
+            },
+            onLanguageSelected = { lang -> selectedLanguage = lang; prefs.edit().putString("lang", lang).apply() }
+        )
+    }
+}
+
+// ===================== Home Screen =====================
+
+@Composable
+private fun HomeScreen(
+    selectedModel: String,
+    selectedLanguage: String,
+    modelStatus: String,
+    isModelLoaded: Boolean,
+    isModelLoading: Boolean,
+    isRecording: Boolean,
+    amplitudes: List<Float>,
+    activeStatus: TranscriptionStatus?,
+    activeStatusMessage: String?,
+    activeProgressCurrent: Int,
+    activeProgressTotal: Int,
+    latestSession: com.example.transcriber.db.SessionEntity?,
+    pendingFileDuration: Long,
+    estimatedMinutes: Int,
+    pendingFileName: String?,
+    hasPendingFile: Boolean,
+    onOpenSettings: () -> Unit,
+    onOpenHistory: () -> Unit,
+    onOpenDictaphone: () -> Unit,
+    onSignOut: () -> Unit,
+    onLoadModel: () -> Unit,
+    onRecord: () -> Unit,
+    onPickAudio: () -> Unit,
+    onStartFileTranscription: () -> Unit,
+    onCancelFile: () -> Unit,
+    onOpenLatestText: () -> Unit,
+    onStopActive: () -> Unit,
+    onLanguageSelected: (String) -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)
+    ) {
+        HeaderRow(selectedModel, isModelLoaded, onOpenSettings, onOpenHistory, onSignOut)
+        Spacer(Modifier.height(10.dp))
+        OfflinePanel(isModelLoaded, modelStatus, onLoadModel, isModelLoading)
+        Spacer(Modifier.height(10.dp))
+
+        AudioSection(
+            isRecording = isRecording,
+            isModelLoaded = isModelLoaded,
+            amplitudes = amplitudes,
+            onRecord = onRecord,
+            onPickAudio = onPickAudio,
+            onOpenDictaphone = onOpenDictaphone,
+            // Не блокируем кнопки во время записи — кнопка микрофона должна работать на стоп.
+            // Блокируем только во время фоновой транскрибации/буферизации.
+            disableControls = activeStatus != null && activeStatus != TranscriptionStatus.RECORDING
+        )
+
+        if (hasPendingFile) {
+            Spacer(Modifier.height(8.dp))
+            PendingFileCard(
+                name = pendingFileName,
+                duration = pendingFileDuration,
+                estimatedMinutes = estimatedMinutes,
+                onStart = onStartFileTranscription,
+                onCancel = onCancelFile
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+        LanguageSection(selectedLanguage, onLanguageSelected)
+        Spacer(Modifier.height(10.dp))
+
+        // StatusPanel: показывает текущий этап обработки (задача 5).
+        StatusPanel(
+            status = activeStatus ?: TranscriptionStatus.COMPLETED,
+            message = activeStatusMessage,
+            progressCurrent = activeProgressCurrent,
+            progressTotal = activeProgressTotal,
+            visible = activeStatus != null,
+            onStop = onStopActive
+        )
+
+        // Результат последней завершённой сессии (если нет активной).
+        if (activeStatus == null && latestSession != null && latestSession.statusEnum == TranscriptionStatus.COMPLETED) {
+            Spacer(Modifier.height(8.dp))
+            TextResultBar(
+                preview = latestSession.transcriptPreview.ifBlank { "Текст готов" },
+                onShowText = onOpenLatestText,
+                onNewRecording = onRecord
+            )
+        }
+
+        Spacer(Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun HeaderRow(selectedModel: String, isModelLoaded: Boolean, onOpenSettings: () -> Unit, onOpenHistory: () -> Unit, onSignOut: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "QazTribber",
+            style = MaterialTheme.typography.headlineMedium,
+            color = c.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Surface(shape = RoundedCornerShape(8.dp), color = if (isModelLoaded) c.primary.copy(alpha = 0.15f) else c.surfaceVariant) {
+            Text(
+                if (selectedModel == SMALL_MODEL) "220M" else "600M",
+                fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                color = if (isModelLoaded) c.primary else c.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+            )
+        }
+        IconButton(onClick = onOpenHistory) { Icon(Icons.Default.History, "История", tint = c.onSurface, modifier = Modifier.size(22.dp)) }
+        IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, "Настройки", tint = c.onSurface, modifier = Modifier.size(22.dp)) }
+        IconButton(onClick = onSignOut) { Icon(Icons.Default.Logout, "Выйти", tint = c.onSurface, modifier = Modifier.size(22.dp)) }
+    }
+}
+
+@Composable
+private fun OfflinePanel(isModelLoaded: Boolean, modelStatus: String, onLoadModel: () -> Unit, isModelLoading: Boolean) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = c.inverseSurface,
+        modifier = Modifier.fillMaxWidth().border(1.dp, c.inverseOnSurface.copy(alpha = 0.15f), RoundedCornerShape(24.dp))
+    ) {
+        Row(
+            Modifier.padding(12.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Локально на устройстве", color = c.inverseOnSurface, style = MaterialTheme.typography.titleMedium)
+                if (isModelLoading || !isModelLoaded) {
+                    Spacer(Modifier.height(3.dp))
+                    Text(modelStatus, color = c.inverseOnSurface.copy(alpha = 0.55f), fontSize = 12.sp)
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            if (isModelLoaded) {
+                Surface(shape = RoundedCornerShape(12.dp), color = c.inverseOnSurface.copy(alpha = 0.10f)) {
+                    Text("✓ Готово", color = c.inverseOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                }
+            } else {
+                Button(
+                    onClick = onLoadModel, enabled = !isModelLoading,
+                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    if (isModelLoading) CircularProgressIndicator(Modifier.size(16.dp), color = c.onPrimary, strokeWidth = 2.dp)
+                    else Text("Загрузить", fontSize = 13.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AudioSection(
+    isRecording: Boolean, isModelLoaded: Boolean, amplitudes: List<Float>,
+    onRecord: () -> Unit, onPickAudio: () -> Unit, onOpenDictaphone: () -> Unit,
+    disableControls: Boolean
+) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(24.dp), color = c.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.15f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Text("Аудио", style = MaterialTheme.typography.titleLarge, color = c.onSurface)
+            Spacer(Modifier.height(10.dp))
+            Surface(
+                shape = RoundedCornerShape(16.dp), color = c.surfaceVariant,
+                border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurfaceVariant.copy(alpha = 0.2f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Waveform(amplitudes, active = isRecording)
+                    // Кнопка записи активна всегда, когда модель загружена:
+                    // — в режиме ожидания — начать запись;
+                    // — во время записи — остановить (даже если есть активная сессия-статус);
+                    // — блокируется только во время фоновой транскрибации другой сессии.
+                    RecordButton(isRecording, isModelLoaded && (isRecording || !disableControls), onRecord)
+                    Spacer(Modifier.height(4.dp))
+                    Text(if (isRecording) "Остановить" else "Запись", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.onSurface)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = onPickAudio, enabled = !isRecording && !disableControls && isModelLoaded,
+                    modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurfaceVariant.copy(alpha = 0.3f))
+                ) {
+                    Icon(Icons.Default.UploadFile, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Файл", fontSize = 12.sp)
+                }
+                OutlinedButton(
+                    onClick = onOpenDictaphone, enabled = !isRecording && !disableControls && isModelLoaded,
+                    modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurfaceVariant.copy(alpha = 0.3f))
+                ) {
+                    Icon(Icons.Default.GraphicEq, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Диктофон", fontSize = 12.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PendingFileCard(
+    name: String?, duration: Long, estimatedMinutes: Int, onStart: () -> Unit, onCancel: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    Card(
+        colors = CardDefaults.cardColors(containerColor = c.surface),
+        shape = RoundedCornerShape(22.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(shape = CircleShape, color = c.primary.copy(alpha = 0.12f)) {
+                    Icon(Icons.Default.UploadFile, null, tint = c.primary, modifier = Modifier.size(22.dp).padding(4.dp))
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(name ?: "Аудиофайл", style = MaterialTheme.typography.titleMedium, color = c.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Длительность: ${formatDuration(duration)} · ≈${estimatedMinutes} мин",
+                        fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onStart, modifier = Modifier.weight(1f).height(46.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)
+                ) { Text("Расшифровать", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false) }
+                OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(46.dp), shape = RoundedCornerShape(12.dp)) {
+                    Text("Отмена", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageSection(selectedLanguage: String, onLanguageSelected: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LanguageChip("KZ", selectedLanguage == "kz", Modifier.weight(1f)) { onLanguageSelected("kz") }
+        LanguageChip("RU", selectedLanguage == "ru", Modifier.weight(1f)) { onLanguageSelected("ru") }
+        LanguageChip("KZ+RU", selectedLanguage == "mixed", Modifier.weight(1f)) { onLanguageSelected("mixed") }
+    }
+}
+
+@Composable
+private fun LanguageChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected) c.onBackground else c.surfaceVariant
+    ) {
+        Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            color = if (selected) c.surface else c.onSurface,
+            textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 9.dp).fillMaxWidth())
+    }
+}
+
+@Composable
+private fun TextResultBar(preview: String, onShowText: () -> Unit, onNewRecording: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(14.dp), color = c.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.primary.copy(alpha = 0.3f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Default.Check, null, tint = c.primary, modifier = Modifier.size(20.dp))
+            Text(preview, color = c.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Button(onClick = onShowText, shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)) {
+                Text("Открыть", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TextOverlay(
+    transcriptionResult: String,
+    onCopy: () -> Unit,
+    onNewRecording: () -> Unit,
+    onBack: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface) }
+            Text("Текст", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 8.dp))
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = onCopy) { Icon(Icons.Default.ContentCopy, "Копировать", tint = c.primary) }
+        }
+        Spacer(Modifier.height(12.dp))
+        Surface(shape = RoundedCornerShape(16.dp), color = c.surfaceVariant, modifier = Modifier.weight(1f).fillMaxWidth()) {
+            SelectionContainer {
+                Text(transcriptionResult, color = c.onSurface, fontSize = 15.sp, lineHeight = 22.sp,
+                    modifier = Modifier.padding(16.dp).verticalScroll(rememberScrollState()))
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = onNewRecording, modifier = Modifier.fillMaxWidth().height(46.dp),
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = c.surfaceVariant, contentColor = c.onSurface)) {
+            Text("Новая запись", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+        }
+    }
+}
+
+@Composable
+private fun SettingsScreen(
+    selectedModel: String, selectedTheme: String, modelStatus: String, isModelLoaded: Boolean,
+    isSmallDownloaded: Boolean, isLargeDownloaded: Boolean,
+    scope: kotlinx.coroutines.CoroutineScope,
+    onBack: () -> Unit, onThemeSelected: (String) -> Unit, onModelSelected: (String) -> Unit,
+    onOpenLink: (String) -> Unit, onOpenAbout: () -> Unit, onSignOut: () -> Unit, onOpenAccount: () -> Unit
+) {
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface) }
+            Text("Настройки", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 8.dp))
+        }
+        Spacer(Modifier.height(24.dp))
+        Text("Внешний вид", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
+        Spacer(Modifier.height(8.dp))
+        SettingsChoice("Светлая тема", "Спокойный светлый интерфейс", selectedTheme == LIGHT_THEME, Icons.Default.LightMode) { onThemeSelected(LIGHT_THEME) }
+        SettingsChoice("Тёмная тема", "Комфортна в помещении и вечером", selectedTheme == DARK_THEME, Icons.Default.DarkMode) { onThemeSelected(DARK_THEME) }
+        Spacer(Modifier.height(24.dp))
+        Text("Модель распознавания", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
+        Spacer(Modifier.height(8.dp))
+        // Пункт 7: нескачанные модели отображаются серыми, но кликабельны → открывают экран аккаунта
+        SettingsChoice("220M · Быстрая",
+            if (!isSmallDownloaded) "Не скачана — нажмите для загрузки"
+            else if (isModelLoaded && selectedModel == SMALL_MODEL) modelStatus else "Повседневная запись",
+            selectedModel == SMALL_MODEL && isSmallDownloaded, Icons.Default.Mic,
+            dimmed = !isSmallDownloaded) { onModelSelected(SMALL_MODEL) }
+        SettingsChoice("600M · Точная",
+            if (!isLargeDownloaded) "Не скачана — нажмите для загрузки"
+            else if (isModelLoaded && selectedModel == LARGE_MODEL) modelStatus else "Максимальная точность",
+            selectedModel == LARGE_MODEL && isLargeDownloaded, Icons.Default.Mic,
+            dimmed = !isLargeDownloaded) { onModelSelected(LARGE_MODEL) }
+        Spacer(Modifier.height(24.dp))
+        Text("Аккаунт", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
+        Spacer(Modifier.height(8.dp))
+        // Личный кабинет
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable(onClick = onOpenAccount),
+            shape = RoundedCornerShape(20.dp), color = c.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.15f))
+        ) {
+            Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Person, null, tint = c.primary)
+                Column(Modifier.weight(1f).padding(start = 13.dp)) {
+                    Text("Личный кабинет", fontWeight = FontWeight.SemiBold, color = c.onSurface)
+                    Text("Модели, удаление аккаунта", color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                }
+                Icon(Icons.Default.ChevronRight, null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            }
+        }
+        // Быстрый выход
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable(onClick = onSignOut),
+            shape = RoundedCornerShape(20.dp), color = c.surface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.15f))
+        ) {
+            Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Logout, null, tint = c.primary)
+                Column(Modifier.weight(1f).padding(start = 13.dp)) {
+                    Text("Выйти", fontWeight = FontWeight.SemiBold, color = c.onSurface)
+                    Text("Завершить сессию", color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                }
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+        Text("Хранилище", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
+        Spacer(Modifier.height(8.dp))
+        // Очистка аудиодорожек
+        val context = LocalContext.current
+        var audioSize by remember { mutableStateOf(FileStorage.totalAudioSizeBytes(context)) }
+        var showCleanAudioDialog by remember { mutableStateOf(false) }
+        SettingsLinkCard(
+            "Очистить аудиодорожки",
+            "Освободить ${formatBytes(audioSize)} · тексты сохранятся",
+            Icons.Default.GraphicEq
+        ) { showCleanAudioDialog = true }
+        // Сжатие WAV → AAC
+        var isCompressing by remember { mutableStateOf(false) }
+        SettingsLinkCard(
+            "Сжать аудиозаписи",
+            if (isCompressing) "Конвертация…" else "WAV → AAC · экономия до 8×",
+            Icons.Default.Compress
+        ) {
+            if (!isCompressing) {
+                isCompressing = true
+                scope.launch(Dispatchers.IO) {
+                    val count = AudioCompressor.compressAllWav(context)
+                    isCompressing = false
+                    audioSize = FileStorage.totalAudioSizeBytes(context)
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(context, "Сжато файлов: $count", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+        if (showCleanAudioDialog) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { showCleanAudioDialog = false },
+                title = { Text("Удалить все аудиозаписи?") },
+                text = { Text("Аудиофайлы всех сессий будут удалены с устройства. Тексты транскрипций и записи в журнале сохранятся.") },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        showCleanAudioDialog = false
+                        val count = FileStorage.deleteAllAudio(context)
+                        audioSize = 0L
+                        Toast.makeText(context, "Удалено файлов: $count", Toast.LENGTH_SHORT).show()
+                    }) { Text("Удалить", color = c.error) }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { showCleanAudioDialog = false }) { Text("Отмена") }
+                }
+            )
+        }
+        Spacer(Modifier.height(24.dp))
+        Text("О проекте", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
+        Spacer(Modifier.height(8.dp))
+        SettingsLinkCard("О приложении", "Разработчик, модель, лицензия", Icons.Default.Info) { onOpenAbout() }
+        SettingsLinkCard("Новости проекта", "Обновления и планы развития", Icons.Default.Notifications) { onOpenLink("https://t.me/nursnurlan") }
+    }
+}
+
+@Composable
+private fun SettingsLinkCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = c.surface), shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.15f))
+    ) {
+        Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = c.primary)
+            Column(Modifier.weight(1f).padding(start = 13.dp)) {
+                Text(title, fontWeight = FontWeight.SemiBold, color = c.onSurface)
+                Text(subtitle, color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+            }
+            Icon(Icons.Default.ChevronRight, null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun SettingsChoice(title: String, subtitle: String, selected: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector, dimmed: Boolean = false, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = if (dimmed) c.surface.copy(alpha = 0.5f) else if (selected) c.surfaceVariant else c.surface),
+        shape = RoundedCornerShape(20.dp), elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = if (dimmed) androidx.compose.foundation.BorderStroke(1.dp, c.onSurfaceVariant.copy(alpha = 0.1f))
+                 else if (selected) androidx.compose.foundation.BorderStroke(1.dp, c.primary.copy(alpha = 0.4f))
+                 else androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.15f))
+    ) {
+        Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = if (dimmed) c.onSurfaceVariant.copy(alpha = 0.4f) else c.primary)
+            Column(Modifier.weight(1f).padding(start = 13.dp)) {
+                Text(title, fontWeight = FontWeight.SemiBold, color = if (dimmed) c.onSurfaceVariant.copy(alpha = 0.5f) else c.onSurface)
+                Text(subtitle, color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+            }
+            Box(Modifier.size(24.dp).clip(CircleShape).background(if (selected && !dimmed) c.primary else Color.Transparent)
+                .border(2.dp, if (selected && !dimmed) c.primary else c.onSurfaceVariant.copy(alpha = 0.2f), CircleShape)) {
+                if (selected && !dimmed) Icon(Icons.Default.Check, null, tint = c.onPrimary, modifier = Modifier.size(16.dp).align(Alignment.Center))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Waveform(amplitudes: List<Float>, active: Boolean) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth().height(56.dp).padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically
+    ) {
+        amplitudes.forEachIndexed { index, value ->
+            val height by animateFloatAsState(if (active) value * 48f else if (index % 4 == 0) 16f else 6f, label = "wave")
+            Box(Modifier.weight(1f).height(height.dp).clip(RoundedCornerShape(3.dp))
+                .background(if (active) c.primary else c.onSurfaceVariant.copy(alpha = 0.3f)))
+        }
+    }
+}
+
+@Composable
+private fun RecordButton(isRecording: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val pulse by animateFloatAsState(
+        targetValue = if (isRecording) 1.15f else 1f,
+        animationSpec = infiniteRepeatable(tween(1000, easing = EaseInOutQuad), RepeatMode.Reverse), label = "recordPulse"
+    )
+    val c = MaterialTheme.colorScheme
+    val recordColor = if (isRecording) Color(0xFFFF4D8D) else c.primary
+    Box(
+        Modifier.size(64.dp).scale(if (isRecording) pulse else 1f).clip(CircleShape)
+            .background(if (!enabled) c.surfaceVariant else recordColor.copy(alpha = if (isRecording) 0.3f else 0.15f))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(Modifier.size(44.dp).clip(CircleShape).background(if (!enabled) c.onSurfaceVariant.copy(alpha = 0.2f) else recordColor), contentAlignment = Alignment.Center) {
+            Icon(if (isRecording) Icons.Default.Stop else Icons.Default.Mic, if (isRecording) "Остановить запись" else "Начать запись",
+                tint = if (enabled) c.onPrimary else c.onSurfaceVariant, modifier = Modifier.size(24.dp))
+        }
     }
 }
 
@@ -130,18 +1493,14 @@ class MainActivity : ComponentActivity() {
 private fun QaztribberTheme(theme: String, content: @Composable () -> Unit) {
     val colors = if (theme == DARK_THEME) darkColorScheme(
         primary = Color(0xFFC63848), onPrimary = Color(0xFFFFFFFF),
-        background = Color(0xFF131315), surface = Color(0xFF201F21),
-        surfaceVariant = Color(0xFF353437),
+        background = Color(0xFF131315), surface = Color(0xFF201F21), surfaceVariant = Color(0xFF353437),
         inverseSurface = Color(0xFFE5E1E4), inverseOnSurface = Color(0xFF131315),
-        onBackground = Color(0xFFE5E1E4), onSurface = Color(0xFFE5E1E4),
-        onSurfaceVariant = Color(0xFFC9B5B8)
+        onBackground = Color(0xFFE5E1E4), onSurface = Color(0xFFE5E1E4), onSurfaceVariant = Color(0xFFC9B5B8)
     ) else lightColorScheme(
         primary = Color(0xFFB90A5A), onPrimary = Color(0xFFFFFFFF),
-        background = Color(0xFFF9F9FF), surface = Color(0xFFFFFFFF),
-        surfaceVariant = Color(0xFFF0EBEF),
+        background = Color(0xFFF9F9FF), surface = Color(0xFFFFFFFF), surfaceVariant = Color(0xFFF0EBEF),
         inverseSurface = Color(0xFF2D3039), inverseOnSurface = Color(0xFFEEF0FC),
-        onBackground = Color(0xFF181C23), onSurface = Color(0xFF181C23),
-        onSurfaceVariant = Color(0xFF594046)
+        onBackground = Color(0xFF181C23), onSurface = Color(0xFF181C23), onSurfaceVariant = Color(0xFF594046)
     )
     val typography = MaterialTheme.typography.run {
         copy(
@@ -161,817 +1520,8 @@ private fun QaztribberTheme(theme: String, content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colors, typography = typography, content = content)
 }
 
-@Composable
-fun TranscriberApp(
-    gigaEngine: GigaAMEngine,
-    melExtractor: MelSpectrogram
-) {
-    val context = LocalContext.current
-    val preferences = remember { context.getSharedPreferences("qaztribber_settings", Context.MODE_PRIVATE) }
-    var selectedModel by rememberSaveable { mutableStateOf(preferences.getString("model", SMALL_MODEL) ?: SMALL_MODEL) }
-    var selectedTheme by rememberSaveable { mutableStateOf(preferences.getString("theme", LIGHT_THEME) ?: LIGHT_THEME) }
-    var selectedLanguage by rememberSaveable { mutableStateOf(preferences.getString("lang", "mixed") ?: "mixed") }
-    var showSettings by rememberSaveable { mutableStateOf(false) }
-    var showTextOverlay by rememberSaveable { mutableStateOf(false) }
-    var modelStatus by rememberSaveable { mutableStateOf("Модель не загружена") }
-    var isModelLoading by rememberSaveable { mutableStateOf(false) }
-    var isModelLoaded by rememberSaveable { mutableStateOf(false) }
-    var isRecording by rememberSaveable { mutableStateOf(false) }
-    var isTranscribing by rememberSaveable { mutableStateOf(false) }
-    var transcriptionResult by rememberSaveable { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
-    val amplitudes = remember { mutableStateListOf<Float>().apply { repeat(32) { add(0.08f) } } }
-
-    var pendingFileUri by remember { mutableStateOf<Uri?>(null) }
-    var pendingFileDuration by rememberSaveable { mutableStateOf(0L) }
-    var estimatedMinutes by rememberSaveable { mutableStateOf(0) }
-    var benchmarkRatio by rememberSaveable { mutableStateOf(0f) }
-
-    fun updateAmplitude(value: Float) {
-        if (amplitudes.isNotEmpty()) amplitudes.removeAt(0)
-        amplitudes.add(value.coerceIn(0.06f, 1f))
-    }
-
-    fun loadModel(model: String = selectedModel) {
-        isModelLoading = true
-        isModelLoaded = false
-        modelStatus = if (model == SMALL_MODEL) "Загрузка 220M…" else "Загрузка 600M…"
-        scope.launch {
-            val file = if (model == SMALL_MODEL) "small_model.onnx" else "large_model.onnx"
-            android.util.Log.i("Qaztribber", "Loading model: $file (model=$model)")
-            val result = withContext(Dispatchers.IO) { gigaEngine.loadModel(file, "vocab.json") }
-            isModelLoading = false
-            when (result) {
-                is GigaAMEngine.ModelLoadResult.Success -> {
-                    isModelLoaded = true
-                    modelStatus = if (model == SMALL_MODEL) "220M готова" else "600M готова"
-                    android.util.Log.i("Qaztribber", "Model loaded: ${result.bytes} bytes")
-                    scope.launch(Dispatchers.Default) {
-                        val dummy = FloatArray(16000)
-                        val t0 = System.currentTimeMillis()
-                        val spec = melExtractor.extractFeatures(dummy)
-                        if (spec != null) gigaEngine.transcribe(spec.flatData, spec.seqLen)
-                        val elapsed = (System.currentTimeMillis() - t0) / 1000f
-                        benchmarkRatio = if (elapsed > 0f) elapsed else 1f
-                        android.util.Log.i("Qaztribber", "Benchmark: ${elapsed}s per 1s audio (ratio=$benchmarkRatio)")
-                    }
-                }
-                is GigaAMEngine.ModelLoadResult.Failure -> {
-                    modelStatus = "Не удалось загрузить: ${result.message}"
-                    android.util.Log.e("Qaztribber", "Model load failed: ${result.message}")
-                }
-            }
-        }
-    }
-
-    fun finishRecording() {
-        isRecording = false
-        isTranscribing = true
-        transcriptionResult = "Распознаём запись…"
-        scope.launch {
-            val audioData = RecordingController.stop(context)
-            transcriptionResult = runInference(audioData, gigaEngine, melExtractor)
-            isTranscribing = false
-        }
-    }
-
-    fun startRecording() {
-        if (!isModelLoaded || isTranscribing) return
-        transcriptionResult = ""
-        try {
-            RecordingController.start(context, ::updateAmplitude) { finishRecording() }
-            isRecording = true
-        } catch (error: IllegalStateException) {
-            transcriptionResult = "Не удалось начать запись: ${error.message}"
-        }
-    }
-
-    val requestPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
-        val mic = grants[Manifest.permission.RECORD_AUDIO] == true
-        val notif = grants[Manifest.permission.POST_NOTIFICATIONS] != false
-        if (mic) startRecording()
-        else Toast.makeText(context, "Разрешите доступ к микрофону для записи", Toast.LENGTH_SHORT).show()
-    }
-
-    val selectAudio = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null && isModelLoaded) {
-            scope.launch {
-                val info = withContext(Dispatchers.IO) { runCatching { AudioProcessor.inspectAudio(context, uri) } }
-                if (info.isFailure) {
-                    transcriptionResult = "Файл не принят: ${info.exceptionOrNull()?.message ?: "не удалось прочитать"}"
-                    return@launch
-                }
-                val durationUs = info.getOrThrow().durationUs
-                val durationSec = durationUs / 1_000_000L
-                val ratio = if (benchmarkRatio > 0f) benchmarkRatio else 1f
-                val estSec = (durationSec * ratio).toInt()
-                pendingFileUri = uri
-                pendingFileDuration = durationUs
-                estimatedMinutes = (estSec / 60).coerceAtLeast(1)
-                transcriptionResult = ""
-            }
-        }
-    }
-
-    fun startFileTranscription() {
-        val uri = pendingFileUri ?: return
-        pendingFileUri = null
-        isTranscribing = true
-        transcriptionResult = "Подготовка…"
-        scope.launch {
-            transcriptionResult = transcribeAudioFile(context, uri, gigaEngine, melExtractor) { current, total ->
-                transcriptionResult = "Фрагмент $current из $total…"
-            }
-            isTranscribing = false
-        }
-    }
-
-    fun cancelPendingFile() {
-        pendingFileUri = null
-        pendingFileDuration = 0L
-        estimatedMinutes = 0
-    }
-
-    fun requestNewRecording() {
-        val micGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        if (!micGranted) {
-            requestPermission.launch(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS))
-        } else {
-            startRecording()
-        }
-    }
-
-    QaztribberTheme(selectedTheme) {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            if (showSettings) {
-                SettingsScreen(
-                    selectedModel = selectedModel,
-                    selectedTheme = selectedTheme,
-                    modelStatus = modelStatus,
-                    isModelLoaded = isModelLoaded,
-                    onBack = { showSettings = false },
-                    onThemeSelected = { theme ->
-                        selectedTheme = theme
-                        preferences.edit().putString("theme", theme).apply()
-                    },
-                    onModelSelected = { model ->
-                        if (model != selectedModel) {
-                            selectedModel = model
-                            isModelLoaded = false
-                            isModelLoading = true
-                            modelStatus = if (model == SMALL_MODEL) "Загрузка 220M…" else "Загрузка 600M…"
-                            preferences.edit().putString("model", model).apply()
-                            showSettings = false
-                            loadModel(model)
-                        }
-                    },
-                    onOpenLink = { url ->
-                        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
-                        context.startActivity(intent)
-                    }
-                )
-            } else if (showTextOverlay && transcriptionResult.isNotEmpty() && !isTranscribing) {
-                TextOverlay(
-                    transcriptionResult = transcriptionResult,
-                    onCopy = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("transcription", transcriptionResult))
-                        Toast.makeText(context, "Текст скопирован", Toast.LENGTH_SHORT).show()
-                    },
-                    onNewRecording = {
-                        showTextOverlay = false
-                        transcriptionResult = ""
-                        pendingFileUri = null
-                        pendingFileDuration = 0L
-                        estimatedMinutes = 0
-                        isTranscribing = false
-                    },
-                    onOpenGemini = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("transcription", transcriptionResult))
-                        Toast.makeText(context, "Текст скопирован. Вставьте его в Gemini", Toast.LENGTH_LONG).show()
-                        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://gemini.google.com/gem/1JBgcHx9CZmalO7WdJlQ2JBl9yUgAnKde?usp=sharing"))
-                        context.startActivity(intent)
-                    },
-                    onBack = { showTextOverlay = false }
-                )
-            } else {
-                HomeScreen(
-                    selectedModel = selectedModel,
-                    selectedLanguage = selectedLanguage,
-                    modelStatus = modelStatus,
-                    isModelLoaded = isModelLoaded,
-                    isModelLoading = isModelLoading,
-                    isRecording = isRecording,
-                    isTranscribing = isTranscribing,
-                    transcriptionResult = transcriptionResult,
-                    amplitudes = amplitudes,
-                    pendingFileDuration = pendingFileDuration,
-                    estimatedMinutes = estimatedMinutes,
-                    hasPendingFile = pendingFileUri != null,
-                    onOpenSettings = { showSettings = true },
-                    onLoadModel = { loadModel(selectedModel) },
-                    onRecord = {
-                        if (!isModelLoaded) {
-                            Toast.makeText(context, "Сначала загрузите модель", Toast.LENGTH_SHORT).show()
-                        } else if (isTranscribing) {
-                            Toast.makeText(context, "Дождитесь окончания обработки", Toast.LENGTH_SHORT).show()
-                        } else {
-                            if (isRecording) finishRecording() else requestNewRecording()
-                        }
-                    },
-                    onPickAudio = {
-                        if (!isModelLoaded) {
-                            Toast.makeText(context, "Сначала загрузите модель", Toast.LENGTH_SHORT).show()
-                        } else {
-                            selectAudio.launch("audio/*")
-                        }
-                    },
-                    onStartFileTranscription = ::startFileTranscription,
-                    onCancelFile = ::cancelPendingFile,
-                    onCopy = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("transcription", transcriptionResult))
-                        Toast.makeText(context, "Текст скопирован", Toast.LENGTH_SHORT).show()
-                    },
-                    onNewRecording = {
-                        showTextOverlay = false
-                        transcriptionResult = ""
-                        pendingFileUri = null
-                        pendingFileDuration = 0L
-                        estimatedMinutes = 0
-                        isTranscribing = false
-                    },
-                    onShowTextOverlay = { showTextOverlay = true },
-                    onStopTranscription = {
-                        isTranscribing = false
-                        if (transcriptionResult.isBlank()) transcriptionResult = "Транскрипция остановлена"
-                    },
-                    onLanguageSelected = { lang ->
-                        selectedLanguage = lang
-                        preferences.edit().putString("lang", lang).apply()
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeScreen(
-    selectedModel: String,
-    selectedLanguage: String,
-    modelStatus: String,
-    isModelLoaded: Boolean,
-    isModelLoading: Boolean,
-    isRecording: Boolean,
-    isTranscribing: Boolean,
-    transcriptionResult: String,
-    amplitudes: List<Float>,
-    pendingFileDuration: Long,
-    estimatedMinutes: Int,
-    hasPendingFile: Boolean,
-    onOpenSettings: () -> Unit,
-    onLoadModel: () -> Unit,
-    onRecord: () -> Unit,
-    onPickAudio: () -> Unit,
-    onStartFileTranscription: () -> Unit,
-    onCancelFile: () -> Unit,
-    onCopy: () -> Unit,
-    onNewRecording: () -> Unit,
-    onShowTextOverlay: () -> Unit,
-    onStopTranscription: () -> Unit,
-    onLanguageSelected: (String) -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)
-    ) {
-        HeaderRow(selectedModel, isModelLoaded, onOpenSettings)
-        Spacer(Modifier.height(10.dp))
-        OfflinePanel(isModelLoaded, modelStatus, onLoadModel, isModelLoading)
-        Spacer(Modifier.height(10.dp))
-
-        AudioSection(
-            isRecording = isRecording,
-            isModelLoaded = isModelLoaded,
-            isTranscribing = isTranscribing,
-            amplitudes = amplitudes,
-            onRecord = onRecord,
-            onPickAudio = onPickAudio
-        )
-
-        if (hasPendingFile) {
-            Spacer(Modifier.height(8.dp))
-            PendingFileCard(
-                duration = pendingFileDuration,
-                estimatedMinutes = estimatedMinutes,
-                onStart = onStartFileTranscription,
-                onCancel = onCancelFile
-            )
-        }
-
-        Spacer(Modifier.height(8.dp))
-        LanguageSection(selectedLanguage, onLanguageSelected)
-        Spacer(Modifier.height(10.dp))
-
-        if (!hasPendingFile) {
-            PrimaryAction(
-                isModelLoaded = isModelLoaded,
-                isModelLoading = isModelLoading,
-                isRecording = isRecording,
-                isTranscribing = isTranscribing,
-                onLoadModel = onLoadModel,
-                onRecord = onRecord
-            )
-        }
-
-        if (isTranscribing) {
-            Spacer(Modifier.height(8.dp))
-            TranscribingBar(transcriptionResult, onStopTranscription)
-        } else if (transcriptionResult.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            TextResultBar(transcriptionResult, onShowTextOverlay, onCopy, onNewRecording)
-        }
-
-        Spacer(Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun HeaderRow(selectedModel: String, isModelLoaded: Boolean, onOpenSettings: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("QazTribber Mobile", style = MaterialTheme.typography.headlineMedium, color = c.onBackground)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = if (isModelLoaded) c.primary.copy(alpha = 0.15f) else c.surfaceVariant
-            ) {
-                Text(
-                    if (selectedModel == SMALL_MODEL) "220M" else "600M",
-                    fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                    color = if (isModelLoaded) c.primary else c.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            IconButton(onClick = onOpenSettings) {
-                Icon(Icons.Default.Settings, "Настройки", tint = c.onSurface, modifier = Modifier.size(26.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun OfflinePanel(isModelLoaded: Boolean, modelStatus: String, onLoadModel: () -> Unit, isModelLoading: Boolean) {
-    val c = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = c.inverseSurface,
-        modifier = Modifier.fillMaxWidth().border(1.dp, c.inverseOnSurface.copy(alpha = 0.15f), RoundedCornerShape(24.dp))
-    ) {
-        Row(
-            Modifier.padding(12.dp).fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Локально на устройстве", color = c.inverseOnSurface, style = MaterialTheme.typography.titleMedium)
-                if (isModelLoading) {
-                    Spacer(Modifier.height(3.dp))
-                    Text(modelStatus, color = c.inverseOnSurface.copy(alpha = 0.55f), fontSize = 12.sp)
-                }
-            }
-            Spacer(Modifier.width(12.dp))
-            if (isModelLoaded) {
-                Surface(shape = RoundedCornerShape(12.dp), color = c.inverseOnSurface.copy(alpha = 0.10f)) {
-                    Text(
-                        "✓ Готово",
-                        color = c.inverseOnSurface, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                    )
-                }
-            } else {
-                Button(
-                    onClick = onLoadModel, enabled = !isModelLoading,
-                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    if (isModelLoading) CircularProgressIndicator(Modifier.size(16.dp), color = c.onPrimary, strokeWidth = 2.dp)
-                    else Text("Загрузить", fontSize = 13.sp)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionCard(number: String, title: String, status: String? = null, content: @Composable () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Card(
-        colors = CardDefaults.cardColors(containerColor = c.surface),
-        shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.fillMaxWidth().border(1.dp, c.onSurface.copy(alpha = 0.15f), RoundedCornerShape(24.dp))
-    ) {
-        Column(Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Surface(shape = RoundedCornerShape(8.dp), color = c.onBackground) {
-                    Text(number, color = c.surface, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(title, style = MaterialTheme.typography.titleLarge, color = c.onSurface)
-                Spacer(Modifier.weight(1f))
-                if (status != null) Text(status, fontSize = 11.sp, color = c.primary, fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.height(10.dp))
-            content()
-        }
-    }
-}
-
-@Composable
-private fun AudioSection(
-    isRecording: Boolean, isModelLoaded: Boolean, isTranscribing: Boolean,
-    amplitudes: List<Float>, onRecord: () -> Unit, onPickAudio: () -> Unit
-) {
-    val c = MaterialTheme.colorScheme
-    SectionCard("1", "Аудио", if (isRecording) "●" else null) {
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = c.surfaceVariant,
-            border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurfaceVariant.copy(alpha = 0.2f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Waveform(amplitudes, active = isRecording)
-                RecordButton(isRecording, !isTranscribing, onRecord)
-                Spacer(Modifier.height(4.dp))
-                Text(if (isRecording) "Остановить" else "Запись", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.onSurface)
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        OutlinedButton(
-            onClick = onPickAudio,
-            enabled = !isRecording && !isTranscribing,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurfaceVariant.copy(alpha = 0.3f))
-        ) {
-            Icon(Icons.Default.UploadFile, null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text("Аудиофайл", fontSize = 13.sp)
-        }
-    }
-}
-
-@Composable
-private fun PendingFileCard(
-    duration: Long,
-    estimatedMinutes: Int,
-    onStart: () -> Unit,
-    onCancel: () -> Unit
-) {
-    val c = MaterialTheme.colorScheme
-    Card(
-        colors = CardDefaults.cardColors(containerColor = c.surface),
-        shape = RoundedCornerShape(22.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = CircleShape, color = c.primary.copy(alpha = 0.12f)) {
-                    Icon(Icons.Default.UploadFile, null, tint = c.primary, modifier = Modifier.size(22.dp).padding(4.dp))
-                }
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Аудиофайл", style = MaterialTheme.typography.titleMedium, color = c.onSurface)
-                    Text(
-                        "Длительность: ${formatDuration(duration)} · ≈${estimatedMinutes} мин",
-                        fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp)
-                    )
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = onStart,
-                    modifier = Modifier.weight(1f).height(46.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)
-                ) {
-                    Text("Расшифровать", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                }
-                OutlinedButton(
-                    onClick = onCancel,
-                    modifier = Modifier.weight(1f).height(46.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Отмена", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LanguageSection(selectedLanguage: String, onLanguageSelected: (String) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        LanguageChip("KZ", selectedLanguage == "kz", Modifier.weight(1f)) { onLanguageSelected("kz") }
-        LanguageChip("RU", selectedLanguage == "ru", Modifier.weight(1f)) { onLanguageSelected("ru") }
-        LanguageChip("KZ+RU", selectedLanguage == "mixed", Modifier.weight(1f)) { onLanguageSelected("mixed") }
-    }
-}
-
-@Composable
-private fun LanguageChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Surface(
-        modifier = modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
-        shape = RoundedCornerShape(10.dp),
-        color = if (selected) c.onBackground else c.surfaceVariant
-    ) {
-        Text(
-            label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-            color = if (selected) c.surface else c.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(vertical = 9.dp).fillMaxWidth()
-        )
-    }
-}
-
-@Composable
-private fun PrimaryAction(
-    isModelLoaded: Boolean, isModelLoading: Boolean,
-    isRecording: Boolean, isTranscribing: Boolean, onLoadModel: () -> Unit, onRecord: () -> Unit
-) {
-    val c = MaterialTheme.colorScheme
-    val enabled = !isModelLoading && !isTranscribing
-    val text = when {
-        isModelLoading -> "Загрузка…"
-        !isModelLoaded -> "Загрузить"
-        isRecording -> "Стоп"
-        else -> "Расшифровать"
-    }
-    Button(
-        onClick = { if (!isModelLoaded) onLoadModel() else onRecord() },
-        enabled = enabled,
-        modifier = Modifier.fillMaxWidth().height(54.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)
-    ) {
-        if (isModelLoading) CircularProgressIndicator(Modifier.size(18.dp), color = c.onPrimary, strokeWidth = 2.dp)
-        else Text(text, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-    }
-}
-
-@Composable
-private fun TranscribingBar(transcriptionResult: String, onStop: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = c.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.15f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = c.primary)
-            Text(transcriptionResult, fontSize = 13.sp, color = c.onSurfaceVariant, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
-            Button(
-                onClick = onStop,
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)
-            ) {
-                Text("Стоп", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-            }
-        }
-    }
-}
-
-@Composable
-private fun TextResultBar(
-    transcriptionResult: String,
-    onShowText: () -> Unit,
-    onCopy: () -> Unit,
-    onNewRecording: () -> Unit
-) {
-    val c = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = c.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, c.primary.copy(alpha = 0.3f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(Icons.Default.Check, null, tint = c.primary, modifier = Modifier.size(20.dp))
-            Text("Текст готов", color = c.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
-            IconButton(onClick = onCopy) { Icon(Icons.Default.ContentCopy, "Копировать", tint = c.primary, modifier = Modifier.size(20.dp)) }
-            Button(
-                onClick = onShowText,
-                shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)
-            ) {
-                Text("Открыть", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-            }
-        }
-    }
-}
-
-@Composable
-private fun TextOverlay(
-    transcriptionResult: String,
-    onCopy: () -> Unit,
-    onNewRecording: () -> Unit,
-    onOpenGemini: () -> Unit,
-    onBack: () -> Unit
-) {
-    val c = MaterialTheme.colorScheme
-    BackHandler { onBack() }
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface) }
-            Text("Текст", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 8.dp))
-            Spacer(Modifier.weight(1f))
-            IconButton(onClick = onCopy) { Icon(Icons.Default.ContentCopy, "Копировать", tint = c.primary) }
-        }
-        Spacer(Modifier.height(12.dp))
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = c.surfaceVariant,
-            modifier = Modifier.weight(1f).fillMaxWidth()
-        ) {
-            Text(
-                transcriptionResult,
-                color = c.onSurface,
-                fontSize = 15.sp,
-                lineHeight = 22.sp,
-                modifier = Modifier.padding(16.dp).verticalScroll(rememberScrollState())
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextActionButton("Новая запись", Modifier.weight(1f), onNewRecording)
-            Button(
-                onClick = onOpenGemini,
-                modifier = Modifier.weight(1f).height(46.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = c.onBackground, contentColor = c.surface)
-            ) {
-                Text("Gemini", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
-            }
-        }
-    }
-}
-
-@Composable
-private fun TextActionButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Surface(
-        modifier = modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
-        shape = RoundedCornerShape(10.dp),
-        color = c.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, c.primary.copy(alpha = 0.4f))
-    ) {
-        Text(label, color = c.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 11.dp).fillMaxWidth())
-    }
-}
-
-@Composable
-private fun SettingsScreen(
-    selectedModel: String, selectedTheme: String, modelStatus: String, isModelLoaded: Boolean,
-    onBack: () -> Unit, onThemeSelected: (String) -> Unit, onModelSelected: (String) -> Unit,
-    onOpenLink: (String) -> Unit
-) {
-    val c = MaterialTheme.colorScheme
-    BackHandler { onBack() }
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface) }
-            Text("Настройки", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 8.dp))
-        }
-        Spacer(Modifier.height(24.dp))
-        Text("Внешний вид", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
-        Spacer(Modifier.height(8.dp))
-        SettingsChoice("Светлая тема", "Спокойный светлый интерфейс", selectedTheme == LIGHT_THEME, Icons.Default.LightMode) { onThemeSelected(LIGHT_THEME) }
-        SettingsChoice("Тёмная тема", "Комфортна в помещении и вечером", selectedTheme == DARK_THEME, Icons.Default.DarkMode) { onThemeSelected(DARK_THEME) }
-        Spacer(Modifier.height(24.dp))
-        Text("Модель распознавания", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
-        Spacer(Modifier.height(8.dp))
-        SettingsChoice("220M · Быстрая", if (isModelLoaded && selectedModel == SMALL_MODEL) modelStatus else "Повседневная запись", selectedModel == SMALL_MODEL, Icons.Default.Mic) { onModelSelected(SMALL_MODEL) }
-        SettingsChoice("600M · Точная", if (isModelLoaded && selectedModel == LARGE_MODEL) modelStatus else "Максимальная точность", selectedModel == LARGE_MODEL, Icons.Default.Mic) { onModelSelected(LARGE_MODEL) }
-        Spacer(Modifier.height(24.dp))
-        Text("О проекте", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
-        Spacer(Modifier.height(8.dp))
-        SettingsLinkCard("Новости проекта", "Обновления и планы развития", Icons.Default.Notifications) { onOpenLink("https://t.me/nursnurlan") }
-    }
-}
-
-@Composable
-private fun SettingsLinkCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = c.surface),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.15f))
-    ) {
-        Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = c.primary)
-            Column(Modifier.weight(1f).padding(start = 13.dp)) {
-                Text(title, fontWeight = FontWeight.SemiBold, color = c.onSurface)
-                Text(subtitle, color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
-            }
-            Icon(Icons.Default.ChevronRight, null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
-        }
-    }
-}
-
-@Composable
-private fun SettingsChoice(title: String, subtitle: String, selected: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = if (selected) c.surfaceVariant else c.surface),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, c.primary.copy(alpha = 0.4f)) else androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.15f))
-    ) {
-        Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = c.primary)
-            Column(Modifier.weight(1f).padding(start = 13.dp)) {
-                Text(title, fontWeight = FontWeight.SemiBold, color = c.onSurface)
-                Text(subtitle, color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
-            }
-            Box(Modifier.size(24.dp).clip(CircleShape).background(if (selected) c.primary else Color.Transparent).border(2.dp, if (selected) c.primary else c.onSurfaceVariant.copy(alpha = 0.2f), CircleShape)) {
-                if (selected) Icon(Icons.Default.Check, null, tint = c.onPrimary, modifier = Modifier.size(16.dp).align(Alignment.Center))
-            }
-        }
-    }
-}
-
-@Composable
-private fun Waveform(amplitudes: List<Float>, active: Boolean) {
-    val c = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth().height(56.dp).padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        amplitudes.forEachIndexed { index, value ->
-            val height by animateFloatAsState(if (active) value * 48f else if (index % 4 == 0) 16f else 6f, label = "wave")
-            Box(Modifier.weight(1f).height(height.dp).clip(RoundedCornerShape(3.dp)).background(if (active) c.primary else c.onSurfaceVariant.copy(alpha = 0.3f)))
-        }
-    }
-}
-
-@Composable
-private fun RecordButton(isRecording: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val pulse by animateFloatAsState(
-        targetValue = if (isRecording) 1.15f else 1f,
-        animationSpec = infiniteRepeatable(tween(1000, easing = EaseInOutQuad), RepeatMode.Reverse), label = "recordPulse"
-    )
-    val c = MaterialTheme.colorScheme
-    val recordColor = if (isRecording) Color(0xFFFF4D8D) else c.primary
-    
-    Box(
-        Modifier.size(64.dp).scale(if (isRecording) pulse else 1f).clip(CircleShape)
-            .background(if (!enabled) c.surfaceVariant else recordColor.copy(alpha = if (isRecording) 0.3f else 0.15f))
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            Modifier.size(44.dp).clip(CircleShape).background(if (!enabled) c.onSurfaceVariant.copy(alpha = 0.2f) else recordColor),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(if (isRecording) Icons.Default.Stop else Icons.Default.Mic, if (isRecording) "Остановить запись" else "Начать запись", tint = if (enabled) c.onPrimary else c.onSurfaceVariant, modifier = Modifier.size(24.dp))
-        }
-    }
-}
-
-private fun modelName(model: String) = if (model == SMALL_MODEL) "Малая модель (220M)" else "Большая модель (600M)"
-
-private suspend fun runInference(audioData: FloatArray, gigaEngine: GigaAMEngine, melExtractor: MelSpectrogram): String = withContext(Dispatchers.Default) {
-    if (audioData.isEmpty()) return@withContext "Запись пуста"
-    val flatSpec = melExtractor.extractFeatures(audioData) ?: return@withContext "Не удалось подготовить аудио"
-    gigaEngine.transcribe(flatSpec.flatData, flatSpec.seqLen)
-}
-
 private suspend fun transcribeAudioFile(
-    context: Context,
-    uri: Uri,
-    gigaEngine: GigaAMEngine,
-    melExtractor: MelSpectrogram,
+    context: Context, uri: Uri, gigaEngine: GigaAMEngine, melExtractor: MelSpectrogram,
     onProgress: (Int, Int) -> Unit
 ): String = withContext(Dispatchers.IO) {
     try {
@@ -982,15 +1532,10 @@ private suspend fun transcribeAudioFile(
                 withContext(Dispatchers.Main) { onProgress(chunkIndex + 1, chunks) }
                 val startUs = chunkIndex * CHUNK_DURATION_US
                 val endUs = minOf(startUs + CHUNK_DURATION_US, info.durationUs)
-                val text = runInference(
-                    AudioProcessor.decodeAndResampleSegment(context, uri, startUs, endUs),
-                    gigaEngine,
-                    melExtractor
-                ).trim()
-                if (text.isNotEmpty()) {
-                    if (isNotEmpty()) append(' ')
-                    append(text)
-                }
+                val audio = AudioProcessor.decodeAndResampleSegment(context, uri, startUs, endUs)
+                val spec = melExtractor.extractFeatures(audio)
+                val text = (if (spec != null) gigaEngine.transcribe(spec.flatData, spec.seqLen) else "").trim()
+                if (text.isNotEmpty()) { if (isNotEmpty()) append(' '); append(text) }
             }
         }.ifBlank { "В аудио не найдено речи" }
     } catch (error: AudioProcessor.AudioProcessingException) {
@@ -1004,4 +1549,14 @@ private fun formatDuration(durationUs: Long): String {
     val seconds = durationUs / 1_000_000L
     return if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 3600, (seconds / 60) % 60, seconds % 60)
     else "%d:%02d".format(seconds / 60, seconds % 60)
+}
+
+private fun formatBytes(bytes: Long): String {
+    if (bytes <= 0) return "0 Б"
+    val units = arrayOf("Б", "КБ", "МБ", "ГБ")
+    var size = bytes.toDouble()
+    var unit = 0
+    while (size >= 1024 && unit < units.lastIndex) { size /= 1024; unit++ }
+    return if (unit == 0) "${bytes} ${units[unit]}"
+    else "%.1f ${units[unit]}".format(size)
 }

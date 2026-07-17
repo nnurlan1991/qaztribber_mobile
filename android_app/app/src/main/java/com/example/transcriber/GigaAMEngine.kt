@@ -5,8 +5,6 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import org.json.JSONArray
-import java.io.File
-import java.io.IOException
 import java.io.InputStreamReader
 import java.nio.FloatBuffer
 
@@ -18,11 +16,17 @@ class GigaAMEngine(context: Context) {
     private var decoder: CTCDecoder? = null
 
     @Synchronized
-    fun loadModel(modelFileName: String, vocabFileName: String): ModelLoadResult {
+    fun loadModel(modelFile: java.io.File, vocabFileName: String): ModelLoadResult {
         return try {
+            android.util.Log.i("GigaAMEngine", "loadModel: ${modelFile.absolutePath} (${modelFile.length()} bytes)")
             val vocabulary = loadVocabulary(vocabFileName)
-            val modelFile = copyAssetToCache(modelFileName)
+            android.util.Log.i("GigaAMEngine", "Vocabulary loaded: ${vocabulary.size} tokens")
+            require(modelFile.exists() && modelFile.length() > 0) {
+                "Файл модели не найден или пустой"
+            }
+            android.util.Log.i("GigaAMEngine", "Creating OrtSession...")
             val newSession = environment.createSession(modelFile.absolutePath, OrtSession.SessionOptions())
+            android.util.Log.i("GigaAMEngine", "OrtSession created successfully")
 
             val inputs = newSession.inputNames
             require("features" in inputs && "feature_lengths" in inputs) {
@@ -83,31 +87,6 @@ class GigaAMEngine(context: Context) {
             }
         }
 
-    /**
-     * AssetManager exposes APK assets as streams. Copying once to app cache lets ONNX Runtime
-     * open the file itself instead of allocating a second 200–600 MB byte array in the heap.
-     */
-    private fun copyAssetToCache(fileName: String): File {
-        val directory = File(appContext.cacheDir, "onnx-models").apply { mkdirs() }
-        val destination = File(directory, fileName)
-        val assetLength = try {
-            appContext.assets.openFd(fileName).use { it.length }
-        } catch (_: IOException) {
-            null
-        }
-        if (destination.exists() && destination.length() > 0 &&
-            (assetLength == null || destination.length() == assetLength)
-        ) return destination
-
-        val temporary = File(directory, "$fileName.part")
-        appContext.assets.open(fileName).use { input ->
-            temporary.outputStream().buffered().use { output -> input.copyTo(output, COPY_BUFFER_SIZE) }
-        }
-        if (!temporary.renameTo(destination)) {
-            throw IOException("Не удалось подготовить файл модели")
-        }
-        return destination
-    }
     sealed interface ModelLoadResult {
         data class Success(val bytes: Long) : ModelLoadResult
         data class Failure(val message: String) : ModelLoadResult
@@ -115,6 +94,5 @@ class GigaAMEngine(context: Context) {
 
     private companion object {
         const val MEL_BANDS = 64
-        const val COPY_BUFFER_SIZE = 1024 * 1024
     }
 }

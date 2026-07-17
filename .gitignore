@@ -37,3 +37,7 @@ Thumbs.db
 # Temp files
 temp/
 tmp/
+
+# Firebase config (contains project/client identifiers — keep local)
+android_app/app/google-services.json
+firebase-debug.log

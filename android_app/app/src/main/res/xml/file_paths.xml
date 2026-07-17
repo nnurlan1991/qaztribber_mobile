@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path
+        name="qaztriber_root"
+        path="qaztriber/" />
+    <external-files-path
+        name="sessions"
+        path="qaztriber/sessions/" />
+    <external-cache-path
+        name="onnx-models"
+        path="onnx-models/" />
+    <cache-path
+        name="cache"
+        path="." />
+</paths>
