@@ -444,6 +444,9 @@ private fun AppContent(
     var isModelLoading by rememberSaveable { mutableStateOf(false) }
     var isModelLoaded by rememberSaveable { mutableStateOf(false) }
     var isRecording by rememberSaveable { mutableStateOf(false) }
+    // Пункт 2: мгновенный UI-флаг «идёт транскрибация» — выставляется сразу после Stop,
+    // до того как БД успеет обновить статус сессии. Блокирует повторный старт записи.
+    var isTranscribing by remember { mutableStateOf(false) }
     val amplitudes = remember { mutableStateListOf<Float>().apply { repeat(32) { add(0.08f) } } }
 
     // Проактивный запрос POST_NOTIFICATIONS (Android 13+) — нужен для foreground-уведомлений
@@ -574,17 +577,31 @@ private fun AppContent(
     /** Завершает запись и применяет умный режим (on-air vs batch). */
     fun finishRecording() {
         isRecording = false
+        // Пункт 2: сразу переводим интерфейс в состояние транскрибации.
+        isTranscribing = true
+        val stoppingSessionId = RecordingController.activeSessionId
         TranscriptionForegroundService.updateStage(context, "Транскрибация…")
         scope.launch {
-            val result = withContext(Dispatchers.IO) { RecordingController.stop(context) } ?: return@launch
+            // Сразу маркируем сессию как «транскрибируется», чтобы статус-бар появился мгновенно.
+            if (stoppingSessionId != null) {
+                repo.updateStatus(stoppingSessionId, TranscriptionStatus.TRANSCRIBING)
+            }
+            val result = withContext(Dispatchers.IO) { RecordingController.stop(context) }
+            if (result == null) {
+                if (stoppingSessionId != null) {
+                    repo.updateStatus(stoppingSessionId, TranscriptionStatus.ERROR, "Не удалось остановить запись")
+                }
+                isTranscribing = false
+                TranscriptionForegroundService.stop(context)
+                return@launch
+            }
             when (result) {
                 is RecordingResult.OnAir -> {
-                    repo.updateStatus(result.sessionId, TranscriptionStatus.BUFFERING)
-                    repo.updateStatus(result.sessionId, TranscriptionStatus.TRANSCRIBING)
                     val spec = melExtractor.extractFeatures(result.samples)
                     val text = if (spec != null) engine.transcribe(spec.flatData, spec.seqLen) else "Не удалось подготовить аудио"
                     repo.updateStatus(result.sessionId, TranscriptionStatus.SAVING)
                     repo.finalizeTranscript(result.sessionId, text, TranscriptionStatus.COMPLETED)
+                    isTranscribing = false
                     TranscriptionForegroundService.stop(context)
                     // Фоновая конвертация WAV → AAC для экономии места
                     scope.launch(Dispatchers.IO) {
@@ -592,12 +609,67 @@ private fun AppContent(
                     }
                 }
                 is RecordingResult.Batch -> {
-                    repo.updateStatus(result.sessionId, TranscriptionStatus.BUFFERING)
-                    repo.updateStatus(result.sessionId, TranscriptionStatus.TRANSCRIBING)
                     TranscriptionWorker.enqueue(context, result.sessionId, Uri.fromFile(result.wavFile), selectedModel, userId)
-                    // Воркер сам управляет уведомлением (id=4202); гасим переходный сервис.
+                    // Воркер сам управляет статусом и уведомлением; гасим переходный флаг.
+                    isTranscribing = false
                     TranscriptionForegroundService.stop(context)
                 }
+            }
+        }
+    }
+
+    /** Повторная транскрибация существующей сессии (кнопка «Транскрибировать» в истории).
+     *  Переиспользует уже загруженную модель для коротких записей, воркер — для длинных. */
+    fun retryTranscription(sessionId: String) {
+        // Пункт 1: жёсткая проверка готовности модели перед транскрибацией.
+        val readinessError = checkModelReadiness()
+        if (readinessError != null) {
+            com.example.transcriber.ui.showGoldToast(context, readinessError, Toast.LENGTH_LONG)
+            return
+        }
+        scope.launch {
+            val session = repo.getById(sessionId)
+            if (session == null) {
+                com.example.transcriber.ui.showGoldToast(context, "Запись не найдена", Toast.LENGTH_SHORT)
+                return@launch
+            }
+            // Источник аудио: локальный файл (m4a/wav) либо сохранённый uri исходного файла.
+            val sourceUri: Uri = AudioCompressor.playableAudioFile(context, sessionId)?.let { Uri.fromFile(it) }
+                ?: session.sourceUri?.let { Uri.parse(it) }
+                ?: run {
+                    repo.updateStatus(sessionId, TranscriptionStatus.ERROR, "Аудиофайл не найден")
+                    com.example.transcriber.ui.showGoldToast(context, "Аудиофайл не найден для повторной транскрибации", Toast.LENGTH_LONG)
+                    return@launch
+                }
+            TranscriptionForegroundService.start(context, "Транскрибация…")
+            val info = withContext(Dispatchers.IO) { runCatching { AudioProcessor.inspectAudio(context, sourceUri) } }
+            if (info.isFailure) {
+                repo.updateStatus(sessionId, TranscriptionStatus.ERROR, "Не удалось прочитать аудио")
+                if (!isRecording) TranscriptionForegroundService.stop(context)
+                return@launch
+            }
+            val durationUs = info.getOrThrow().durationUs
+            if (durationUs / 1000 < SegmentationConfig.ON_AIR_THRESHOLD_MS) {
+                // ON-AIR: синхронный инференс по чанкам уже загруженной моделью.
+                repo.updateStatus(sessionId, TranscriptionStatus.TRANSCRIBING)
+                val chunks = ((durationUs + CHUNK_DURATION_US - 1) / CHUNK_DURATION_US).toInt().coerceAtLeast(1)
+                repo.updateProgress(sessionId, 0, chunks)
+                val text = withContext(Dispatchers.IO) {
+                    transcribeAudioFile(context, sourceUri, engine, melExtractor) { current, total ->
+                        scope.launch { repo.updateProgress(sessionId, current, total) }
+                        val pct = if (total > 0) current * 100 / total else 0
+                        TranscriptionForegroundService.updateStage(context, "Фрагмент $current/$total", pct)
+                    }
+                }
+                repo.updateStatus(sessionId, TranscriptionStatus.SAVING)
+                repo.finalizeTranscript(sessionId, text, TranscriptionStatus.COMPLETED)
+                if (!isRecording) TranscriptionForegroundService.stop(context)
+                scope.launch(Dispatchers.IO) { AudioCompressor.compressWavToAac(context, sessionId) }
+            } else {
+                // BATCH: фоновый воркер (переживает сворачивание приложения).
+                repo.updateStatus(sessionId, TranscriptionStatus.TRANSCRIBING)
+                TranscriptionWorker.enqueue(context, sessionId, sourceUri, selectedModel, userId)
+                TranscriptionForegroundService.stop(context)
             }
         }
     }
@@ -607,6 +679,11 @@ private fun AppContent(
         val readinessError = checkModelReadiness()
         if (readinessError != null) {
             com.example.transcriber.ui.showGoldToast(context, readinessError, Toast.LENGTH_LONG)
+            return
+        }
+        // Пункт 2/3: пока идёт транскрибация — новый запуск запрещён.
+        if (isTranscribing) {
+            com.example.transcriber.ui.showGoldToast(context, "Идёт транскрибация, подождите…", Toast.LENGTH_SHORT)
             return
         }
         if (activeSession != null && activeSession.statusEnum != TranscriptionStatus.RECORDING) return
@@ -715,13 +792,18 @@ private fun AppContent(
 
     // Текущий статус для StatusPanel.
     val statusInfo = activeSession?.let { s ->
-        val msg = when (s.statusEnum) {
-            TranscriptionStatus.TRANSCRIBING -> if (s.progressTotal > 0) "Фрагмент ${s.progressCurrent}/${s.progressTotal}" else "Обработка…"
-            TranscriptionStatus.ERROR -> s.errorMessage
-            else -> null
+        if (isTranscribing && s.statusEnum == TranscriptionStatus.RECORDING) {
+            // Пункт 2: сразу после Stop, пока БД ещё не обновила статус — показываем «Транскрибация…».
+            Triple(TranscriptionStatus.TRANSCRIBING, "Транскрибация…", s)
+        } else {
+            val msg = when (s.statusEnum) {
+                TranscriptionStatus.TRANSCRIBING -> if (s.progressTotal > 0) "Фрагмент ${s.progressCurrent}/${s.progressTotal}" else "Обработка…"
+                TranscriptionStatus.ERROR -> s.errorMessage
+                else -> null
+            }
+            Triple(s.statusEnum, msg, s)
         }
-        Triple(s.statusEnum, msg, s)
-    }
+    } ?: if (isTranscribing) Triple(TranscriptionStatus.TRANSCRIBING, "Транскрибация…", null) else null
 
     // Пункт 2: Единая логика кнопки «Назад» — везде возвращает назад, выход по двойному тапу на Home.
     val backPressedTime = remember { mutableStateOf(0L) }
@@ -885,6 +967,16 @@ private fun AppContent(
                     com.example.transcriber.ui.showGoldToast(context, "Сессия удалена", Toast.LENGTH_SHORT)
                 }
             },
+            onRetryTranscription = { id -> retryTranscription(id) },
+            canRetry = { session ->
+                AudioCompressor.playableAudioFile(context, session.id) != null || !session.sourceUri.isNullOrEmpty()
+            },
+            onDeleteSessions = { ids ->
+                scope.launch {
+                    ids.forEach { repo.deleteSession(it) }
+                    com.example.transcriber.ui.showGoldToast(context, "Удалено записей: ${ids.size}", Toast.LENGTH_SHORT)
+                }
+            },
             onBack = { onScreenChange(Screen.Home) },
             onNewRecording = { onScreenChange(Screen.Home) },
             onOpenMore = { onScreenChange(Screen.More) },
@@ -972,6 +1064,7 @@ private fun AppContent(
             isModelLoaded = isModelLoaded,
             isModelLoading = isModelLoading,
             isRecording = isRecording,
+            isTranscribing = isTranscribing,
             amplitudes = amplitudes,
             activeStatus = statusInfo?.first,
             activeStatusMessage = statusInfo?.second,
@@ -989,6 +1082,8 @@ private fun AppContent(
             onSignOut = onSignOut,
             onLoadModel = { loadModel(selectedModel) },
             onRecord = {
+                // Пункт 2/3: во время транскрибации блокируем запуск новой записи.
+                if (isTranscribing) return@HomeScreen
                 // Пункт 2: если идёт активная транскрибация (не запись) — открываем экран статуса
                 if (activeSession != null && activeSession.statusEnum != TranscriptionStatus.RECORDING && !isRecording) {
                     onScreenChange(Screen.Detail(activeSession.id))
@@ -1046,6 +1141,7 @@ private fun HomeScreen(
     isModelLoaded: Boolean,
     isModelLoading: Boolean,
     isRecording: Boolean,
+    isTranscribing: Boolean,
     amplitudes: List<Float>,
     activeStatus: TranscriptionStatus?,
     activeStatusMessage: String?,
@@ -1131,15 +1227,18 @@ private fun HomeScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     QazGoldRecordButton(
                         isRecording = isRecording,
-                        enabled = isModelLoaded && (isRecording || activeStatus == null || activeStatus == TranscriptionStatus.RECORDING),
+                        enabled = isModelLoaded && !isTranscribing && (isRecording || activeStatus == null || activeStatus == TranscriptionStatus.RECORDING),
                         onClick = onRecord
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        if (isRecording) com.example.transcriber.ui.t("home_recording") else if (isModelLoaded) com.example.transcriber.ui.t("home_ready") else com.example.transcriber.ui.t("home_load_model"),
-                        color = if (isRecording) c.primary else c.onSurfaceVariant,
+                        if (isRecording) com.example.transcriber.ui.t("home_recording")
+                        else if (isTranscribing) "Транскрибация…"
+                        else if (isModelLoaded) com.example.transcriber.ui.t("home_ready")
+                        else com.example.transcriber.ui.t("home_load_model"),
+                        color = if (isRecording || isTranscribing) c.primary else c.onSurfaceVariant,
                         fontSize = 12.sp,
-                        fontWeight = if (isRecording) FontWeight.Bold else FontWeight.Medium,
+                        fontWeight = if (isRecording || isTranscribing) FontWeight.Bold else FontWeight.Medium,
                         letterSpacing = 1.sp
                     )
                 }
@@ -1150,14 +1249,14 @@ private fun HomeScreen(
                 SourceCard(
                     icon = Icons.Default.UploadFile,
                     label = com.example.transcriber.ui.t("home_file"),
-                    enabled = !isRecording && isModelLoaded && (activeStatus == null || activeStatus == TranscriptionStatus.RECORDING),
+                    enabled = !isRecording && !isTranscribing && isModelLoaded && (activeStatus == null || activeStatus == TranscriptionStatus.RECORDING),
                     onClick = onPickAudio,
                     modifier = Modifier.weight(1f)
                 )
                 SourceCard(
                     icon = Icons.Default.GraphicEq,
                     label = com.example.transcriber.ui.t("home_dictaphone"),
-                    enabled = !isRecording && isModelLoaded && (activeStatus == null || activeStatus == TranscriptionStatus.RECORDING),
+                    enabled = !isRecording && !isTranscribing && isModelLoaded && (activeStatus == null || activeStatus == TranscriptionStatus.RECORDING),
                     onClick = onOpenDictaphone,
                     modifier = Modifier.weight(1f)
                 )
@@ -1186,7 +1285,7 @@ private fun HomeScreen(
                 message = activeStatusMessage,
                 progressCurrent = activeProgressCurrent,
                 progressTotal = activeProgressTotal,
-                visible = activeStatus != null,
+                visible = activeStatus != null || isTranscribing,
                 onStop = onStopActive
             )
 
