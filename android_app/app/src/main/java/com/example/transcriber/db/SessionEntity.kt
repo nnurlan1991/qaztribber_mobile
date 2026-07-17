@@ -32,7 +32,12 @@ data class SessionEntity(
     val errorMessage: String? = null,
     val progressCurrent: Int = 0,
     val progressTotal: Int = 0,
-    val sourceUri: String? = null      // для FILE/DICTAPHONE — uri исходного файла
+    val sourceUri: String? = null,     // для FILE/DICTAPHONE — uri исходного файла
+    val displayName: String? = null    // пользовательское имя сессии; null → нумерация по умолчанию
 ) {
     val statusEnum: TranscriptionStatus get() = TranscriptionStatus.fromName(status)
+
+    /** Имя сессии для UI: пользовательское, если задано, иначе дефолтный префикс + номер. */
+    fun displayTitle(defaultNumber: Int, prefix: String = "Сессия"): String =
+        displayName?.takeIf { it.isNotBlank() } ?: "$prefix $defaultNumber"
 }

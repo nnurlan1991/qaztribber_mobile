@@ -141,6 +141,11 @@ object AppStrings {
         "session_copied" to "Скопировано",
         "session_copied_gemini" to "Текст скопирован. Вставьте в Gemini",
         "session_text_copied" to "Текст скопирован",
+        "session_rename" to "Переименовать сессию",
+        "session_name_hint" to "Название сессии",
+        "session_name_empty_hint" to "Оставьте пустым для нумерации по умолчанию",
+        "session_save" to "Сохранить",
+        "session_default_prefix" to "Сессия",
 
         // === Настройки ===
         "settings_title" to "Настройки",
@@ -401,6 +406,11 @@ object AppStrings {
         "session_copied" to "Көшірілді",
         "session_copied_gemini" to "Мәтін көшірілді. Gemini-ге қойыңыз",
         "session_text_copied" to "Мәтін көшірілді",
+        "session_rename" to "Сессияны қайта атау",
+        "session_name_hint" to "Сессия атауы",
+        "session_name_empty_hint" to "Әдепкі нөмірлеу үшін бос қалдырыңыз",
+        "session_save" to "Сақтау",
+        "session_default_prefix" to "Сессия",
 
         // === Баптаулар ===
         "settings_title" to "Баптаулар",

@@ -40,6 +40,9 @@ interface SessionDao {
     @Query("UPDATE sessions SET progressCurrent = :current, progressTotal = :total WHERE id = :id")
     suspend fun updateProgress(id: String, current: Int, total: Int)
 
+    @Query("UPDATE sessions SET displayName = :name WHERE id = :id")
+    suspend fun updateDisplayName(id: String, name: String?)
+
     @Query("DELETE FROM sessions WHERE id = :id")
     suspend fun deleteById(id: String)
 }

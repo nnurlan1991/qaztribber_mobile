@@ -1001,6 +1001,12 @@ private fun AppContent(
                     com.example.transcriber.ui.showGoldToast(context, "Удалено записей: ${ids.size}", Toast.LENGTH_SHORT)
                 }
             },
+            onRenameSession = { id, name ->
+                scope.launch {
+                    repo.renameSession(id, name)
+                    com.example.transcriber.ui.showGoldToast(context, "Сессия переименована", Toast.LENGTH_SHORT)
+                }
+            },
             onBack = { onScreenChange(Screen.Home) },
             onNewRecording = { onScreenChange(Screen.Home) },
             onOpenMore = { onScreenChange(Screen.More) },
@@ -1055,7 +1061,14 @@ private fun AppContent(
                         onScreenChange(Screen.History)
                     }
                 },
-                onNewRecording = { onScreenChange(Screen.Home) }
+                onNewRecording = { onScreenChange(Screen.Home) },
+                onRenameSession = { id, name ->
+                    scope.launch {
+                        repo.renameSession(id, name)
+                        com.example.transcriber.ui.showGoldToast(context, "Сессия переименована", Toast.LENGTH_SHORT)
+                    }
+                },
+                sessionNumber = sessions.indexOfFirst { it.id == sid }.let { if (it >= 0) it + 1 else 0 }
             )
         }
         is Screen.Text -> {
@@ -1337,8 +1350,8 @@ private fun HomeScreen(
                 QazSectionHeader(icon = Icons.Default.History, title = "Последние записи")
                 Spacer(Modifier.height(8.dp))
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    recentSessions.forEach { session ->
-                        RecentSessionRow(session, onClick = { onOpenSession(session.id) })
+                    recentSessions.forEachIndexed { index, session ->
+                        RecentSessionRow(session, sessionNumber = index + 1, onClick = { onOpenSession(session.id) })
                         Spacer(Modifier.height(6.dp))
                     }
                 }
@@ -1637,7 +1650,7 @@ private fun PendingFileCard(
 }
 
 @Composable
-private fun RecentSessionRow(session: com.example.transcriber.db.SessionEntity, onClick: () -> Unit) {
+private fun RecentSessionRow(session: com.example.transcriber.db.SessionEntity, sessionNumber: Int, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val status = session.statusEnum
     Surface(
@@ -1656,8 +1669,13 @@ private fun RecentSessionRow(session: com.example.transcriber.db.SessionEntity, 
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
+                    session.displayTitle(sessionNumber, com.example.transcriber.ui.t("session_default_prefix")),
+                    color = c.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                Text(
                     session.transcriptPreview.ifBlank { status.label },
-                    color = c.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                    color = c.onSurfaceVariant, fontSize = 11.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 Text(

@@ -59,6 +59,11 @@ class SessionRepository(private val context: Context) {
         dao.updateProgress(id, current, total)
     }
 
+    /** Переименование сессии. Пустая строка/blank → сброс к дефолтной нумерации. */
+    suspend fun renameSession(id: String, name: String?) {
+        dao.updateDisplayName(id, name?.trim()?.takeIf { it.isNotBlank() })
+    }
+
     suspend fun finalizeTranscript(id: String, text: String, status: TranscriptionStatus) {
         FileStorage.writeTranscript(context, id, text)
         val preview = text.take(120).replace("\n", " ").trim()

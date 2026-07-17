@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
@@ -68,6 +69,7 @@ fun HistoryScreen(
     onRetryTranscription: (String) -> Unit = {},
     canRetry: (SessionEntity) -> Boolean = { false },
     onDeleteSessions: (List<String>) -> Unit = {},
+    onRenameSession: (String, String) -> Unit = { _, _ -> },
     onBack: () -> Unit,
     onNewRecording: () -> Unit,
     onOpenMore: () -> Unit = {},
@@ -75,6 +77,7 @@ fun HistoryScreen(
 ) {
     val c = MaterialTheme.colorScheme
     var pendingDelete by remember { mutableStateOf<SessionEntity?>(null) }
+    var pendingRename by remember { mutableStateOf<SessionEntity?>(null) }
     val selectedIds = remember { mutableStateListOf<String>() }
     val selectionMode = selectedIds.isNotEmpty()
     var pendingBulkDelete by remember { mutableStateOf(false) }
@@ -129,8 +132,10 @@ fun HistoryScreen(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(sessions, key = { it.id }) { session ->
+                        val number = sessions.indexOf(session) + 1
                         SessionCard(
                             session = session,
+                            sessionNumber = number,
                             filesExist = filesExist(session.id),
                             isSelected = selectedIds.contains(session.id),
                             selectionMode = selectionMode,
@@ -145,7 +150,8 @@ fun HistoryScreen(
                                 if (!selectedIds.contains(session.id)) selectedIds.add(session.id)
                             },
                             onDelete = { pendingDelete = session },
-                            onRetry = { onRetryTranscription(session.id) }
+                            onRetry = { onRetryTranscription(session.id) },
+                            onRename = { pendingRename = session }
                         )
                     }
                 }
@@ -192,12 +198,26 @@ fun HistoryScreen(
             }
         )
     }
+
+    // Диалог переименования сессии
+    pendingRename?.let { session ->
+        val number = sessions.indexOf(session) + 1
+        RenameSessionDialog(
+            initialName = session.displayName ?: com.example.transcriber.ui.t("session_default_prefix") + " " + number,
+            onConfirm = { newName ->
+                onRenameSession(session.id, newName)
+                pendingRename = null
+            },
+            onDismiss = { pendingRename = null }
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SessionCard(
     session: SessionEntity,
+    sessionNumber: Int,
     filesExist: Boolean,
     isSelected: Boolean,
     selectionMode: Boolean,
@@ -205,7 +225,8 @@ private fun SessionCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onDelete: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onRename: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
     val status = session.statusEnum
@@ -241,7 +262,7 @@ private fun SessionCard(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        session.originalFilename ?: if (session.sourceType == "MIC") "Запись с микрофона" else "Аудиофайл",
+                        session.displayTitle(sessionNumber, com.example.transcriber.ui.t("session_default_prefix")),
                         fontWeight = FontWeight.SemiBold, color = c.onSurface,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
@@ -262,6 +283,9 @@ private fun SessionCard(
                 Spacer(Modifier.width(8.dp))
                 StatusBadge(status, c)
                 if (!selectionMode) {
+                    IconButton(onClick = onRename, modifier = Modifier.size(36.dp)) {
+                        Icon(Icons.Default.Edit, "Переименовать", tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    }
                     IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Default.Delete, "Удалить", tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     }

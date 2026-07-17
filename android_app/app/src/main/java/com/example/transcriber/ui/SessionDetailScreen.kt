@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Pause
@@ -75,10 +76,13 @@ fun SessionDetailScreen(
     filesExist: Boolean,
     onBack: () -> Unit,
     onDelete: () -> Unit,
-    onNewRecording: () -> Unit
+    onNewRecording: () -> Unit,
+    onRenameSession: (String, String) -> Unit = { _, _ -> },
+    sessionNumber: Int = 0
 ) {
     val context = LocalContext.current
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showRenameDialog by remember { mutableStateOf(false) }
     val c = MaterialTheme.colorScheme
 
     if (session == null) {
@@ -96,6 +100,9 @@ fun SessionDetailScreen(
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         QazTopBar(title = com.example.transcriber.ui.t("session_title"), onBack = onBack) {
+            IconButton(onClick = { showRenameDialog = true }) {
+                Icon(Icons.Default.Edit, "Переименовать", tint = c.onSurfaceVariant)
+            }
             IconButton(onClick = { showDeleteDialog = true }) {
                 Icon(Icons.Default.Delete, "Удалить", tint = c.onSurfaceVariant)
             }
@@ -103,7 +110,7 @@ fun SessionDetailScreen(
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Spacer(Modifier.height(12.dp))
 
-        MetaCard(session, filesExist)
+        MetaCard(session, filesExist, sessionNumber)
 
         Spacer(Modifier.height(12.dp))
 
@@ -203,6 +210,18 @@ fun SessionDetailScreen(
                 TextButton(onClick = { showDeleteDialog = false; onDelete() }) { Text(com.example.transcriber.ui.t("session_delete_files"), color = c.error) }
             },
             dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text(com.example.transcriber.ui.t("cancel")) } }
+        )
+    }
+
+    if (showRenameDialog) {
+        RenameSessionDialog(
+            initialName = session.displayName
+                ?: com.example.transcriber.ui.t("session_default_prefix") + " " + sessionNumber,
+            onConfirm = { newName ->
+                onRenameSession(session.id, newName)
+                showRenameDialog = false
+            },
+            onDismiss = { showRenameDialog = false }
         )
     }
 }
@@ -356,7 +375,7 @@ private fun AudioPlayerCard(audioFile: File) {
 }
 
 @Composable
-private fun MetaCard(session: SessionEntity, filesExist: Boolean) {
+private fun MetaCard(session: SessionEntity, filesExist: Boolean, sessionNumber: Int) {
     val c = MaterialTheme.colorScheme
     Card(
         colors = CardDefaults.cardColors(containerColor = c.surface),
@@ -367,7 +386,7 @@ private fun MetaCard(session: SessionEntity, filesExist: Boolean) {
     ) {
         Column(Modifier.padding(14.dp)) {
             Text(
-                session.originalFilename ?: if (session.sourceType == "MIC") "Запись с микрофона" else "Аудиофайл",
+                session.displayTitle(sessionNumber, com.example.transcriber.ui.t("session_default_prefix")),
                 fontWeight = FontWeight.Bold, color = c.onSurface
             )
             Spacer(Modifier.height(6.dp))
