@@ -52,7 +52,9 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Settings
@@ -87,6 +89,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.Font
@@ -101,11 +104,25 @@ import androidx.core.view.WindowCompat
 import com.example.transcriber.AudioCompressor
 import com.example.transcriber.FileStorage
 import com.example.transcriber.ui.AboutScreen
+import com.example.transcriber.ui.AppLanguage
+import com.example.transcriber.ui.AppStrings
 import com.example.transcriber.ui.AuthScreen
 import com.example.transcriber.ui.DictaphoneScreen
 import com.example.transcriber.ui.HistoryScreen
+import com.example.transcriber.ui.HomeNav
+import com.example.transcriber.ui.LocalAppLanguage
+import com.example.transcriber.ui.MoreScreen
+import com.example.transcriber.ui.QazBottomBar
+import com.example.transcriber.ui.QazGlassCard
+import com.example.transcriber.ui.QazGoldButton
+import com.example.transcriber.ui.QazGoldRecordButton
+import com.example.transcriber.ui.QazLanguageSelector
+import com.example.transcriber.ui.QazLogo
+import com.example.transcriber.ui.QazSectionHeader
+import com.example.transcriber.ui.QazTopBar
 import com.example.transcriber.ui.SessionDetailScreen
 import com.example.transcriber.ui.StatusPanel
+import com.example.transcriber.ui.t
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -115,6 +132,7 @@ private const val SMALL_MODEL = "small"
 private const val LARGE_MODEL = "large"
 private const val LIGHT_THEME = "light"
 private const val DARK_THEME = "dark"
+private const val SYSTEM_THEME = "system"
 
 private val Manrope = FontFamily(
     Font(R.font.manrope, weight = FontWeight.Normal),
@@ -184,16 +202,28 @@ private fun TranscriberRoot(
 
     val themePref = remember { context.getSharedPreferences("qaztribber_settings", Context.MODE_PRIVATE) }
     var selectedTheme by rememberSaveable { mutableStateOf(themePref.getString("theme", LIGHT_THEME) ?: LIGHT_THEME) }
+    val savedLangCode = themePref.getString("app_language", null)
+    var appLanguage by rememberSaveable { mutableStateOf(AppLanguage.fromCode(savedLangCode)) }
+    var languageSelected by rememberSaveable { mutableStateOf(savedLangCode != null) }
 
+    androidx.compose.runtime.CompositionLocalProvider(LocalAppLanguage provides appLanguage) {
     QaztribberTheme(selectedTheme) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             // Онбординг-гейт: если модели не скачаны и онбординг не пройден — показываем OnboardingScreen.
-            // Используем mutableStateOf чтобы экран обновлялся при скачивании модели и нажатии «Продолжить».
             var hasAnyModel by remember { mutableStateOf(ModelStorage.hasAnyModel(context)) }
             var onboardingDone by remember { mutableStateOf(themePref.getBoolean("onboarding_done", false)) }
             val showOnboarding = !hasAnyModel && !onboardingDone
 
             when {
+                !languageSelected -> {
+                    com.example.transcriber.ui.LanguageSelectorScreen(
+                        onSelected = { lang ->
+                            appLanguage = lang
+                            themePref.edit().putString("app_language", lang.code).apply()
+                            languageSelected = true
+                        }
+                    )
+                }
                 currentUser == null && !authSkipped -> {
                     AuthScreen(
                         authManager = auth,
@@ -229,6 +259,11 @@ private fun TranscriberRoot(
                         selectedTheme = theme
                         themePref.edit().putString("theme", theme).apply()
                     },
+                    appLanguage = appLanguage,
+                    onLanguageSelected = { lang ->
+                        appLanguage = lang
+                        themePref.edit().putString("app_language", lang.code).apply()
+                    },
                     onSignOut = {
                         auth.signOut()
                         authSkipped = false
@@ -237,6 +272,7 @@ private fun TranscriberRoot(
                 )
             }
         }
+    }
     }
 }
 
@@ -361,7 +397,8 @@ private fun OnboardingGate(
                         onDone()
                     }
                     is GigaAMEngine.ModelLoadResult.Failure -> {
-                        Toast.makeText(context, "Не удалось загрузить модель: ${result.message}", Toast.LENGTH_LONG).show()
+                        val lang = AppLanguage.fromCode(prefs.getString("app_language", null))
+                        com.example.transcriber.ui.showGoldToast(context, AppStrings.get(lang, "toast_model_load_error", result.message), Toast.LENGTH_LONG)
                     }
                 }
             }
@@ -377,6 +414,7 @@ private sealed class Screen {
     data object Account : Screen()
     data object Onboarding : Screen()
     data object About : Screen()
+    data object More : Screen()
     data class Detail(val sessionId: String) : Screen()
     data class Text(val sessionId: String) : Screen()
 }
@@ -393,6 +431,8 @@ private fun AppContent(
     onScreenChange: (Screen) -> Unit,
     selectedTheme: String,
     onThemeSelected: (String) -> Unit,
+    appLanguage: com.example.transcriber.ui.AppLanguage,
+    onLanguageSelected: (com.example.transcriber.ui.AppLanguage) -> Unit,
     onSignOut: () -> Unit
 ) {
     val context = LocalContext.current
@@ -400,7 +440,7 @@ private fun AppContent(
     val prefs = remember { context.getSharedPreferences("qaztribber_settings", Context.MODE_PRIVATE) }
     var selectedModel by rememberSaveable { mutableStateOf(prefs.getString("model", SMALL_MODEL) ?: SMALL_MODEL) }
     var selectedLanguage by rememberSaveable { mutableStateOf(prefs.getString("lang", "mixed") ?: "mixed") }
-    var modelStatus by rememberSaveable { mutableStateOf("Модель не загружена") }
+    var modelStatus by rememberSaveable { mutableStateOf(AppStrings.get(appLanguage, "model_not_loaded")) }
     var isModelLoading by rememberSaveable { mutableStateOf(false) }
     var isModelLoaded by rememberSaveable { mutableStateOf(false) }
     var isRecording by rememberSaveable { mutableStateOf(false) }
@@ -412,7 +452,7 @@ private fun AppContent(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (!granted) {
-            Toast.makeText(context, "Без уведомлений статус-бар не будет виден при сворачивании", Toast.LENGTH_LONG).show()
+            com.example.transcriber.ui.showGoldToast(context, "Без уведомлений статус-бар не будет виден при сворачивании", Toast.LENGTH_LONG)
         }
     }
     LaunchedEffect(Unit) {
@@ -473,16 +513,16 @@ private fun AppContent(
         val modelFileName = if (model == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
         // Проверка: скачана ли модель.
         if (!ModelStorage.isModelDownloaded(context, modelFileName)) {
-            modelStatus = "Модель не скачана. Откройте «Аккаунт» для скачивания."
+            modelStatus = AppStrings.get(appLanguage, "model_not_downloaded")
             isModelLoaded = false
-            if (showUserFeedback) Toast.makeText(context, "Сначала скачайте модель в разделе «Аккаунт»", Toast.LENGTH_LONG).show()
+            if (showUserFeedback) com.example.transcriber.ui.showGoldToast(context, AppStrings.get(appLanguage, "model_download_first"), Toast.LENGTH_LONG)
             return
         }
         // Пункт 3: если модель уже в памяти — не загружаем повторно.
         if (isModelLoaded && model == selectedModel) return
         isModelLoading = true
         isModelLoaded = false
-        modelStatus = if (model == SMALL_MODEL) "Загрузка 220M…" else "Загрузка 600M…"
+        modelStatus = if (model == SMALL_MODEL) AppStrings.get(appLanguage, "model_loading_small") else AppStrings.get(appLanguage, "model_loading_large")
         scope.launch {
             val file = ModelStorage.modelFile(context, modelFileName)
             val result = withContext(Dispatchers.IO) { engine.loadModel(file, "vocab.json") }
@@ -491,7 +531,7 @@ private fun AppContent(
                 is GigaAMEngine.ModelLoadResult.Success -> {
                     isModelLoaded = true
                     selectedModel = model
-                    modelStatus = if (model == SMALL_MODEL) "220M готова" else "600M готова"
+                    modelStatus = if (model == SMALL_MODEL) AppStrings.get(appLanguage, "model_small_ready") else AppStrings.get(appLanguage, "model_large_ready")
                     // Пункт 7: сохраняем как модель по умолчанию
                     prefs.edit().putString("model", model).apply()
                     scope.launch(Dispatchers.Default) {
@@ -503,7 +543,7 @@ private fun AppContent(
                         benchmarkRatio = if (elapsed > 0f) elapsed else 1f
                     }
                 }
-                is GigaAMEngine.ModelLoadResult.Failure -> modelStatus = "Не удалось загрузить: ${result.message}"
+                is GigaAMEngine.ModelLoadResult.Failure -> modelStatus = AppStrings.get(appLanguage, "model_load_failed", result.message)
             }
         }
     }
@@ -525,7 +565,7 @@ private fun AppContent(
                     prefs.edit().putString("model", otherModel).apply()
                     loadModel(otherModel, showUserFeedback = false)
                 } else {
-                    modelStatus = "Модель не скачана. Скачайте в разделе «Аккаунт»."
+                    modelStatus = AppStrings.get(appLanguage, "model_not_downloaded")
                 }
             }
         }
@@ -566,7 +606,7 @@ private fun AppContent(
         // Пункт 1: проверка готовности модели перед стартом
         val readinessError = checkModelReadiness()
         if (readinessError != null) {
-            Toast.makeText(context, readinessError, Toast.LENGTH_LONG).show()
+            com.example.transcriber.ui.showGoldToast(context, readinessError, Toast.LENGTH_LONG)
             return
         }
         if (activeSession != null && activeSession.statusEnum != TranscriptionStatus.RECORDING) return
@@ -587,7 +627,7 @@ private fun AppContent(
 
     val requestPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         if (grants[Manifest.permission.RECORD_AUDIO] == true) startRecording()
-        else Toast.makeText(context, "Разрешите доступ к микрофону для записи", Toast.LENGTH_SHORT).show()
+        else com.example.transcriber.ui.showGoldToast(context, "Разрешите доступ к микрофону для записи", Toast.LENGTH_SHORT)
     }
 
     fun requestNewRecording() {
@@ -606,7 +646,7 @@ private fun AppContent(
             scope.launch {
                 val info = withContext(Dispatchers.IO) { runCatching { AudioProcessor.inspectAudio(context, uri) } }
                 if (info.isFailure) {
-                    Toast.makeText(context, "Файл не принят: ${info.exceptionOrNull()?.message ?: "не удалось прочитать"}", Toast.LENGTH_SHORT).show()
+                    com.example.transcriber.ui.showGoldToast(context, "Файл не принят: ${info.exceptionOrNull()?.message ?: "не удалось прочитать"}", Toast.LENGTH_SHORT)
                     return@launch
                 }
                 val durationUs = info.getOrThrow().durationUs
@@ -624,7 +664,7 @@ private fun AppContent(
         // Пункт 1: проверка готовности модели
         val readinessError = checkModelReadiness()
         if (readinessError != null) {
-            Toast.makeText(context, readinessError, Toast.LENGTH_LONG).show()
+            com.example.transcriber.ui.showGoldToast(context, readinessError, Toast.LENGTH_LONG)
             return
         }
         val uri = pendingFileUri ?: return
@@ -694,12 +734,13 @@ private fun AppContent(
                     activity.finishAffinity()
                 } else {
                     backPressedTime.value = now
-                    Toast.makeText(context, "Нажмите «Назад» ещё раз для выхода", Toast.LENGTH_SHORT).show()
+                    com.example.transcriber.ui.showGoldToast(context, "Нажмите «Назад» ещё раз для выхода", Toast.LENGTH_SHORT)
                 }
             }
             is Screen.Settings -> onScreenChange(Screen.Home)
             is Screen.Account -> onScreenChange(Screen.Settings)
             is Screen.About -> onScreenChange(Screen.Settings)
+            is Screen.More -> onScreenChange(Screen.Home)
             is Screen.History -> onScreenChange(Screen.Home)
             is Screen.Dictaphone -> onScreenChange(Screen.Home)
             is Screen.Detail -> onScreenChange(Screen.History)
@@ -734,7 +775,7 @@ private fun AppContent(
                 val isSmall = modelName == ModelStorage.SMALL_MODEL
                 if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CONNECTING
                 else largeState = com.example.transcriber.ui.DownloadState.CONNECTING
-                val displayName = if (isSmall) "220M" else "600M"
+                val displayName = if (isSmall) AppStrings.get(appLanguage, "model_small") else AppStrings.get(appLanguage, "model_large")
                 TranscriptionForegroundService.start(context, "Скачивание модели $displayName…")
                 downloadJob = scope.launch {
                     val r = downloader.download(modelName) { p, d, t, s, e ->
@@ -752,7 +793,7 @@ private fun AppContent(
                             val newModel = if (isSmall) SMALL_MODEL else LARGE_MODEL
                             selectedModel = newModel
                             prefs.edit().putString("model", newModel).apply()
-                            Toast.makeText(context, "Модель $displayName скачана и выбрана", Toast.LENGTH_SHORT).show()
+                            com.example.transcriber.ui.showGoldToast(context, AppStrings.get(appLanguage, "model_downloaded_selected", displayName), Toast.LENGTH_SHORT)
                         }
                         is ModelDownloader.DownloadResult.Error -> { dlError = r.message; if (isSmall) smallState = com.example.transcriber.ui.DownloadState.ERROR else largeState = com.example.transcriber.ui.DownloadState.ERROR }
                         ModelDownloader.DownloadResult.Cancelled -> { if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CANCELLED else largeState = com.example.transcriber.ui.DownloadState.CANCELLED }
@@ -778,7 +819,7 @@ private fun AppContent(
                     val modelFileName = if (model == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
                     if (ModelStorage.isModelDownloaded(context, modelFileName) && model != selectedModel) {
                         selectedModel = model; isModelLoaded = false; isModelLoading = true
-                        modelStatus = if (model == SMALL_MODEL) "Загрузка 220M…" else "Загрузка 600M…"
+                        modelStatus = if (model == SMALL_MODEL) AppStrings.get(appLanguage, "model_loading_small") else AppStrings.get(appLanguage, "model_loading_large")
                         prefs.edit().putString("model", model).apply()
                         onScreenChange(Screen.Home); loadModel(model)
                     }
@@ -800,19 +841,23 @@ private fun AppContent(
                 onDeleteSmall = {
                     ModelStorage.deleteModel(context, ModelStorage.SMALL_MODEL)
                     isSmallDl = false; smallState = com.example.transcriber.ui.DownloadState.IDLE
-                    if (selectedModel == SMALL_MODEL) { isModelLoaded = false; modelStatus = "Модель удалена" }
+                    if (selectedModel == SMALL_MODEL) { isModelLoaded = false; modelStatus = AppStrings.get(appLanguage, "model_deleted") }
                 },
                 onDeleteLarge = {
                     ModelStorage.deleteModel(context, ModelStorage.LARGE_MODEL)
                     isLargeDl = false; largeState = com.example.transcriber.ui.DownloadState.IDLE
-                    if (selectedModel == LARGE_MODEL) { isModelLoaded = false; modelStatus = "Модель удалена" }
+                    if (selectedModel == LARGE_MODEL) { isModelLoaded = false; modelStatus = AppStrings.get(appLanguage, "model_deleted") }
                 },
                 onOpenLink = { url ->
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                 },
                 onOpenAbout = { onScreenChange(Screen.About) },
                 onSignOut = onSignOut,
-                onOpenAccount = { onScreenChange(Screen.Account) }
+                onOpenAccount = { onScreenChange(Screen.Account) },
+                onOpenMore = { onScreenChange(Screen.More) },
+                onOpenHistory = { onScreenChange(Screen.History) },
+                appLanguage = appLanguage,
+                onLanguageSelected = onLanguageSelected
             )
         }
         is Screen.Account -> {
@@ -823,7 +868,7 @@ private fun AppContent(
                     scope.launch {
                         val r = authManager.deleteAccount()
                         if (r.isSuccess) { onSignOut() }
-                        else Toast.makeText(context, "Не удалось удалить: ${r.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                        else com.example.transcriber.ui.showGoldToast(context, "Не удалось удалить: ${r.exceptionOrNull()?.message}", Toast.LENGTH_LONG)
                     }
                 },
                 onBack = { onScreenChange(Screen.Settings) }
@@ -837,11 +882,13 @@ private fun AppContent(
             onDeleteSession = { id ->
                 scope.launch {
                     repo.deleteSession(id)
-                    Toast.makeText(context, "Сессия удалена", Toast.LENGTH_SHORT).show()
+                    com.example.transcriber.ui.showGoldToast(context, "Сессия удалена", Toast.LENGTH_SHORT)
                 }
             },
             onBack = { onScreenChange(Screen.Home) },
-            onNewRecording = { onScreenChange(Screen.Home) }
+            onNewRecording = { onScreenChange(Screen.Home) },
+            onOpenMore = { onScreenChange(Screen.More) },
+            onOpenSettings = { onScreenChange(Screen.Settings) }
         )
         Screen.Onboarding -> {
             OnboardingGate(
@@ -861,7 +908,7 @@ private fun AppContent(
                 scope.launch {
                     val info = withContext(Dispatchers.IO) { runCatching { AudioProcessor.inspectAudio(context, uri) } }
                     if (info.isFailure) {
-                        Toast.makeText(context, "Не удалось прочитать: ${info.exceptionOrNull()?.message}", Toast.LENGTH_SHORT).show()
+                        com.example.transcriber.ui.showGoldToast(context, "Не удалось прочитать: ${info.exceptionOrNull()?.message}", Toast.LENGTH_SHORT)
                         return@launch
                     }
                     pendingFileUri = uri
@@ -888,7 +935,7 @@ private fun AppContent(
                 onDelete = {
                     scope.launch {
                         repo.deleteSession(sid)
-                        Toast.makeText(context, "Сессия удалена", Toast.LENGTH_SHORT).show()
+                        com.example.transcriber.ui.showGoldToast(context, "Сессия удалена", Toast.LENGTH_SHORT)
                         onScreenChange(Screen.History)
                     }
                 },
@@ -903,7 +950,7 @@ private fun AppContent(
                 onCopy = {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     clipboard.setPrimaryClip(ClipData.newPlainText("transcription", text))
-                    Toast.makeText(context, "Текст скопирован", Toast.LENGTH_SHORT).show()
+                    com.example.transcriber.ui.showGoldToast(context, "Текст скопирован", Toast.LENGTH_SHORT)
                 },
                 onNewRecording = {
                     onScreenChange(Screen.Home)
@@ -912,6 +959,12 @@ private fun AppContent(
             )
         }
         Screen.About -> AboutScreen(onBack = { onScreenChange(Screen.Settings) })
+        Screen.More -> MoreScreen(
+            onBack = { onScreenChange(Screen.Home) },
+            onOpenAbout = { onScreenChange(Screen.About) },
+            onOpenSettings = { onScreenChange(Screen.Settings) },
+            onOpenHistory = { onScreenChange(Screen.History) }
+        )
         Screen.Home -> HomeScreen(
             selectedModel = selectedModel,
             selectedLanguage = selectedLanguage,
@@ -931,6 +984,7 @@ private fun AppContent(
             hasPendingFile = pendingFileUri != null,
             onOpenSettings = { onScreenChange(Screen.Settings) },
             onOpenHistory = { onScreenChange(Screen.History) },
+            onOpenMore = { onScreenChange(Screen.More) },
             onOpenDictaphone = { onScreenChange(Screen.Dictaphone) },
             onSignOut = onSignOut,
             onLoadModel = { loadModel(selectedModel) },
@@ -948,7 +1002,7 @@ private fun AppContent(
                 // Пункт 1: проверка готовности модели
                 val readinessError = checkModelReadiness()
                 if (readinessError != null) {
-                    Toast.makeText(context, readinessError, Toast.LENGTH_LONG).show()
+                    com.example.transcriber.ui.showGoldToast(context, readinessError, Toast.LENGTH_LONG)
                     return@HomeScreen
                 }
                 requestNewRecording()
@@ -957,7 +1011,7 @@ private fun AppContent(
                 // Пункт 1: проверка готовности модели
                 val readinessError = checkModelReadiness()
                 if (readinessError != null) {
-                    Toast.makeText(context, readinessError, Toast.LENGTH_LONG).show()
+                    com.example.transcriber.ui.showGoldToast(context, readinessError, Toast.LENGTH_LONG)
                     return@HomeScreen
                 }
                 selectAudio.launch("audio/*")
@@ -1004,6 +1058,7 @@ private fun HomeScreen(
     hasPendingFile: Boolean,
     onOpenSettings: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenMore: () -> Unit,
     onOpenDictaphone: () -> Unit,
     onSignOut: () -> Unit,
     onLoadModel: () -> Unit,
@@ -1016,62 +1071,160 @@ private fun HomeScreen(
     onLanguageSelected: (String) -> Unit
 ) {
     val c = MaterialTheme.colorScheme
+    val scrollState = rememberScrollState()
     Column(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)
+        modifier = Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scrollState)
     ) {
-        HeaderRow(selectedModel, isModelLoaded, onOpenSettings, onOpenHistory, onSignOut)
-        Spacer(Modifier.height(10.dp))
-        OfflinePanel(isModelLoaded, modelStatus, onLoadModel, isModelLoading)
-        Spacer(Modifier.height(10.dp))
-
-        AudioSection(
-            isRecording = isRecording,
-            isModelLoaded = isModelLoaded,
-            amplitudes = amplitudes,
-            onRecord = onRecord,
-            onPickAudio = onPickAudio,
-            onOpenDictaphone = onOpenDictaphone,
-            // Не блокируем кнопки во время записи — кнопка микрофона должна работать на стоп.
-            // Блокируем только во время фоновой транскрибации/буферизации.
-            disableControls = activeStatus != null && activeStatus != TranscriptionStatus.RECORDING
-        )
-
-        if (hasPendingFile) {
-            Spacer(Modifier.height(8.dp))
-            PendingFileCard(
-                name = pendingFileName,
-                duration = pendingFileDuration,
-                estimatedMinutes = estimatedMinutes,
-                onStart = onStartFileTranscription,
-                onCancel = onCancelFile
-            )
+        // Top bar: logo + wordmark + quick actions
+        QazTopBar(title = "Qaztribber") {
+            // Индикатор активной модели
+            if (isModelLoaded) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = c.primaryContainer.copy(alpha = 0.35f)
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier.size(5.dp).clip(CircleShape).background(c.primary)
+                        )
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            if (selectedModel == SMALL_MODEL) com.example.transcriber.ui.t("model_small_short") else com.example.transcriber.ui.t("model_large_short"),
+                            color = c.primary,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+                }
+                Spacer(Modifier.width(2.dp))
+            }
+            IconButton(onClick = onOpenHistory) { Icon(Icons.Default.History, com.example.transcriber.ui.t("nav_history"), tint = c.onSurface, modifier = Modifier.size(22.dp)) }
+            IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, com.example.transcriber.ui.t("nav_settings"), tint = c.onSurface, modifier = Modifier.size(22.dp)) }
         }
 
-        Spacer(Modifier.height(8.dp))
-        LanguageSection(selectedLanguage, onLanguageSelected)
-        Spacer(Modifier.height(10.dp))
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            if (!isModelLoaded) {
+                QazGlassCard(modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(com.example.transcriber.ui.t("home_local"), color = c.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.height(2.dp))
+                            Text(modelStatus, color = c.onSurfaceVariant, fontSize = 12.sp)
+                        }
+                        QazGoldButton(
+                            text = if (isModelLoading) "…" else com.example.transcriber.ui.t("home_load"),
+                            onClick = onLoadModel,
+                            enabled = !isModelLoading,
+                            icon = if (isModelLoading) null else Icons.Default.Check
+                        )
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+            }
 
-        // StatusPanel: показывает текущий этап обработки (задача 5).
-        StatusPanel(
-            status = activeStatus ?: TranscriptionStatus.COMPLETED,
-            message = activeStatusMessage,
-            progressCurrent = activeProgressCurrent,
-            progressTotal = activeProgressTotal,
-            visible = activeStatus != null,
-            onStop = onStopActive
-        )
+            // Centerpiece: gold record button with timer
+            Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    QazGoldRecordButton(
+                        isRecording = isRecording,
+                        enabled = isModelLoaded && (isRecording || activeStatus == null || activeStatus == TranscriptionStatus.RECORDING),
+                        onClick = onRecord
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        if (isRecording) com.example.transcriber.ui.t("home_recording") else if (isModelLoaded) com.example.transcriber.ui.t("home_ready") else com.example.transcriber.ui.t("home_load_model"),
+                        color = if (isRecording) c.primary else c.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        fontWeight = if (isRecording) FontWeight.Bold else FontWeight.Medium,
+                        letterSpacing = 1.sp
+                    )
+                }
+            }
 
-        // Результат последней завершённой сессии (если нет активной).
-        if (activeStatus == null && latestSession != null && latestSession.statusEnum == TranscriptionStatus.COMPLETED) {
-            Spacer(Modifier.height(8.dp))
-            TextResultBar(
-                preview = latestSession.transcriptPreview.ifBlank { "Текст готов" },
-                onShowText = onOpenLatestText,
-                onNewRecording = onRecord
+            // Recording sources: File + Dictaphone cards
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SourceCard(
+                    icon = Icons.Default.UploadFile,
+                    label = com.example.transcriber.ui.t("home_file"),
+                    enabled = !isRecording && isModelLoaded && (activeStatus == null || activeStatus == TranscriptionStatus.RECORDING),
+                    onClick = onPickAudio,
+                    modifier = Modifier.weight(1f)
+                )
+                SourceCard(
+                    icon = Icons.Default.GraphicEq,
+                    label = com.example.transcriber.ui.t("home_dictaphone"),
+                    enabled = !isRecording && isModelLoaded && (activeStatus == null || activeStatus == TranscriptionStatus.RECORDING),
+                    onClick = onOpenDictaphone,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // Pending file card
+            if (hasPendingFile) {
+                Spacer(Modifier.height(10.dp))
+                PendingFileCard(
+                    name = pendingFileName,
+                    duration = pendingFileDuration,
+                    estimatedMinutes = estimatedMinutes,
+                    onStart = onStartFileTranscription,
+                    onCancel = onCancelFile
+                )
+            }
+
+            // Language selector
+            Spacer(Modifier.height(12.dp))
+            QazLanguageSelector(selected = selectedLanguage, onSelect = onLanguageSelected, modifier = Modifier.fillMaxWidth())
+
+            // Active status panel
+            Spacer(Modifier.height(10.dp))
+            StatusPanel(
+                status = activeStatus ?: TranscriptionStatus.COMPLETED,
+                message = activeStatusMessage,
+                progressCurrent = activeProgressCurrent,
+                progressTotal = activeProgressTotal,
+                visible = activeStatus != null,
+                onStop = onStopActive
             )
+
+            // Latest result preview
+            if (activeStatus == null && latestSession != null && latestSession.statusEnum == TranscriptionStatus.COMPLETED) {
+                Spacer(Modifier.height(8.dp))
+                TextResultBar(
+                    preview = latestSession.transcriptPreview.ifBlank { "Текст готов" },
+                    onShowText = onOpenLatestText,
+                    onNewRecording = onRecord
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
         }
 
         Spacer(Modifier.weight(1f))
+        QazBottomBar(active = HomeNav.Record, onHistory = onOpenHistory, onMore = onOpenMore, onSettings = onOpenSettings)
+    }
+}
+
+@Composable
+private fun SourceCard(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    QazGlassCard(
+        modifier = modifier,
+        onClick = if (enabled) onClick else null
+    ) {
+        Column(
+            Modifier.padding(16.dp).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Surface(shape = RoundedCornerShape(10.dp), color = c.primary.copy(alpha = 0.08f)) {
+                Icon(icon, label, tint = if (enabled) c.primary else c.onSurfaceVariant.copy(alpha = 0.3f), modifier = Modifier.padding(10.dp).size(24.dp))
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(label, color = if (enabled) c.onSurface else c.onSurfaceVariant.copy(alpha = 0.3f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
@@ -1079,25 +1232,26 @@ private fun HomeScreen(
 private fun HeaderRow(selectedModel: String, isModelLoaded: Boolean, onOpenSettings: () -> Unit, onOpenHistory: () -> Unit, onSignOut: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        QazLogo(size = 34.dp)
+        Spacer(Modifier.width(10.dp))
         Text(
-            "QazTribber",
-            style = MaterialTheme.typography.headlineMedium,
-            color = c.onBackground,
+            "Qaztribber",
+            style = MaterialTheme.typography.titleLarge,
+            color = c.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        Surface(shape = RoundedCornerShape(8.dp), color = if (isModelLoaded) c.primary.copy(alpha = 0.15f) else c.surfaceVariant) {
+        Surface(shape = RoundedCornerShape(16.dp), color = if (isModelLoaded) c.primaryContainer.copy(alpha = 0.35f) else c.surfaceVariant) {
             Text(
-                if (selectedModel == SMALL_MODEL) "220M" else "600M",
-                fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                if (isModelLoaded) "ЛОКАЛЬНО" else "НЕ ГОТОВО",
+                fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp,
                 color = if (isModelLoaded) c.primary else c.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
             )
         }
         IconButton(onClick = onOpenHistory) { Icon(Icons.Default.History, "История", tint = c.onSurface, modifier = Modifier.size(22.dp)) }
         IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, "Настройки", tint = c.onSurface, modifier = Modifier.size(22.dp)) }
-        IconButton(onClick = onSignOut) { Icon(Icons.Default.Logout, "Выйти", tint = c.onSurface, modifier = Modifier.size(22.dp)) }
     }
 }
 
@@ -1324,27 +1478,31 @@ private fun SettingsScreen(
     onDownloadSmall: () -> Unit, onDownloadLarge: () -> Unit,
     onCancelDownload: () -> Unit, onRetryDownload: () -> Unit,
     onDeleteSmall: () -> Unit, onDeleteLarge: () -> Unit,
-    onOpenLink: (String) -> Unit, onOpenAbout: () -> Unit, onSignOut: () -> Unit, onOpenAccount: () -> Unit
+    onOpenLink: (String) -> Unit, onOpenAbout: () -> Unit, onSignOut: () -> Unit, onOpenAccount: () -> Unit,
+    onOpenMore: () -> Unit = {}, onOpenHistory: () -> Unit = {},
+    appLanguage: com.example.transcriber.ui.AppLanguage = com.example.transcriber.ui.AppLanguage.RU,
+    onLanguageSelected: (com.example.transcriber.ui.AppLanguage) -> Unit = {}
 ) {
     val c = MaterialTheme.colorScheme
     var showDeleteSmallDialog by remember { mutableStateOf(false) }
     var showDeleteLargeDialog by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface) }
-            Text("Настройки", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 8.dp))
-        }
-        Spacer(Modifier.height(24.dp))
-        Text("Внешний вид", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
-        Spacer(Modifier.height(8.dp))
-        SettingsChoice("Светлая тема", "Спокойный светлый интерфейс", selectedTheme == LIGHT_THEME, Icons.Default.LightMode) { onThemeSelected(LIGHT_THEME) }
-        SettingsChoice("Тёмная тема", "Комфортна в помещении и вечером", selectedTheme == DARK_THEME, Icons.Default.DarkMode) { onThemeSelected(DARK_THEME) }
-        Spacer(Modifier.height(24.dp))
-        Text("Модель распознавания", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
-        Spacer(Modifier.height(8.dp))
+    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())) {
+        QazTopBar(title = com.example.transcriber.ui.t("settings_title"), onBack = onBack)
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Spacer(Modifier.height(16.dp))
+        QazSectionHeader(icon = Icons.Default.Palette, title = com.example.transcriber.ui.t("settings_appearance"))
+        SettingsChoice(com.example.transcriber.ui.t("settings_theme_light"), com.example.transcriber.ui.t("settings_theme_light_desc"), selectedTheme == LIGHT_THEME, Icons.Default.LightMode) { onThemeSelected(LIGHT_THEME) }
+        SettingsChoice(com.example.transcriber.ui.t("settings_theme_dark"), com.example.transcriber.ui.t("settings_theme_dark_desc"), selectedTheme == DARK_THEME, Icons.Default.DarkMode) { onThemeSelected(DARK_THEME) }
+        SettingsChoice(com.example.transcriber.ui.t("settings_theme_system"), com.example.transcriber.ui.t("settings_theme_system_desc"), selectedTheme == SYSTEM_THEME, Icons.Default.Settings) { onThemeSelected(SYSTEM_THEME) }
+        Spacer(Modifier.height(12.dp))
+        QazSectionHeader(icon = Icons.Default.Language, title = com.example.transcriber.ui.t("settings_language"))
+        SettingsChoice("Русский", "Русский язык интерфейса", appLanguage == com.example.transcriber.ui.AppLanguage.RU, Icons.Default.Language) { onLanguageSelected(com.example.transcriber.ui.AppLanguage.RU) }
+        SettingsChoice("Қазақша", "Қазақша интерфейс тілі", appLanguage == com.example.transcriber.ui.AppLanguage.KK, Icons.Default.Language) { onLanguageSelected(com.example.transcriber.ui.AppLanguage.KK) }
+        Spacer(Modifier.height(20.dp))
+        QazSectionHeader(icon = Icons.Default.GraphicEq, title = com.example.transcriber.ui.t("settings_models"))
         com.example.transcriber.ui.ModelManagementCard(
-            title = "220M · Быстрая",
-            subtitle = "Повседневная запись",
+            title = com.example.transcriber.ui.t("model_small"),
+            subtitle = com.example.transcriber.ui.t("model_small_subtitle"),
             isDownloaded = isSmallDownloaded,
             sizeBytes = smallModelSize,
             state = smallModelState,
@@ -1359,8 +1517,8 @@ private fun SettingsScreen(
             onDelete = { showDeleteSmallDialog = true }
         )
         com.example.transcriber.ui.ModelManagementCard(
-            title = "600M · Точная",
-            subtitle = "Максимальная точность",
+            title = com.example.transcriber.ui.t("model_large"),
+            subtitle = com.example.transcriber.ui.t("model_large_subtitle"),
             isDownloaded = isLargeDownloaded,
             sizeBytes = largeModelSize,
             state = largeModelState,
@@ -1374,10 +1532,9 @@ private fun SettingsScreen(
             onRetry = onRetryDownload,
             onDelete = { showDeleteLargeDialog = true }
         )
-        Spacer(Modifier.height(24.dp))
-        Text("Аккаунт", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
+        Spacer(Modifier.height(20.dp))
+        QazSectionHeader(icon = Icons.Default.Person, title = com.example.transcriber.ui.t("settings_account"))
         Spacer(Modifier.height(8.dp))
-        // Личный кабинет
         Surface(
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable(onClick = onOpenAccount),
             shape = RoundedCornerShape(20.dp), color = c.surface,
@@ -1386,13 +1543,12 @@ private fun SettingsScreen(
             Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Person, null, tint = c.primary)
                 Column(Modifier.weight(1f).padding(start = 13.dp)) {
-                    Text("Личный кабинет", fontWeight = FontWeight.SemiBold, color = c.onSurface)
-                    Text("Профиль, удаление аккаунта", color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                    Text(com.example.transcriber.ui.t("settings_profile"), fontWeight = FontWeight.SemiBold, color = c.onSurface)
+                    Text(com.example.transcriber.ui.t("settings_account_desc"), color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
                 }
                 Icon(Icons.Default.ChevronRight, null, tint = c.onSurfaceVariant, modifier = Modifier.size(20.dp))
             }
         }
-        // Быстрый выход
         Surface(
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).clickable(onClick = onSignOut),
             shape = RoundedCornerShape(20.dp), color = c.surface,
@@ -1401,28 +1557,26 @@ private fun SettingsScreen(
             Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Logout, null, tint = c.primary)
                 Column(Modifier.weight(1f).padding(start = 13.dp)) {
-                    Text("Выйти", fontWeight = FontWeight.SemiBold, color = c.onSurface)
-                    Text("Завершить сессию", color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                    Text(com.example.transcriber.ui.t("settings_signout"), fontWeight = FontWeight.SemiBold, color = c.onSurface)
+                    Text(com.example.transcriber.ui.t("settings_signout_desc"), color = c.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
-        Text("Хранилище", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
+        Spacer(Modifier.height(20.dp))
+        QazSectionHeader(icon = Icons.Default.Compress, title = com.example.transcriber.ui.t("settings_storage"))
         Spacer(Modifier.height(8.dp))
-        // Очистка аудиодорожек
         val context = LocalContext.current
         var audioSize by remember { mutableStateOf(FileStorage.totalAudioSizeBytes(context)) }
         var showCleanAudioDialog by remember { mutableStateOf(false) }
         SettingsLinkCard(
-            "Очистить аудиодорожки",
-            "Освободить ${formatBytes(audioSize)} · тексты сохранятся",
+            com.example.transcriber.ui.t("settings_clean_audio"),
+            com.example.transcriber.ui.t("settings_clean_audio_desc", formatBytes(audioSize)),
             Icons.Default.GraphicEq
         ) { showCleanAudioDialog = true }
-        // Сжатие WAV → AAC
         var isCompressing by remember { mutableStateOf(false) }
         SettingsLinkCard(
-            "Сжать аудиозаписи",
-            if (isCompressing) "Конвертация…" else "WAV → AAC · экономия до 8×",
+            com.example.transcriber.ui.t("settings_compress"),
+            if (isCompressing) com.example.transcriber.ui.t("settings_compressing") else com.example.transcriber.ui.t("settings_compress_desc"),
             Icons.Default.Compress
         ) {
             if (!isCompressing) {
@@ -1432,7 +1586,7 @@ private fun SettingsScreen(
                     isCompressing = false
                     audioSize = FileStorage.totalAudioSizeBytes(context)
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Сжато файлов: $count", Toast.LENGTH_SHORT).show()
+                        com.example.transcriber.ui.showGoldToast(context, AppStrings.get(appLanguage, "settings_compressed", count), Toast.LENGTH_SHORT)
                     }
                 }
             }
@@ -1440,52 +1594,54 @@ private fun SettingsScreen(
         if (showCleanAudioDialog) {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { showCleanAudioDialog = false },
-                title = { Text("Удалить все аудиозаписи?") },
-                text = { Text("Аудиофайлы всех сессий будут удалены с устройства. Тексты транскрипций и записи в журнале сохранятся.") },
+                title = { Text(com.example.transcriber.ui.t("settings_delete_all_audio")) },
+                text = { Text(com.example.transcriber.ui.t("settings_delete_all_audio_text")) },
                 confirmButton = {
                     androidx.compose.material3.TextButton(onClick = {
                         showCleanAudioDialog = false
                         val count = FileStorage.deleteAllAudio(context)
                         audioSize = 0L
-                        Toast.makeText(context, "Удалено файлов: $count", Toast.LENGTH_SHORT).show()
-                    }) { Text("Удалить", color = c.error) }
+                        com.example.transcriber.ui.showGoldToast(context, AppStrings.get(appLanguage, "settings_deleted_files", count), Toast.LENGTH_SHORT)
+                    }) { Text(com.example.transcriber.ui.t("delete"), color = c.error) }
                 },
                 dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { showCleanAudioDialog = false }) { Text("Отмена") }
+                    androidx.compose.material3.TextButton(onClick = { showCleanAudioDialog = false }) { Text(com.example.transcriber.ui.t("cancel")) }
                 }
             )
         }
-        Spacer(Modifier.height(24.dp))
-        Text("О проекте", color = c.primary, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp)
+        Spacer(Modifier.height(20.dp))
+        QazSectionHeader(icon = Icons.Default.Info, title = com.example.transcriber.ui.t("settings_about_project"))
         Spacer(Modifier.height(8.dp))
-        SettingsLinkCard("О приложении", "Разработчик, модель, лицензия", Icons.Default.Info) { onOpenAbout() }
-        SettingsLinkCard("Новости проекта", "Обновления и планы развития", Icons.Default.Notifications) { onOpenLink("https://t.me/nursnurlan") }
+        SettingsLinkCard(com.example.transcriber.ui.t("settings_about"), com.example.transcriber.ui.t("settings_about_desc"), Icons.Default.Info) { onOpenAbout() }
+        SettingsLinkCard(com.example.transcriber.ui.t("settings_news"), com.example.transcriber.ui.t("settings_news_desc"), Icons.Default.Notifications) { onOpenLink("https://t.me/nursnurlan") }
+        }
+        Spacer(Modifier.height(16.dp))
+        QazBottomBar(active = HomeNav.Settings, onHistory = onOpenHistory, onMore = onOpenMore, onSettings = { })
     }
-    // Диалоги удаления моделей
     if (showDeleteSmallDialog) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showDeleteSmallDialog = false },
-            title = { Text("Удалить модель 220M?") },
-            text = { Text("Файл модели (${com.example.transcriber.ui.formatMb(smallModelSize)}) будет удалён для освобождения места.") },
+            title = { Text(com.example.transcriber.ui.t("model_delete_small")) },
+            text = { Text(com.example.transcriber.ui.t("model_delete_text", com.example.transcriber.ui.formatMb(smallModelSize))) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = { showDeleteSmallDialog = false; onDeleteSmall() }) {
-                    Text("Удалить", color = c.error)
+                    Text(com.example.transcriber.ui.t("delete"), color = c.error)
                 }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { showDeleteSmallDialog = false }) { Text("Отмена") } }
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { showDeleteSmallDialog = false }) { Text(com.example.transcriber.ui.t("cancel")) } }
         )
     }
     if (showDeleteLargeDialog) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showDeleteLargeDialog = false },
-            title = { Text("Удалить модель 600M?") },
-            text = { Text("Файл модели (${com.example.transcriber.ui.formatMb(largeModelSize)}) будет удалён для освобождения места.") },
+            title = { Text(com.example.transcriber.ui.t("model_delete_large")) },
+            text = { Text(com.example.transcriber.ui.t("model_delete_text", com.example.transcriber.ui.formatMb(largeModelSize))) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = { showDeleteLargeDialog = false; onDeleteLarge() }) {
-                    Text("Удалить", color = c.error)
+                    Text(com.example.transcriber.ui.t("delete"), color = c.error)
                 }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { showDeleteLargeDialog = false }) { Text("Отмена") } }
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { showDeleteLargeDialog = false }) { Text(com.example.transcriber.ui.t("cancel")) } }
         )
     }
 }
@@ -1573,16 +1729,25 @@ private fun RecordButton(isRecording: Boolean, enabled: Boolean, onClick: () -> 
 
 @Composable
 private fun QaztribberTheme(theme: String, content: @Composable () -> Unit) {
-    val colors = if (theme == DARK_THEME) darkColorScheme(
-        primary = Color(0xFFC63848), onPrimary = Color(0xFFFFFFFF),
-        background = Color(0xFF131315), surface = Color(0xFF201F21), surfaceVariant = Color(0xFF353437),
-        inverseSurface = Color(0xFFE5E1E4), inverseOnSurface = Color(0xFF131315),
-        onBackground = Color(0xFFE5E1E4), onSurface = Color(0xFFE5E1E4), onSurfaceVariant = Color(0xFFC9B5B8)
+    val darkMode = when (theme) {
+        DARK_THEME -> true
+        LIGHT_THEME -> false
+        else -> androidx.compose.foundation.isSystemInDarkTheme()
+    }
+    val colors = if (darkMode) darkColorScheme(
+        primary = Color(0xFFFFE795), onPrimary = Color(0xFF3B2F00), primaryContainer = Color(0xFFE6CA65), onPrimaryContainer = Color(0xFF675400),
+        secondary = Color(0xFFF7BD48), onSecondary = Color(0xFF412D00), secondaryContainer = Color(0xFFBA880F),
+        background = Color(0xFF151314), surface = Color(0xFF151314), surfaceVariant = Color(0xFF373435),
+        inverseSurface = Color(0xFFE7E1E2), inverseOnSurface = Color(0xFF333031),
+        onBackground = Color(0xFFE7E1E2), onSurface = Color(0xFFE7E1E2), onSurfaceVariant = Color(0xFFCEC6B2),
+        outline = Color(0xFF4C4637), error = Color(0xFFFFB4AB)
     ) else lightColorScheme(
-        primary = Color(0xFFB90A5A), onPrimary = Color(0xFFFFFFFF),
-        background = Color(0xFFF9F9FF), surface = Color(0xFFFFFFFF), surfaceVariant = Color(0xFFF0EBEF),
-        inverseSurface = Color(0xFF2D3039), inverseOnSurface = Color(0xFFEEF0FC),
-        onBackground = Color(0xFF181C23), onSurface = Color(0xFF181C23), onSurfaceVariant = Color(0xFF594046)
+        primary = Color(0xFF715D00), onPrimary = Color(0xFFFFFFFF), primaryContainer = Color(0xFFE6CA65), onPrimaryContainer = Color(0xFF675400),
+        secondary = Color(0xFF5E5E5E), onSecondary = Color(0xFFFFFFFF), secondaryContainer = Color(0xFFE0DFDF),
+        background = Color(0xFFFFF8F5), surface = Color(0xFFFFFCFB), surfaceVariant = Color(0xFFEAE1DD),
+        inverseSurface = Color(0xFF342F2D), inverseOnSurface = Color(0xFFF9EFEB),
+        onBackground = Color(0xFF1F1B19), onSurface = Color(0xFF1F1B19), onSurfaceVariant = Color(0xFF4C4637),
+        outline = Color(0xFFCEC6B2), error = Color(0xFFBA1A1A)
     )
     val typography = MaterialTheme.typography.run {
         copy(
@@ -1599,7 +1764,7 @@ private fun QaztribberTheme(theme: String, content: @Composable () -> Unit) {
             labelSmall = labelSmall.copy(fontFamily = Manrope, letterSpacing = 0.5.sp)
         )
     }
-    val isLight = theme != DARK_THEME
+    val isLight = !darkMode
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -1607,6 +1772,8 @@ private fun QaztribberTheme(theme: String, content: @Composable () -> Unit) {
             val controller = WindowCompat.getInsetsController(window, view)
             controller.isAppearanceLightStatusBars = isLight
             controller.isAppearanceLightNavigationBars = isLight
+            window.statusBarColor = colors.background.toArgb()
+            window.navigationBarColor = colors.background.toArgb()
         }
     }
     MaterialTheme(colorScheme = colors, typography = typography, content = content)

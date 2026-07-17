@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>QazTribber - Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-background": "#1f1b19",
+                    "surface-container-high": "#f0e6e2",
+                    "on-secondary": "#ffffff",
+                    "tertiary-container": "#cdcbc9",
+                    "surface-container-lowest": "#ffffff",
+                    "inverse-on-surface": "#f9efeb",
+                    "primary": "#715d00",
+                    "outline-variant": "#cec6b2",
+                    "on-secondary-container": "#626362",
+                    "primary-fixed-dim": "#e1c561",
+                    "inverse-primary": "#e1c561",
+                    "outline": "#7d7765",
+                    "on-primary-fixed": "#221b00",
+                    "error": "#ba1a1a",
+                    "on-surface": "#1f1b19",
+                    "primary-fixed": "#fee179",
+                    "on-primary-container": "#675400",
+                    "on-tertiary-fixed-variant": "#474746",
+                    "on-error-container": "#93000a",
+                    "surface-dim": "#e1d8d4",
+                    "on-primary": "#ffffff",
+                    "on-surface-variant": "#4c4637",
+                    "on-tertiary-fixed": "#1b1c1b",
+                    "error-container": "#ffdad6",
+                    "tertiary-fixed-dim": "#c8c6c4",
+                    "secondary-fixed": "#e3e2e1",
+                    "on-secondary-fixed-variant": "#464746",
+                    "surface-container-highest": "#eae1dd",
+                    "on-primary-fixed-variant": "#554500",
+                    "surface-container": "#f6ece8",
+                    "on-tertiary": "#ffffff",
+                    "surface-container-low": "#fcf2ee",
+                    "secondary-fixed-dim": "#c7c6c5",
+                    "secondary-container": "#e0dfdf",
+                    "secondary": "#5e5e5e",
+                    "surface-bright": "#fff8f5",
+                    "on-tertiary-container": "#565654",
+                    "on-secondary-fixed": "#1a1c1c",
+                    "surface": "#fff8f5",
+                    "primary-container": "#e6ca65",
+                    "surface-tint": "#715d00",
+                    "on-error": "#ffffff",
+                    "inverse-surface": "#342f2d",
+                    "tertiary": "#5e5e5e",
+                    "tertiary-fixed": "#e4e2e0",
+                    "surface-variant": "#eae1dd",
+                    "background": "#fff8f5"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "margin-desktop": "64px",
+                    "gutter": "24px",
+                    "margin-mobile": "20px",
+                    "container-max": "1280px"
+            },
+            "fontFamily": {
+                    "display-lg-mobile": ["Manrope"],
+                    "body-md": ["Manrope"],
+                    "display-lg": ["Manrope"],
+                    "body-lg": ["Manrope"],
+                    "headline-md": ["Manrope"],
+                    "label-sm": ["Manrope"]
+            },
+            "fontSize": {
+                    "display-lg-mobile": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "letterSpacing": "0", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "label-sm": ["13px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Manrope', sans-serif; -webkit-font-smoothing: antialiased; }
+        .glass-panel {
+            background: rgba(253, 252, 251, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .luxury-card {
+            background-color: #F5F3F1;
+            border: 1px solid rgba(230, 202, 101, 0.1);
+            transition: all 0.3s ease;
+        }
+        .luxury-card:hover {
+            box-shadow: 0 4px 15px -3px rgba(42, 34, 25, 0.05);
+        }
+        .gold-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(230, 202, 101, 0.2) 50%, transparent 100%);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 glass-panel shadow-sm shadow-[0_4px_6px_-1px_rgba(42,34,25,0.05)] h-16 flex items-center px-margin-mobile md:px-margin-desktop">
+<div class="flex items-center justify-between w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-4">
+<button class="active:scale-95 transition-transform text-on-surface-variant">
+<span class="material-symbols-outlined text-[24px]">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-primary font-bold tracking-tight">Settings</h1>
+</div>
+<div class="hidden md:flex items-center gap-8 text-on-surface-variant">
+<span class="cursor-pointer hover:text-primary transition-colors font-label-sm text-label-sm">Record</span>
+<span class="cursor-pointer hover:text-primary transition-colors font-label-sm text-label-sm">History</span>
+<span class="cursor-pointer hover:text-primary transition-colors font-label-sm text-label-sm">Vault</span>
+<span class="text-primary font-bold font-label-sm text-label-sm">Settings</span>
+</div>
+<button class="material-symbols-outlined text-primary text-[28px] active:scale-95 transition-transform">account_circle</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-24 pb-32 px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto min-h-screen">
+<!-- Appearance Section -->
+<section class="mb-10">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">palette</span>
+<h2 class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">Appearance</h2>
+</div>
+<div class="space-y-3">
+<div class="luxury-card rounded-xl p-5 flex items-center justify-between">
+<div>
+<p class="font-body-md text-body-md font-semibold">Dark Mode</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Switch to obsidian aesthetic</p>
+</div>
+<button class="w-12 h-6 bg-surface-container-high rounded-full relative transition-colors duration-300" id="themeToggle">
+<div class="absolute left-1 top-1 w-4 h-4 bg-primary rounded-full transition-all duration-300 transform translate-x-0"></div>
+</button>
+</div>
+<div class="luxury-card rounded-xl p-5 flex items-center justify-between">
+<div>
+<p class="font-body-md text-body-md font-semibold">High Contrast</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Enhanced visibility for text</p>
+</div>
+<button class="w-12 h-6 bg-primary-container rounded-full relative transition-colors duration-300">
+<div class="absolute left-1 top-1 w-4 h-4 bg-on-primary-container rounded-full transition-all duration-300 transform translate-x-6"></div>
+</button>
+</div>
+</div>
+</section>
+<div class="gold-divider mb-10"></div>
+<!-- Recognition Model Section -->
+<section class="mb-10">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">neurology</span>
+<h2 class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">Recognition Model</h2>
+</div>
+<div class="space-y-3">
+<div class="luxury-card rounded-xl p-5 flex items-center justify-between cursor-pointer group">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">model_training</span>
+</div>
+<div>
+<p class="font-body-md text-body-md font-semibold">Current Model</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Titan X-1 (Cloud-based)</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:translate-x-1 transition-transform">chevron_right</span>
+</div>
+<div class="luxury-card rounded-xl p-5 flex items-center justify-between">
+<div>
+<p class="font-body-md text-body-md font-semibold">Offline Processing</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Transcribe without internet (2.4 GB)</p>
+</div>
+<span class="text-primary font-bold font-label-sm text-label-sm px-3 py-1 bg-primary/10 rounded-full">DOWNLOAD</span>
+</div>
+</div>
+</section>
+<div class="gold-divider mb-10"></div>
+<!-- Account Section -->
+<section class="mb-12">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">person</span>
+<h2 class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">Account</h2>
+</div>
+<div class="space-y-3">
+<div class="luxury-card rounded-xl p-5 flex items-center justify-between group cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full overflow-hidden border-2 border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A professional high-end studio portrait of a sophisticated tech executive in a light, airy office setting. Soft warm lighting illuminates the subject, reflecting a premium Luminous Luxury brand identity. The background is a clean, ivory-toned architectural space with soft-focus glass elements. The overall mood is one of serene authority and minimalist elegance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDsHtOA71RRLX8T0ouBx56SzhY-KQKihhnfbTRSEpbitWAxRZAdFKyfN5C0--se4uhhO36ZX0APjk7rgc7MHGry8wBLMBiU8nxPuDJwCQRVg3ZZSGTureLC4pAUlyme5oWGBOO4Yw9Rt74Cs78PS4fM5ncGDhEP2PdlTNwyoD3K7ePgKY-yBTdKJ8lhxsFqv_069RZZb4kFBbJ43EBtj8_d_oe2sB3pO6icFq8zI5JZo92ndZtOLJ70eg"/>
+</div>
+<div>
+<p class="font-body-md text-body-md font-semibold">Alexander Sterling</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">alexander.sterling@premium.com</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:scale-110 transition-transform">edit</span>
+</div>
+<div class="luxury-card rounded-xl p-5 flex items-center justify-between text-error group cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-error/10 flex items-center justify-center">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">logout</span>
+</div>
+<p class="font-body-md text-body-md font-semibold">Sign Out</p>
+</div>
+<span class="material-symbols-outlined opacity-0 group-hover:opacity-100 transition-opacity">exit_to_app</span>
+</div>
+</div>
+</section>
+<!-- Premium Subscription Card -->
+<div class="relative overflow-hidden bg-primary-container rounded-2xl p-6 shadow-xl shadow-primary/10 border border-primary/20">
+<!-- Decorative Background Element -->
+<div class="absolute -right-8 -top-8 w-32 h-32 bg-white/20 rounded-full blur-3xl"></div>
+<div class="absolute -left-8 -bottom-8 w-32 h-32 bg-on-primary-container/10 rounded-full blur-3xl"></div>
+<div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+<div class="flex items-start gap-4">
+<div class="bg-on-primary-container text-primary-container w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-primary-container font-extrabold leading-tight">QazTribber Elite</h3>
+<p class="font-body-md text-body-md text-on-primary-container/80">Active until Dec 2025 • Lifetime Tier</p>
+<div class="mt-2 flex gap-2">
+<span class="font-label-sm text-[10px] uppercase tracking-tighter px-2 py-0.5 bg-on-primary-container/10 rounded text-on-primary-container">Cloud Sync</span>
+<span class="font-label-sm text-[10px] uppercase tracking-tighter px-2 py-0.5 bg-on-primary-container/10 rounded text-on-primary-container">Unlimited Vault</span>
+</div>
+</div>
+</div>
+<button class="bg-on-primary-container text-white px-8 py-3 rounded-full font-label-sm text-label-sm font-bold shadow-lg shadow-on-primary-container/20 active:scale-95 transition-all hover:bg-on-primary-fixed-variant">
+                    MANAGE PLAN
+                </button>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 glass-panel shadow-[0_-4px_15px_-3px_rgba(42,34,25,0.03)] flex justify-around items-center px-margin-mobile pb-6 pt-3">
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200 cursor-pointer">
+<span class="material-symbols-outlined">mic</span>
+<span class="font-label-sm text-label-sm">Record</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200 cursor-pointer">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-sm text-label-sm">History</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-200 cursor-pointer">
+<span class="material-symbols-outlined">lock</span>
+<span class="font-label-sm text-label-sm">Vault</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 active:scale-90 duration-200 cursor-pointer">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-label-sm text-label-sm">Settings</span>
+</div>
+</nav>
+<script>
+        // Micro-interactions for theme toggle
+        const toggle = document.getElementById('themeToggle');
+        const knob = toggle.querySelector('div');
+        let isDark = false;
+
+        toggle.addEventListener('click', () => {
+            isDark = !isDark;
+            if (isDark) {
+                toggle.classList.replace('bg-surface-container-high', 'bg-primary-container');
+                knob.classList.replace('translate-x-0', 'translate-x-6');
+                knob.classList.replace('bg-primary', 'bg-on-primary-container');
+            } else {
+                toggle.classList.replace('bg-primary-container', 'bg-surface-container-high');
+                knob.classList.replace('translate-x-6', 'translate-x-0');
+                knob.classList.replace('bg-on-primary-container', 'bg-primary');
+            }
+        });
+
+        // Animation logic for card hover states (subtle 3D tilt effect)
+        const cards = document.querySelectorAll('.luxury-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const xPercent = (x / rect.width - 0.5) * 2;
+                const yPercent = (y / rect.height - 0.5) * 2;
+                
+                card.style.transform = `perspective(1000px) rotateX(${yPercent * -1}deg) rotateY(${xPercent * 1}deg) scale(1.02)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
+            });
+        });
+    </script>
+</body></html>

@@ -94,15 +94,13 @@ fun SessionDetailScreen(
         else com.example.transcriber.AudioCompressor.playableAudioFile(context, session.id)
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface) }
-            Text("Сессия", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 8.dp))
-            Spacer(Modifier.weight(1f))
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        QazTopBar(title = com.example.transcriber.ui.t("session_title"), onBack = onBack) {
             IconButton(onClick = { showDeleteDialog = true }) {
                 Icon(Icons.Default.Delete, "Удалить", tint = c.onSurfaceVariant)
             }
         }
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Spacer(Modifier.height(12.dp))
 
         MetaCard(session, filesExist)
@@ -156,7 +154,7 @@ fun SessionDetailScreen(
                 }
                 else -> {
                     Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
-                        Text("Текст отсутствует", color = c.onSurfaceVariant)
+                        Text(com.example.transcriber.ui.t("session_no_text"), color = c.onSurfaceVariant)
                     }
                 }
             }
@@ -169,7 +167,7 @@ fun SessionDetailScreen(
             ActionChip(Icons.Default.ContentCopy, "Копировать", Modifier.weight(1f)) {
                 val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 clip.setPrimaryClip(android.content.ClipData.newPlainText("transcript", transcriptText))
-                android.widget.Toast.makeText(context, "Скопировано", android.widget.Toast.LENGTH_SHORT).show()
+                showGoldToast(context, "Скопировано", android.widget.Toast.LENGTH_SHORT)
             }
             ActionChip(Icons.Default.Share, "Текст", Modifier.weight(1f)) {
                 val send = Intent(Intent.ACTION_SEND).apply {
@@ -188,22 +186,23 @@ fun SessionDetailScreen(
             ActionChip(Icons.Default.Description, "Gemini", Modifier.weight(1f)) {
                 val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 clip.setPrimaryClip(android.content.ClipData.newPlainText("transcription", transcriptText))
-                android.widget.Toast.makeText(context, "Текст скопирован. Вставьте в Gemini", android.widget.Toast.LENGTH_LONG).show()
+                showGoldToast(context, "Текст скопирован. Вставьте в Gemini", android.widget.Toast.LENGTH_LONG)
                 context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://gemini.google.com/gem/1JBgcHx9CZmalO7WdJlQ2JBl9yUgAnKde?usp=sharing")))
             }
             ActionChip(Icons.Default.Description, "Новая запись", Modifier.weight(1f)) { onNewRecording() }
+        }
         }
     }
 
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Удалить сессию?") },
+            title = { Text(com.example.transcriber.ui.t("session_delete")) },
             text = { Text("Файлы аудио и текста будут удалены безвозвратно. Запись в журнале останется с пометкой «файл удалён».") },
             confirmButton = {
-                TextButton(onClick = { showDeleteDialog = false; onDelete() }) { Text("Удалить файлы", color = c.error) }
+                TextButton(onClick = { showDeleteDialog = false; onDelete() }) { Text(com.example.transcriber.ui.t("session_delete_files"), color = c.error) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Отмена") } }
+            dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text(com.example.transcriber.ui.t("cancel")) } }
         )
     }
 }
@@ -375,7 +374,7 @@ private fun MetaCard(session: SessionEntity, filesExist: Boolean) {
             MetaRow("Дата", SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date(session.createdAt)))
             MetaRow("Длительность", formatDurationMs(session.durationMs))
             MetaRow("Источник", when (session.sourceType) { "MIC" -> "Микрофон"; "FILE" -> "Файл"; "DICTAPHONE" -> "Диктофон"; else -> session.sourceType })
-            MetaRow("Модель", if (session.modelUsed == "small") "220M" else "600M")
+            MetaRow("Модель", if (session.modelUsed == "small") "Малая" else "Большая")
             MetaRow("Статус", session.statusEnum.label)
             if (!filesExist && session.statusEnum == TranscriptionStatus.COMPLETED) {
                 Spacer(Modifier.height(4.dp))
@@ -488,6 +487,6 @@ private fun openSessionFolder(context: android.content.Context, dir: File) {
             context.startActivity(Intent.createChooser(intent, "Открыть аудиофайл"))
         }
     }.onFailure {
-        android.widget.Toast.makeText(context, "Не удалось открыть папку", android.widget.Toast.LENGTH_SHORT).show()
+        showGoldToast(context, "Не удалось открыть папку", android.widget.Toast.LENGTH_SHORT)
     }
 }

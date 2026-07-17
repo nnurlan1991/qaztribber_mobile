@@ -97,14 +97,11 @@ fun AuthScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(40.dp))
-        Surface(shape = RoundedCornerShape(20.dp), color = c.primary.copy(alpha = 0.12f)) {
-            Text("Q", color = c.primary, fontWeight = FontWeight.ExtraBold, fontSize = 36.sp,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
-        }
+        QazLogo(size = 72.dp)
         Spacer(Modifier.height(16.dp))
-        Text("QazTribber Mobile", style = MaterialTheme.typography.headlineMedium, color = c.onBackground)
+        Text("Qaztribber", style = MaterialTheme.typography.headlineMedium, color = c.primary, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        Text("Локальное распознавание речи", color = c.onSurfaceVariant, fontSize = 13.sp)
+        Text(com.example.transcriber.ui.t("auth_subtitle"), color = c.onSurfaceVariant, fontSize = 13.sp)
         Spacer(Modifier.height(32.dp))
 
         OutlinedTextField(
@@ -124,7 +121,7 @@ fun AuthScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { password = it; errorMsg = null },
-            label = { Text("Пароль") },
+            label = { Text(com.example.transcriber.ui.t("auth_password")) },
             leadingIcon = { Icon(Icons.Default.Lock, null) },
             singleLine = true,
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -151,7 +148,7 @@ fun AuthScreen(
         )
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = { passwordVisible = !passwordVisible }) {
-            Text(if (passwordVisible) "Скрыть пароль" else "Показать пароль", fontSize = 12.sp)
+            Text(if (passwordVisible) com.example.transcriber.ui.t("auth_hide_password") else com.example.transcriber.ui.t("auth_show_password"), fontSize = 12.sp)
         }
 
         errorMsg?.let {
@@ -186,7 +183,7 @@ fun AuthScreen(
             colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)
         ) {
             if (isLoading) CircularProgressIndicator(Modifier.size(18.dp), color = c.onPrimary, strokeWidth = 2.dp)
-            else Text(if (isSignUp) "Создать аккаунт" else "Войти", fontWeight = FontWeight.Bold)
+            else Text(if (isSignUp) com.example.transcriber.ui.t("auth_signup") else com.example.transcriber.ui.t("auth_login"), fontWeight = FontWeight.Bold)
         }
 
         Spacer(Modifier.height(8.dp))
@@ -217,12 +214,12 @@ fun AuthScreen(
         ) {
             GoogleG()
             Spacer(Modifier.size(8.dp))
-            Text("Войти через Google", fontWeight = FontWeight.SemiBold, color = c.onSurface)
+            Text(com.example.transcriber.ui.t("auth_google"), fontWeight = FontWeight.SemiBold, color = c.onSurface)
         }
 
         Spacer(Modifier.weight(1f))
         TextButton(onClick = onSkip) {
-            Text("Продолжить без входа", fontSize = 12.sp, color = c.onSurfaceVariant)
+            Text(com.example.transcriber.ui.t("auth_skip"), fontSize = 12.sp, color = c.onSurfaceVariant)
         }
         Spacer(Modifier.height(8.dp))
     }

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-background": "#1f1b19",
+                        "surface-container-high": "#f0e6e2",
+                        "on-secondary": "#ffffff",
+                        "tertiary-container": "#cdcbc9",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-on-surface": "#f9efeb",
+                        "primary": "#715d00",
+                        "outline-variant": "#cec6b2",
+                        "on-secondary-container": "#626362",
+                        "primary-fixed-dim": "#e1c561",
+                        "inverse-primary": "#e1c561",
+                        "outline": "#7d7765",
+                        "on-primary-fixed": "#221b00",
+                        "error": "#ba1a1a",
+                        "on-surface": "#1f1b19",
+                        "primary-fixed": "#fee179",
+                        "on-primary-container": "#675400",
+                        "on-tertiary-fixed-variant": "#474746",
+                        "on-error-container": "#93000a",
+                        "surface-dim": "#e1d8d4",
+                        "on-primary": "#ffffff",
+                        "on-surface-variant": "#4c4637",
+                        "on-tertiary-fixed": "#1b1c1b",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#c8c6c4",
+                        "secondary-fixed": "#e3e2e1",
+                        "on-secondary-fixed-variant": "#464746",
+                        "surface-container-highest": "#eae1dd",
+                        "on-primary-fixed-variant": "#554500",
+                        "surface-container": "#f6ece8",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-low": "#fcf2ee",
+                        "secondary-fixed-dim": "#c7c6c5",
+                        "secondary-container": "#e0dfdf",
+                        "secondary": "#5e5e5e",
+                        "surface-bright": "#fff8f5",
+                        "on-tertiary-container": "#565654",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "surface": "#fff8f5",
+                        "primary-container": "#e6ca65",
+                        "surface-tint": "#715d00",
+                        "on-error": "#ffffff",
+                        "inverse-surface": "#342f2d",
+                        "tertiary": "#5e5e5d",
+                        "tertiary-fixed": "#e4e2e0",
+                        "surface-variant": "#eae1dd",
+                        "background": "#fff8f5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px",
+                        "margin-mobile": "20px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "display-lg-mobile": ["Manrope"],
+                        "body-md": ["Manrope"],
+                        "display-lg": ["Manrope"],
+                        "body-lg": ["Manrope"],
+                        "headline-md": ["Manrope"],
+                        "label-sm": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "display-lg-mobile": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-sm": ["13px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .luxury-shadow {
+            box-shadow: 0 4px 6px -1px rgba(42,34,25, 0.05), 0 10px 15px -3px rgba(42,34,25, 0.03);
+        }
+        .soft-inner-shadow {
+            box-shadow: inset 0 2px 4px 0 rgba(42, 34, 25, 0.03);
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #e6ca65 0%, #d4b854 100%);
+        }
+        .divider-gradient {
+            background: linear-gradient(90deg, transparent 0%, rgba(230, 202, 101, 0.2) 50%, transparent 100%);
+        }
+        body {
+            background-color: #fff8f5;
+            color: #1f1b19;
+            overflow-x: hidden;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+<!-- Background Atmospheric Elements -->
+<div class="fixed inset-0 pointer-events-none z-0">
+
+</div>
+<!-- Main Content Canvas -->
+<main class="relative z-10 flex flex-col items-center justify-center flex-grow px-margin-mobile md:px-margin-desktop py-12">
+<!-- Brand Identity: Elegant Logo -->
+<div class="mb-12 text-center animate-fade-in">
+<div class="w-24 h-24 md:w-32 md:h-32 mb-6 mx-auto flex items-center justify-center rounded-full bg-surface-container-low border border-primary/10 luxury-shadow">
+<span class="font-display-lg text-primary text-6xl md:text-8xl tracking-tighter">Q</span>
+</div>
+<h1 class="font-display-lg text-display-lg-mobile md:text-display-lg text-primary mb-2">QazTribber</h1>
+<p class="font-body-md text-on-surface-variant max-w-sm mx-auto">Precision security for your digital heritage.</p>
+</div>
+<!-- Login Card -->
+<div class="w-full max-w-md bg-surface-container-lowest p-8 md:p-10 rounded-xl luxury-shadow border border-[#F1E9D2] animate-slide-up">
+<!-- Form Section -->
+<form class="space-y-6" onsubmit="event.preventDefault();">
+<!-- Email Input -->
+<div class="space-y-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant ml-1" for="email">EMAIL ADDRESS</label>
+<div class="relative group">
+<input class="w-full h-12 px-4 bg-surface-container-low border-b-2 border-[#cec6b2] focus:border-primary focus:ring-0 outline-none transition-all duration-300 font-body-md soft-inner-shadow" id="email" placeholder="name@example.com" type="email"/>
+<span class="material-symbols-outlined absolute right-4 top-3 text-outline opacity-50 group-focus-within:text-primary transition-colors">mail</span>
+</div>
+</div>
+<!-- Password Input -->
+<div class="space-y-2">
+<div class="flex justify-between items-center px-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="password">PASSWORD</label>
+<a class="font-label-sm text-label-sm text-primary hover:opacity-80 transition-opacity" href="#">FORGOT?</a>
+</div>
+<div class="relative group">
+<input class="w-full h-12 px-4 bg-surface-container-low border-b-2 border-[#cec6b2] focus:border-primary focus:ring-0 outline-none transition-all duration-300 font-body-md soft-inner-shadow" id="password" placeholder="••••••••" type="password"/>
+<span class="material-symbols-outlined absolute right-4 top-3 text-outline opacity-50 group-focus-within:text-primary transition-colors">lock</span>
+</div>
+</div>
+<!-- Primary Login Button -->
+<button class="w-full h-14 gold-gradient text-on-background font-label-sm text-lg rounded-lg luxury-shadow active:scale-[0.98] transition-all duration-200 flex items-center justify-center space-x-2 group overflow-hidden relative" type="submit">
+<span class="relative z-10">Sign In</span>
+<span class="material-symbols-outlined relative z-10 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+<div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+</button>
+</form>
+<!-- Social/Secondary Section -->
+<div class="mt-8">
+<div class="flex items-center space-x-4 mb-8">
+<div class="h-[1px] flex-grow divider-gradient"></div>
+<span class="font-label-sm text-on-surface-variant">OR CONTINUE WITH</span>
+<div class="h-[1px] flex-grow divider-gradient"></div>
+</div>
+<button class="w-full h-14 bg-surface flex items-center justify-center space-x-3 rounded-lg border border-outline-variant hover:bg-surface-container-low active:scale-[0.98] transition-all duration-200">
+<div class="w-6 h-6 flex items-center justify-center">
+<img class="w-5 h-5" data-alt="A clean, minimalist high-resolution vector icon of the Google logo with its signature red, yellow, green, and blue colors, presented on a pristine white background. The style is modern and professional, matching a premium luxury software interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_kgVFfY4uhiFMKudGf4HsLxTu0ACw80k9NgXNn8ITf9qBaPLXz_EaCMNOS7DWWybNhvdF8ETO1sBmpjcKeB0hSkCr8kknZoFMYO15Sz6ZPi_hAisJC9c2CAuIED4LEjr6Btyb7qqXHDONLOEiJ7AYzB4Kcd3fzjFFMfxu4HeBKN8e1mtOMS9SR_zCYckb-T00mBWQ5c_8CQQUxLH-ZcbM7_sC1aPTmv821dOaoawmn8h8Yattj6gI5w"/>
+</div>
+<span class="font-label-sm text-on-surface">Sign in with Google</span>
+</button>
+</div>
+<!-- Registration Prompt -->
+<p class="text-center mt-8 font-body-md text-on-surface-variant">
+                New to the platform? 
+                <a class="text-primary font-bold hover:underline decoration-primary/30 underline-offset-4" href="#">Create account</a>
+</p>
+</div>
+<!-- Footer Links -->
+<footer class="mt-12 w-full max-w-md">
+<div class="flex justify-center space-x-6">
+<a class="font-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">TERMS OF SERVICE</a>
+<span class="text-outline-variant opacity-30">•</span>
+<a class="font-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">PRIVACY POLICY</a>
+<span class="text-outline-variant opacity-30">•</span>
+<a class="font-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">SUPPORT</a>
+</div>
+<p class="text-center mt-6 font-label-sm text-[11px] text-outline tracking-widest opacity-50">
+                © 2024 QAZTRIBBER INC. ALL RIGHTS RESERVED.
+            </p>
+</footer>
+</main>
+<!-- Micro-interaction Scripts -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputs = document.querySelectorAll('input');
+            
+            inputs.forEach(input => {
+                input.addEventListener('focus', () => {
+                    input.parentElement.parentElement.classList.add('scale-[1.01]');
+                    input.parentElement.parentElement.style.transition = 'all 0.3s ease';
+                });
+                
+                input.addEventListener('blur', () => {
+                    input.parentElement.parentElement.classList.remove('scale-[1.01]');
+                });
+            });
+
+            // Gentle parallax on logo
+            const logo = document.querySelector('.w-24');
+            window.addEventListener('mousemove', (e) => {
+                const moveX = (e.clientX - window.innerWidth / 2) / 100;
+                const moveY = (e.clientY - window.innerHeight / 2) / 100;
+                logo.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+        });
+    </script>
+<style>
+        @keyframes slide-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-fade-in {
+            animation: fade-in 1.2s ease-out forwards;
+        }
+    </style>
+</body></html>

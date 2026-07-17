@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>QazTribber - Session Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "obsidian-deep": "#0D0B0C",
+                    "outline-variant": "#4c4637",
+                    "tertiary-container": "#ffc06f",
+                    "inverse-on-surface": "#333031",
+                    "surface-container-high": "#2c292a",
+                    "primary-fixed": "#fee179",
+                    "on-primary-container": "#675400",
+                    "error": "#ffb4ab",
+                    "on-primary-fixed": "#221b00",
+                    "warm-alabaster": "#F9F8F6",
+                    "surface-dim": "#151314",
+                    "surface-container-highest": "#373435",
+                    "on-secondary-fixed-variant": "#5d4200",
+                    "secondary-fixed": "#ffdea6",
+                    "on-tertiary-fixed": "#2a1800",
+                    "on-surface-variant": "#cec6b2",
+                    "secondary-fixed-dim": "#f7bd48",
+                    "surface-bright": "#3b3839",
+                    "secondary": "#f7bd48",
+                    "surface-container-low": "#1d1b1c",
+                    "slate-void": "#1A1819",
+                    "gold-shadow-stop": "#996515",
+                    "surface-tint": "#e1c561",
+                    "primary-container": "#e6ca65",
+                    "surface": "#151314",
+                    "background": "#151314",
+                    "on-error": "#690005",
+                    "tertiary": "#ffe3c6",
+                    "primary": "#ffe795",
+                    "surface-container-lowest": "#100e0f",
+                    "on-secondary": "#412d00",
+                    "on-background": "#e7e1e2",
+                    "inverse-primary": "#715d00",
+                    "outline": "#97907e",
+                    "on-secondary-container": "#392700",
+                    "primary-fixed-dim": "#e1c561",
+                    "gold-shimmer-stop": "#E6CA65",
+                    "on-surface": "#e7e1e2",
+                    "on-primary": "#3b2f00",
+                    "on-error-container": "#ffdad6",
+                    "on-tertiary-fixed-variant": "#643f00",
+                    "on-primary-fixed-variant": "#554500",
+                    "error-container": "#93000a",
+                    "tertiary-fixed-dim": "#fcba64",
+                    "ethereal-gray": "#E2E2E2",
+                    "secondary-container": "#ba880f",
+                    "on-tertiary-container": "#794c00",
+                    "on-secondary-fixed": "#271900",
+                    "on-tertiary": "#462a00",
+                    "surface-container": "#211f20",
+                    "surface-variant": "#373435",
+                    "tertiary-fixed": "#ffddb6",
+                    "inverse-surface": "#e7e1e2"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-desktop": "64px",
+                    "stack-sm": "8px",
+                    "stack-lg": "32px",
+                    "unit": "4px",
+                    "stack-md": "16px",
+                    "gutter": "24px",
+                    "margin-mobile": "20px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Manrope"],
+                    "label-sm": ["JetBrains Mono"],
+                    "headline-md": ["Manrope"],
+                    "headline-lg-mobile": ["Manrope"],
+                    "display-lg": ["Manrope"],
+                    "headline-lg": ["Manrope"],
+                    "body-md": ["Manrope"]
+            },
+            "fontSize": {
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0D0B0C;
+            color: #e7e1e2;
+            font-family: 'Manrope', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .glass-card {
+            background: rgba(44, 41, 42, 0.4);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(230, 202, 101, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .gold-border-gradient {
+            border: 1px solid transparent;
+            background: linear-gradient(#0D0B0C, #0D0B0C) padding-box,
+                        linear-gradient(to right, #E6CA65, #996515) border-box;
+        }
+
+        .aurelian-button {
+            background: linear-gradient(135deg, #E6CA65 0%, #996515 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 12px rgba(153, 101, 21, 0.2);
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .aurelian-button:active {
+            transform: scale(0.96);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .wave-container {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            height: 32px;
+        }
+
+        .wave-bar {
+            width: 3px;
+            background: linear-gradient(to top, #996515, #E6CA65);
+            border-radius: 99px;
+            transition: height 0.2s ease;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #E6CA65;
+            border-radius: 10px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-obsidian-deep text-on-surface selection:bg-primary/30">
+<!-- Top AppBar (from JSON) -->
+<header class="bg-obsidian-deep/80 backdrop-blur-xl dark:bg-obsidian-deep/80 text-primary dark:text-primary-fixed flex justify-between items-center w-full px-margin-mobile h-16 fixed top-0 z-50 border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.1)]">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined hover:bg-white/5 transition-colors p-2 rounded-full Active: scale-95 duration-200">arrow_back</button>
+<h1 class="text-headline-md font-headline-md bg-gradient-to-r from-gold-shimmer-stop to-gold-shadow-stop bg-clip-text text-transparent">Сессия</h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="material-symbols-outlined hover:bg-white/5 transition-colors p-2 rounded-full Active: scale-95 duration-200">delete</button>
+<button class="material-symbols-outlined hover:bg-white/5 transition-colors p-2 rounded-full Active: scale-95 duration-200">account_circle</button>
+</div>
+</header>
+<main class="pt-20 pb-32 px-margin-mobile max-w-4xl mx-auto space-y-stack-lg">
+<!-- Metadata Premium Card -->
+<section class="glass-card rounded-xl p-gutter relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-3xl -mr-16 -mt-16 group-hover:bg-primary/10 transition-all"></div>
+<h2 class="font-headline-md text-headline-md text-primary mb-stack-md">Запись с микрофона</h2>
+<div class="space-y-3 font-body-md text-on-surface-variant/80">
+<div class="flex justify-between items-center border-b border-white/5 pb-2">
+<span class="font-label-sm uppercase tracking-wider text-outline">Дата</span>
+<span class="text-on-surface font-medium">17.07.2026 16:52</span>
+</div>
+<div class="flex justify-between items-center border-b border-white/5 pb-2">
+<span class="font-label-sm uppercase tracking-wider text-outline">Длительность</span>
+<span class="text-on-surface font-medium">0:18</span>
+</div>
+<div class="flex justify-between items-center border-b border-white/5 pb-2">
+<span class="font-label-sm uppercase tracking-wider text-outline">Источник</span>
+<span class="text-on-surface font-medium">Микрофон</span>
+</div>
+<div class="flex justify-between items-center border-b border-white/5 pb-2">
+<span class="font-label-sm uppercase tracking-wider text-outline">Модель</span>
+<span class="text-on-surface font-medium">220M</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="font-label-sm uppercase tracking-wider text-outline">Статус</span>
+<span class="flex items-center gap-2 text-primary">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                        Завершено
+                    </span>
+</div>
+</div>
+</section>
+<!-- High-end Audio Player -->
+<section class="glass-card rounded-xl p-gutter border border-primary/20 bg-primary/5">
+<div class="flex items-center gap-gutter">
+<button class="aurelian-button w-14 h-14 rounded-full flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<div class="flex-1 space-y-2">
+<div class="flex items-end justify-between gap-1 wave-container px-2">
+<!-- Mock Waveform -->
+<div class="wave-bar h-2 flex-1"></div>
+<div class="wave-bar h-4 flex-1"></div>
+<div class="wave-bar h-6 flex-1"></div>
+<div class="wave-bar h-3 flex-1"></div>
+<div class="wave-bar h-8 flex-1"></div>
+<div class="wave-bar h-5 flex-1"></div>
+<div class="wave-bar h-2 flex-1"></div>
+<div class="wave-bar h-4 flex-1"></div>
+<div class="wave-bar h-7 flex-1"></div>
+<div class="wave-bar h-3 flex-1"></div>
+<div class="wave-bar h-6 flex-1"></div>
+<div class="wave-bar h-4 flex-1"></div>
+<div class="wave-bar h-2 flex-1"></div>
+<div class="wave-bar h-5 flex-1"></div>
+<div class="wave-bar h-8 flex-1"></div>
+<div class="wave-bar h-3 flex-1"></div>
+<div class="wave-bar h-6 flex-1"></div>
+<div class="wave-bar h-4 flex-1"></div>
+</div>
+<div class="flex justify-between font-label-sm text-outline">
+<span>0:00</span>
+<span>0:18</span>
+</div>
+</div>
+<button class="p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-primary">
+<span class="material-symbols-outlined">share</span>
+</button>
+</div>
+</section>
+<!-- Transcript Area (Empty State) -->
+<section class="min-h-[320px] glass-card rounded-xl border border-white/5 flex flex-col items-center justify-center p-gutter relative overflow-hidden">
+<!-- Background Decorative Grid -->
+<div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(#E6CA65 1px, transparent 1px); background-size: 24px 24px;"></div>
+<div class="relative z-10 flex flex-col items-center text-center">
+<div class="w-24 h-24 mb-stack-md relative">
+<span class="material-symbols-outlined text-[64px] text-primary/20 absolute inset-0 flex items-center justify-center" style="font-variation-settings: 'FILL' 0;">history_edu</span>
+<div class="absolute inset-0 bg-primary/10 blur-2xl rounded-full scale-75"></div>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface-variant mb-2">Текст отсутствует</h3>
+<p class="font-body-md text-outline max-w-xs">Запись успешно обработана, но текстовое содержимое не обнаружено. Попробуйте обновить или проверить настройки микрофона.</p>
+</div>
+</section>
+<!-- Floating Action Cluster -->
+<div class="fixed bottom-24 left-1/2 -translate-x-1/2 w-full px-margin-mobile max-w-4xl z-40">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+<button class="glass-card gold-border-gradient py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform active:scale-95 group">
+<span class="material-symbols-outlined text-primary group-hover:animate-pulse">content_copy</span>
+<span class="font-label-sm uppercase text-primary">Копировать</span>
+</button>
+<button class="glass-card gold-border-gradient py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform active:scale-95 group">
+<span class="material-symbols-outlined text-primary group-hover:rotate-12 transition-transform">article</span>
+<span class="font-label-sm uppercase text-primary">Текст</span>
+</button>
+<button class="glass-card gold-border-gradient py-3 px-4 rounded-xl flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform active:scale-95 group">
+<span class="material-symbols-outlined text-primary group-hover:-translate-y-1 transition-transform">folder_managed</span>
+<span class="font-label-sm uppercase text-primary">Папка</span>
+</button>
+<button class="aurelian-button py-3 px-4 rounded-xl flex items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-on-primary">psychology</span>
+<span class="font-label-sm uppercase text-on-primary font-bold">Gemini</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation (from JSON) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-safe h-20 bg-obsidian-deep/90 backdrop-blur-2xl dark:bg-obsidian-deep/90 rounded-t-xl shadow-[0_-8px_32px_rgba(0,0,0,0.3)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">mic</span>
+<span class="font-label-sm text-label-sm mt-1">Record</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary-fixed bg-secondary-container/20 rounded-xl px-4 py-1 transform translate-y-[-2px] duration-300" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">history</span>
+<span class="font-label-sm text-label-sm mt-1">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">folder_managed</span>
+<span class="font-label-sm text-label-sm mt-1">Vault</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-sm text-label-sm mt-1">Settings</span>
+</a>
+</nav>
+<!-- Background Atmospheric Effect -->
+<div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+<div class="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-primary/5 blur-[120px]"></div>
+<div class="absolute bottom-[-5%] left-[-5%] w-[40%] h-[40%] rounded-full bg-gold-shadow-stop/5 blur-[100px]"></div>
+</div>
+<script>
+        // Micro-interaction for the waveform animation
+        const bars = document.querySelectorAll('.wave-bar');
+        setInterval(() => {
+            bars.forEach(bar => {
+                const randomHeight = Math.floor(Math.random() * 24) + 8;
+                bar.style.height = `${randomHeight}px`;
+            });
+        }, 150);
+
+        // Simple scale interaction for buttons
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mousedown', () => btn.style.transform = 'scale(0.95)');
+            btn.addEventListener('mouseup', () => btn.style.transform = 'scale(1)');
+            btn.addEventListener('mouseleave', () => btn.style.transform = 'scale(1)');
+        });
+    </script>
+</body></html>

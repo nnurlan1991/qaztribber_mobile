@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CloudDownload
@@ -61,27 +63,29 @@ fun OnboardingScreen(
 ) {
     val c = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxSize().statusBarsPadding().padding(20.dp)
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp)
     ) {
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(16.dp))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            QazLogo(size = 64.dp)
+        }
+        Spacer(Modifier.height(16.dp))
         Surface(shape = CircleShape, color = c.primary.copy(alpha = 0.12f)) {
             Icon(Icons.Default.CloudDownload, null, tint = c.primary, modifier = Modifier.size(48.dp).padding(12.dp))
         }
         Spacer(Modifier.height(16.dp))
-        Text("Добро пожаловать!", style = MaterialTheme.typography.headlineMedium, color = c.onBackground)
+        Text(com.example.transcriber.ui.t("onboarding_welcome"), style = MaterialTheme.typography.headlineMedium, color = c.onBackground, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Для распознавания речи QazTribber использует языковые модели. " +
-            "Они будут храниться на вашем устройстве и обрабатывать речь локально — " +
-            "без интернета и передачи данных на сервер.",
+            com.example.transcriber.ui.t("onboarding_desc"),
             color = c.onSurfaceVariant, fontSize = 14.sp, lineHeight = 20.sp
         )
         Spacer(Modifier.height(20.dp))
 
         // Карточка малой модели
         ModelDownloadCard(
-            title = "220M · Быстрая",
-            subtitle = "Повседневная запись · 305 МБ",
+            title = com.example.transcriber.ui.t("model_small"),
+            subtitle = com.example.transcriber.ui.t("onboarding_small_subtitle"),
             isDownloaded = isSmallDownloaded,
             state = smallModelState,
             progress = smallProgress,
@@ -98,8 +102,8 @@ fun OnboardingScreen(
 
         // Карточка большой модели
         ModelDownloadCard(
-            title = "600M · Точная",
-            subtitle = "Максимальная точность · 797 МБ",
+            title = com.example.transcriber.ui.t("model_large"),
+            subtitle = com.example.transcriber.ui.t("onboarding_large_subtitle"),
             isDownloaded = isLargeDownloaded,
             state = largeModelState,
             progress = largeProgress,
@@ -123,40 +127,28 @@ fun OnboardingScreen(
                 Icon(Icons.Default.GraphicEq, null, tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "Можно скачать одну или обе модели. Хранилище: ~1.1 ГБ",
+                    com.example.transcriber.ui.t("onboarding_storage_hint"),
                     color = c.onSurfaceVariant, fontSize = 12.sp
                 )
             }
         }
 
         Spacer(Modifier.height(20.dp))
-        Button(
+        QazGoldButton(
+            text = if (isModelLoading) "Загрузка…" else "Продолжить",
             onClick = onContinue,
             enabled = (isSmallDownloaded || isLargeDownloaded) && !isModelLoading,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary)
-        ) {
-            if (isModelLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    color = c.onPrimary,
-                    strokeWidth = 2.dp
-                )
-                Spacer(Modifier.width(8.dp))
-                Text("Загрузка модели…", fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            } else {
-                Text("Продолжить", fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            }
-        }
+            modifier = Modifier.fillMaxWidth()
+        )
         Spacer(Modifier.height(8.dp))
-        if (!isSmallDownloaded && !isLargeDownloaded) {
-            Text(
-                "Скачайте хотя бы одну модель, чтобы продолжить",
-                color = c.onSurfaceVariant, fontSize = 12.sp,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
-            )
-        }
+        Text(
+            "Скачайте хотя бы одну модель, чтобы продолжить",
+            color = c.onSurfaceVariant.copy(alpha = 0.6f),
+            fontSize = 11.sp,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+        Spacer(Modifier.height(24.dp))
     }
 }
 

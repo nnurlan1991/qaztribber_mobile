@@ -32,42 +32,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Пункт 6 ТЗ: Экран «О приложении».
- * Информация о разработчике (ТОО «Aidi-labs»), модели GigaAM Multilingual от Sber
- * и юридический дисклеймер согласно лицензии MIT.
+ * Экран «О приложении» с информацией о локальной работе и конфиденциальности.
  */
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp)
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface) }
-            Text("О приложении", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 8.dp))
-        }
-
-        Spacer(Modifier.height(24.dp))
+        QazTopBar(title = com.example.transcriber.ui.t("about_title"), onBack = onBack)
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) {
+        Spacer(Modifier.height(16.dp))
 
         // Логотип / иконка
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = c.primaryContainer,
-                modifier = Modifier.size(96.dp)
-            ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("QT", fontSize = 36.sp, fontWeight = FontWeight.Bold, color = c.onPrimaryContainer)
-                }
-            }
+            QazLogo(size = 96.dp)
         }
 
         Spacer(Modifier.height(16.dp))
         Text("QazTriber", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = c.onSurface,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp))
-        Text("Офлайн-распознавание речи", fontSize = 14.sp, color = c.onSurfaceVariant,
+        Text(com.example.transcriber.ui.t("about_subtitle"), fontSize = 14.sp, color = c.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp))
-        Text("Версия 2.0", fontSize = 12.sp, color = c.onSurfaceVariant,
+        Text(com.example.transcriber.ui.t("about_version"), fontSize = 12.sp, color = c.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp))
 
         Spacer(Modifier.height(24.dp))
@@ -87,59 +74,27 @@ fun AboutScreen(onBack: () -> Unit) {
         Spacer(Modifier.height(12.dp))
 
         // Раздел: Технология
-        AboutSectionCard("Используемая модель") {
-            Text("GigaAM Multilingual", fontWeight = FontWeight.SemiBold, color = c.onSurface, fontSize = 14.sp)
+        AboutSectionCard("Распознавание речи") {
+            Text("Локальная обработка", fontWeight = FontWeight.SemiBold, color = c.onSurface, fontSize = 14.sp)
             Spacer(Modifier.height(4.dp))
             Text(
-                "Приложение использует open-source модель GigaAM Multilingual от Sber " +
-                "(Сбер) для распознавания речи. Модель поддерживает русский, казахский " +
-                "и другие языки, работает полностью локально на устройстве без передачи " +
-                "данных на внешние серверы. Модели сконвертированы в формат ONNX с " +
-                "INT8-квантованием для эффективного выполнения через ONNX Runtime.",
+                "Речь обрабатывается на устройстве без передачи аудио на внешние серверы. " +
+                "Доступны русский, казахский и смешанная речь.",
                 color = c.onSurfaceVariant, fontSize = 13.sp, lineHeight = 19.sp
             )
         }
 
         Spacer(Modifier.height(12.dp))
 
-        // Раздел: Лицензия
-        AboutSectionCard("Лицензия и благодарности") {
-            Text("MIT License", fontWeight = FontWeight.SemiBold, color = c.onSurface, fontSize = 14.sp)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "Модель GigaAM Multilingual распространяется по лицензии MIT.\n\n" +
-                "Copyright (c) Sber AI.\n\n" +
-                "Permission is hereby granted, free of charge, to any person obtaining a copy " +
-                "of this software and associated documentation files (the \"Software\"), to deal " +
-                "in the Software without restriction, including without limitation the rights " +
-                "to use, copy, modify, merge, publish, distribute, sublicense, and/or sell " +
-                "copies of the Software, and to permit persons to whom the Software is " +
-                "furnished to do so, subject to the following conditions:\n\n" +
-                "The above copyright notice and this permission notice shall be included in all " +
-                "copies or substantial portions of the Software.\n\n" +
-                "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR " +
-                "IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, " +
-                "FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE " +
-                "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER " +
-                "LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, " +
-                "OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE " +
-                "SOFTWARE.",
-                color = c.onSurfaceVariant, fontSize = 11.sp, lineHeight = 16.sp
-            )
-        }
-
-        Spacer(Modifier.height(16.dp))
-
         // Технологии
-        AboutSectionCard("Использованные технологии") {
-            TechItem("Kotlin + Jetpack Compose", "UI-фреймворк и язык разработки")
-            TechItem("ONNX Runtime", "Локальный инференс моделей ИИ")
-            TechItem("GigaAM Multilingual (Sber)", "Модель распознавания речи, MIT")
-            TechItem("Firebase Auth", "Аутентификация пользователей")
-            TechItem("Room + WorkManager", "Хранение данных и фоновые задачи")
+        AboutSectionCard("Принципы приложения") {
+            TechItem("Конфиденциальность", "Аудио и расшифровки остаются на вашем устройстве")
+            TechItem("Работа офлайн", "После подготовки моделей интернет для распознавания не нужен")
+            TechItem("Надёжность", "Записи и фоновые задачи восстанавливаются после перезапуска")
         }
 
         Spacer(Modifier.height(24.dp))
+        }
     }
 }
 

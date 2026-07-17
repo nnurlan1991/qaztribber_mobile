@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="ru"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>QazTriber - Premium About</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "obsidian-deep": "#0D0B0C",
+                    "outline-variant": "#4c4637",
+                    "tertiary-container": "#ffc06f",
+                    "inverse-on-surface": "#333031",
+                    "surface-container-high": "#2c292a",
+                    "primary-fixed": "#fee179",
+                    "on-primary-container": "#675400",
+                    "error": "#ffb4ab",
+                    "on-primary-fixed": "#221b00",
+                    "warm-alabaster": "#F9F8F6",
+                    "surface-dim": "#151314",
+                    "surface-container-highest": "#373435",
+                    "on-secondary-fixed-variant": "#5d4200",
+                    "secondary-fixed": "#ffdea6",
+                    "on-tertiary-fixed": "#2a1800",
+                    "on-surface-variant": "#cec6b2",
+                    "secondary-fixed-dim": "#f7bd48",
+                    "surface-bright": "#3b3839",
+                    "secondary": "#f7bd48",
+                    "surface-container-low": "#1d1b1c",
+                    "slate-void": "#1A1819",
+                    "gold-shadow-stop": "#996515",
+                    "surface-tint": "#e1c561",
+                    "primary-container": "#e6ca65",
+                    "surface": "#151314",
+                    "background": "#151314",
+                    "on-error": "#690005",
+                    "tertiary": "#ffe3c6",
+                    "primary": "#ffe795",
+                    "surface-container-lowest": "#100e0f",
+                    "on-secondary": "#412d00",
+                    "on-background": "#e7e1e2",
+                    "inverse-primary": "#715d00",
+                    "outline": "#97907e",
+                    "on-secondary-container": "#392700",
+                    "primary-fixed-dim": "#e1c561",
+                    "gold-shimmer-stop": "#E6CA65",
+                    "on-surface": "#e7e1e2",
+                    "on-primary": "#3b2f00",
+                    "on-error-container": "#ffdad6",
+                    "on-tertiary-fixed-variant": "#643f00",
+                    "on-primary-fixed-variant": "#554500",
+                    "error-container": "#93000a",
+                    "tertiary-fixed-dim": "#fcba64",
+                    "ethereal-gray": "#E2E2E2",
+                    "secondary-container": "#ba880f",
+                    "on-tertiary-container": "#794c00",
+                    "on-secondary-fixed": "#271900",
+                    "on-tertiary": "#462a00",
+                    "surface-container": "#211f20",
+                    "surface-variant": "#373435",
+                    "tertiary-fixed": "#ffddb6",
+                    "inverse-surface": "#e7e1e2"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-desktop": "64px",
+                    "stack-sm": "8px",
+                    "stack-lg": "32px",
+                    "unit": "4px",
+                    "stack-md": "16px",
+                    "gutter": "24px",
+                    "margin-mobile": "20px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Manrope"],
+                    "label-sm": ["JetBrains Mono"],
+                    "headline-md": ["Manrope"],
+                    "headline-lg-mobile": ["Manrope"],
+                    "display-lg": ["Manrope"],
+                    "headline-lg": ["Manrope"],
+                    "body-md": ["Manrope"]
+            },
+            "fontSize": {
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0D0B0C; /* obsidian-deep */
+            color: #e7e1e2; /* on-surface */
+            overflow-x: hidden;
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(to right, #E6CA65, #996515);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .premium-glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(230, 202, 101, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(230, 202, 101, 0.3), transparent);
+        }
+
+        .inner-well {
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes subtle-float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .floating-icon {
+            animation: subtle-float 6s ease-in-out infinite;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="dark font-body-md antialiased">
+<!-- Top Navigation Shell (Shared Component) -->
+<header class="bg-obsidian-deep/80 backdrop-blur-xl dark:bg-obsidian-deep/80 flex justify-between items-center w-full px-margin-mobile h-16 fixed top-0 z-50 border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.1)]">
+<div class="flex items-center gap-stack-md">
+<button class="text-primary dark:text-primary-fixed hover:bg-white/5 transition-colors p-2 rounded-full Active: scale-95 duration-200">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="text-headline-md font-headline-md bg-gradient-to-r from-gold-shimmer-stop to-gold-shadow-stop bg-clip-text text-transparent">QazTriber</h1>
+</div>
+<div class="flex items-center">
+<button class="text-on-surface-variant hover:bg-white/5 transition-colors p-2 rounded-full Active: scale-95 duration-200">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</header>
+<main class="pt-24 pb-32 px-margin-mobile max-w-2xl mx-auto min-h-screen">
+<!-- Header Section -->
+<section class="flex flex-col items-center text-center mb-stack-lg">
+<div class="relative w-32 h-32 mb-stack-md">
+<!-- Golden Glass Logo Container -->
+<div class="floating-icon w-full h-full rounded-3xl bg-gradient-to-br from-gold-shimmer-stop/20 to-gold-shadow-stop/10 border border-gold-shimmer-stop/30 flex items-center justify-center backdrop-blur-xl shadow-2xl">
+<span class="text-display-lg font-display-lg gold-gradient-text tracking-tighter">QT</span>
+</div>
+<!-- Ambient Glow behind logo -->
+<div class="absolute inset-0 bg-primary/20 blur-[64px] -z-10 opacity-30"></div>
+</div>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile gold-gradient-text mb-unit">QazTriber</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant tracking-widest uppercase mb-unit">Офлайн-распознавание речи</p>
+<p class="font-label-sm text-label-sm text-outline">Версия 2.0.4.Gold</p>
+</section>
+<!-- Bento Style Content Blocks -->
+<div class="grid gap-stack-md">
+<!-- Developer Card -->
+<div class="premium-glass-card rounded-2xl p-gutter transition-all hover:border-gold-shimmer-stop/40">
+<div class="flex items-center gap-stack-sm mb-stack-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]" data-icon="corporate_fare">corporate_fare</span>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest">Разработчик</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-stack-sm">TOO «Aidi-labs»</h3>
+<div class="w-12 h-[1px] bg-gradient-to-r from-gold-shimmer-stop to-transparent mb-stack-sm"></div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                    Приложение разработано компанией TOO «Aidi-labs» для высокоточного офлайн-распознавания речи и транскрибации аудиозаписей на русском, казахском и других языках. Мы стремимся к цифровому суверенитету и безопасности данных наших пользователей.
+                </p>
+</div>
+<!-- Model Details Card -->
+<div class="premium-glass-card rounded-2xl p-gutter transition-all hover:border-gold-shimmer-stop/40">
+<div class="flex items-center gap-stack-sm mb-stack-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]" data-icon="neurology">neurology</span>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest">Используемая модель</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-stack-sm">GigaAM Multilingual</h3>
+<div class="w-12 h-[1px] bg-gradient-to-r from-gold-shimmer-stop to-transparent mb-stack-sm"></div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-stack-md">
+                    Приложение использует open-source модель GigaAM Multilingual от Sber (Сбер) для распознавания речи. Модель поддерживает русский, казахский и другие языки, работает полностью локально на устройстве без передачи данных на внешние серверы.
+                </p>
+<div class="inner-well rounded-xl p-stack-md border border-white/5 flex flex-wrap gap-stack-sm">
+<span class="font-label-sm text-label-sm bg-obsidian-deep text-primary-fixed border border-primary-fixed/20 px-stack-sm py-1 rounded">ONNX Format</span>
+<span class="font-label-sm text-label-sm bg-obsidian-deep text-primary-fixed border border-primary-fixed/20 px-stack-sm py-1 rounded">INT8 Quantization</span>
+<span class="font-label-sm text-label-sm bg-obsidian-deep text-primary-fixed border border-primary-fixed/20 px-stack-sm py-1 rounded">Local Inference</span>
+</div>
+</div>
+<!-- Technology Stack -->
+<div class="grid grid-cols-2 gap-stack-md">
+<div class="premium-glass-card rounded-2xl p-stack-md text-center">
+<span class="material-symbols-outlined text-secondary block mb-unit" data-icon="shield">shield</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Конфиденциальность</p>
+<p class="font-body-md text-body-md text-on-surface font-semibold">100% Офлайн</p>
+</div>
+<div class="premium-glass-card rounded-2xl p-stack-md text-center">
+<span class="material-symbols-outlined text-secondary block mb-unit" data-icon="language">language</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Локализация</p>
+<p class="font-body-md text-body-md text-on-surface font-semibold">KZ, RU, EN</p>
+</div>
+</div>
+<!-- Legal/Privacy Mini Section -->
+<div class="flex justify-center gap-gutter mt-stack-md">
+<a class="font-label-sm text-label-sm text-outline hover:text-primary transition-colors flex items-center gap-1" href="#">
+                    Политика конфиденциальности
+                    <span class="material-symbols-outlined text-[14px]" data-icon="north_east">north_east</span>
+</a>
+<a class="font-label-sm text-label-sm text-outline hover:text-primary transition-colors flex items-center gap-1" href="#">
+                    Лицензии
+                    <span class="material-symbols-outlined text-[14px]" data-icon="north_east">north_east</span>
+</a>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Shell (Shared Component) -->
+<nav class="bg-obsidian-deep/90 backdrop-blur-2xl dark:bg-obsidian-deep/90 fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-safe h-20 border-t border-white/10 shadow-[0_-8px_32px_rgba(0,0,0,0.3)] rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="mic">mic</span>
+<span class="font-label-sm text-label-sm mt-1">Record</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-sm text-label-sm mt-1">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="folder_managed">folder_managed</span>
+<span class="font-label-sm text-label-sm mt-1">Vault</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary-fixed bg-secondary-container/20 rounded-xl px-4 py-1 transform translate-y-[-2px] duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-sm text-label-sm mt-1">Settings</span>
+</a>
+</nav>
+<!-- Atmospheric Overlay -->
+<div class="fixed inset-0 pointer-events-none -z-50 overflow-hidden">
+<div class="absolute top-[-10%] right-[-10%] w-96 h-96 bg-primary/5 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-[-5%] left-[-10%] w-80 h-80 bg-secondary/5 blur-[100px] rounded-full"></div>
+</div>
+<script>
+        // Simple micro-interaction for cards
+        document.querySelectorAll('.premium-glass-card').forEach(card => {
+            card.addEventListener('mousedown', () => {
+                card.style.transform = 'scale(0.98)';
+            });
+            card.addEventListener('mouseup', () => {
+                card.style.transform = 'scale(1)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body></html>

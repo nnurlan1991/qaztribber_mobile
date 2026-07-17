@@ -61,18 +61,16 @@ fun HistoryScreen(
     onOpenSession: (String) -> Unit,
     onDeleteSession: (String) -> Unit,
     onBack: () -> Unit,
-    onNewRecording: () -> Unit
+    onNewRecording: () -> Unit,
+    onOpenMore: () -> Unit = {},
+    onOpenSettings: () -> Unit = {}
 ) {
     val c = MaterialTheme.colorScheme
     var pendingDelete by remember { mutableStateOf<SessionEntity?>(null) }
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface)
-            }
-            Text("История", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 8.dp))
-        }
-        Spacer(Modifier.height(12.dp))
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        QazTopBar(title = com.example.transcriber.ui.t("history_title"), onBack = onBack)
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Spacer(Modifier.height(8.dp))
         when {
             isLoading -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -82,11 +80,15 @@ fun HistoryScreen(
             sessions.isEmpty() -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.Assignment, null, tint = c.onSurfaceVariant, modifier = Modifier.size(56.dp))
-                        Spacer(Modifier.height(12.dp))
-                        Text("Сессий пока нет", color = c.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                        Surface(shape = RoundedCornerShape(32.dp), color = c.primaryContainer.copy(alpha = 0.15f)) {
+                            Icon(Icons.Default.Assignment, null, tint = c.primary, modifier = Modifier.padding(20.dp).size(48.dp))
+                        }
+                        Spacer(Modifier.height(16.dp))
+                        Text(com.example.transcriber.ui.t("history_empty"), color = c.onSurface, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                         Spacer(Modifier.height(4.dp))
-                        Text("Запишите аудио или расшифруйте файл — он появится здесь", color = c.onSurfaceVariant, fontSize = 13.sp)
+                        Text(com.example.transcriber.ui.t("history_empty_desc"), color = c.onSurfaceVariant, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Spacer(Modifier.height(20.dp))
+                        QazGoldButton(text = com.example.transcriber.ui.t("record_start"), onClick = onNewRecording, icon = Icons.Default.Mic)
                     }
                 }
             }
@@ -106,22 +108,24 @@ fun HistoryScreen(
                 }
             }
         }
+        }
+        QazBottomBar(active = HomeNav.History, onHistory = { }, onMore = onOpenMore, onSettings = onOpenSettings)
     }
 
     // Диалог подтверждения удаления
     pendingDelete?.let { session ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Удалить сессию?") },
-            text = { Text("Аудиофайл, текст и запись в журнале будут полностью удалены с устройства.") },
+            title = { Text(com.example.transcriber.ui.t("history_delete")) },
+            text = { Text(com.example.transcriber.ui.t("history_delete_text")) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     onDeleteSession(session.id)
                     pendingDelete = null
-                }) { Text("Удалить", color = c.error) }
+                }) { Text(com.example.transcriber.ui.t("delete"), color = c.error) }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { pendingDelete = null }) { Text("Отмена") }
+                androidx.compose.material3.TextButton(onClick = { pendingDelete = null }) { Text(com.example.transcriber.ui.t("cancel")) }
             }
         )
     }
@@ -136,13 +140,7 @@ private fun SessionCard(
 ) {
     val c = MaterialTheme.colorScheme
     val status = session.statusEnum
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = c.surface),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.15f))
-    ) {
+    QazGlassCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(shape = CircleShape, color = statusColor(status, c).copy(alpha = 0.15f)) {
                 Icon(
@@ -174,7 +172,6 @@ private fun SessionCard(
             }
             Spacer(Modifier.width(8.dp))
             StatusBadge(status, c)
-            // Кнопка удаления
             IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
                 Icon(Icons.Default.Delete, "Удалить", tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }

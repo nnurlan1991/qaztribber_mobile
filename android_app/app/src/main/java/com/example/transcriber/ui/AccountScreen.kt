@@ -64,21 +64,13 @@ fun AccountScreen(
     val c = MaterialTheme.colorScheme
     var showDeleteAccountDialog by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(18.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface) }
-            Text("Аккаунт", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 8.dp))
-        }
-        Spacer(Modifier.height(20.dp))
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        QazTopBar(title = com.example.transcriber.ui.t("account_title"), onBack = onBack)
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Spacer(Modifier.height(16.dp))
 
         // Профиль пользователя
-        Card(
-            colors = CardDefaults.cardColors(containerColor = c.surface),
-            shape = RoundedCornerShape(20.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurface.copy(alpha = 0.15f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        QazGlassCard(modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = CircleShape, color = c.primary.copy(alpha = 0.12f)) {
                     Icon(Icons.Default.Person, null, tint = c.primary, modifier = Modifier.size(28.dp).padding(6.dp))
@@ -112,7 +104,7 @@ fun AccountScreen(
             shape = RoundedCornerShape(12.dp),
             border = androidx.compose.foundation.BorderStroke(1.dp, c.onSurfaceVariant.copy(alpha = 0.3f))
         ) {
-            Text("Выйти из аккаунта", color = c.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(com.example.transcriber.ui.t("account_signout"), color = c.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
 
         Spacer(Modifier.height(12.dp))
@@ -128,10 +120,11 @@ fun AccountScreen(
                 Icon(Icons.Default.DeleteForever, null, tint = c.error, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Удалить аккаунт", fontWeight = FontWeight.SemiBold, color = c.error, fontSize = 14.sp)
-                    Text("Все данные будут удалены безвозвратно", color = c.error.copy(alpha = 0.7f), fontSize = 12.sp)
+                    Text(com.example.transcriber.ui.t("account_delete"), fontWeight = FontWeight.SemiBold, color = c.error, fontSize = 14.sp)
+                    Text(com.example.transcriber.ui.t("account_delete_desc"), color = c.error.copy(alpha = 0.7f), fontSize = 12.sp)
                 }
             }
+        }
         }
     }
 
@@ -139,7 +132,7 @@ fun AccountScreen(
     if (showDeleteAccountDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteAccountDialog = false },
-            title = { Text("Удалить аккаунт?") },
+            title = { Text(com.example.transcriber.ui.t("account_delete_title")) },
             text = {
                 Text("Ваш аккаунт Firebase будет удалён. Локальные сессии и модели останутся на устройстве. " +
                      "Это действие необратимо.")
@@ -148,9 +141,9 @@ fun AccountScreen(
                 TextButton(onClick = {
                     showDeleteAccountDialog = false
                     onDeleteAccount()
-                }) { Text("Удалить навсегда", color = c.error) }
+                }) { Text(com.example.transcriber.ui.t("delete_forever"), color = c.error) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteAccountDialog = false }) { Text("Отмена") } }
+            dismissButton = { TextButton(onClick = { showDeleteAccountDialog = false }) { Text(com.example.transcriber.ui.t("cancel")) } }
         )
     }
 }

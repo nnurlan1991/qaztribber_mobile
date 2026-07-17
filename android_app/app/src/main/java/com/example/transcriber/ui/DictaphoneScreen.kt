@@ -112,16 +112,14 @@ fun DictaphoneScreen(
     }
 
     val c = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Назад", tint = c.onSurface) }
-            Text("Записи диктофона", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 8.dp))
-            Spacer(Modifier.weight(1f))
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        QazTopBar(title = com.example.transcriber.ui.t("dictaphone_title"), onBack = onBack) {
             IconButton(onClick = {
                 isLoading = true
                 scope.launch { refreshAsync(context, safTreeUri) { recordings = it; isLoading = false } }
             }) { Icon(Icons.Default.Refresh, "Обновить", tint = c.onSurface) }
         }
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Spacer(Modifier.height(8.dp))
 
         // Карточка текущей папки + кнопка выбора/смены
@@ -178,9 +176,9 @@ fun DictaphoneScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.GraphicEq, null, tint = c.onSurfaceVariant, modifier = Modifier.size(56.dp))
                     Spacer(Modifier.height(12.dp))
-                    Text("Записи не найдены", color = c.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                    Text(com.example.transcriber.ui.t("dictaphone_empty"), color = c.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
-                    Text("Проверьте содержимое выбранной папки", color = c.onSurfaceVariant, fontSize = 13.sp)
+                    Text(com.example.transcriber.ui.t("dictaphone_empty_desc"), color = c.onSurfaceVariant, fontSize = 13.sp)
                 }
             }
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -188,6 +186,7 @@ fun DictaphoneScreen(
                     RecordingCard(entry) { onPick(entry.uri) }
                 }
             }
+        }
         }
     }
 }

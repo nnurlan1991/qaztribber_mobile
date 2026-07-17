@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>QazTribber - Premium Onboarding</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "obsidian-deep": "#0D0B0C",
+                "outline-variant": "#4c4637",
+                "tertiary-container": "#ffc06f",
+                "inverse-on-surface": "#333031",
+                "surface-container-high": "#2c292a",
+                "primary-fixed": "#fee179",
+                "on-primary-container": "#675400",
+                "error": "#ffb4ab",
+                "on-primary-fixed": "#221b00",
+                "warm-alabaster": "#F9F8F6",
+                "surface-dim": "#151314",
+                "surface-container-highest": "#373435",
+                "on-secondary-fixed-variant": "#5d4200",
+                "secondary-fixed": "#ffdea6",
+                "on-tertiary-fixed": "#2a1800",
+                "on-surface-variant": "#cec6b2",
+                "secondary-fixed-dim": "#f7bd48",
+                "surface-bright": "#3b3839",
+                "secondary": "#f7bd48",
+                "surface-container-low": "#1d1b1c",
+                "slate-void": "#1A1819",
+                "gold-shadow-stop": "#996515",
+                "surface-tint": "#e1c561",
+                "primary-container": "#e6ca65",
+                "surface": "#151314",
+                "background": "#151314",
+                "on-error": "#690005",
+                "tertiary": "#ffe3c6",
+                "primary": "#ffe795",
+                "surface-container-lowest": "#100e0f",
+                "on-secondary": "#412d00",
+                "on-background": "#e7e1e2",
+                "inverse-primary": "#715d00",
+                "outline": "#97907e",
+                "on-secondary-container": "#392700",
+                "primary-fixed-dim": "#e1c561",
+                "gold-shimmer-stop": "#E6CA65",
+                "on-surface": "#e7e1e2",
+                "on-primary": "#3b2f00",
+                "on-error-container": "#ffdad6",
+                "on-tertiary-fixed-variant": "#643f00",
+                "on-primary-fixed-variant": "#554500",
+                "error-container": "#93000a",
+                "tertiary-fixed-dim": "#fcba64",
+                "ethereal-gray": "#E2E2E2",
+                "secondary-container": "#ba880f",
+                "on-tertiary-container": "#794c00",
+                "on-secondary-fixed": "#271900",
+                "on-tertiary": "#462a00",
+                "surface-container": "#211f20",
+                "surface-variant": "#373435",
+                "tertiary-fixed": "#ffddb6",
+                "inverse-surface": "#e7e1e2"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "margin-desktop": "64px",
+                "stack-sm": "8px",
+                "stack-lg": "32px",
+                "unit": "4px",
+                "stack-md": "16px",
+                "gutter": "24px",
+                "margin-mobile": "20px"
+            },
+            "fontFamily": {
+                "body-lg": ["Manrope"],
+                "label-sm": ["JetBrains Mono"],
+                "headline-md": ["Manrope"],
+                "headline-lg-mobile": ["Manrope"],
+                "display-lg": ["Manrope"],
+                "headline-lg": ["Manrope"],
+                "body-md": ["Manrope"]
+            },
+            "fontSize": {
+                "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .aurelian-gradient {
+            background: linear-gradient(135deg, #E6CA65 0%, #996515 100%);
+        }
+        .glass-panel {
+            background: rgba(44, 41, 42, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(230, 202, 101, 0.1);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        .liquid-gold-progress {
+            background: linear-gradient(90deg, #E6CA65 0%, #fee179 50%, #996515 100%);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite linear;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .glow-soft {
+            box-shadow: 0 0 20px rgba(230, 202, 101, 0.15);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-obsidian-deep text-on-surface font-body-md antialiased selection:bg-primary/30 min-h-screen flex flex-col overflow-x-hidden">
+<!-- Dynamic Shader Background -->
+<div class="fixed inset-0 z-0">
+
+</div>
+<!-- Main Content Canvas -->
+<main class="relative z-10 flex-1 flex flex-col items-center justify-start px-margin-mobile pt-16 pb-32 max-w-lg mx-auto w-full">
+<!-- Header Branding & Welcome -->
+<div class="w-full flex flex-col items-center text-center mb-stack-lg space-y-stack-md">
+<div class="w-16 h-16 rounded-full glass-panel flex items-center justify-center glow-soft border border-primary/20">
+<span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">cloud_download</span>
+</div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile tracking-tight text-on-surface">
+                Добро пожаловать!
+            </h1>
+<p class="text-on-surface-variant font-body-md max-w-[90%] leading-relaxed">
+                Для распознавания речи QazTribber использует языковые модели. Они будут храниться на вашем устройстве и обрабатывать речь локально.
+            </p>
+</div>
+<!-- Download Cards Cluster (Bento Style) -->
+<div class="w-full space-y-stack-md">
+<!-- Card 1: Fast Model -->
+<div class="glass-panel rounded-xl p-gutter relative overflow-hidden group transition-all duration-500 hover:border-primary/30">
+<div class="flex items-start justify-between mb-stack-md">
+<div class="flex items-center space-x-stack-md">
+<div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">waves</span>
+</div>
+<div>
+<h3 class="font-headline-md text-body-lg text-primary">220M · Быстрая</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Повседневная запись · 305 МБ</p>
+</div>
+</div>
+</div>
+<!-- Progress Interaction Area -->
+<div class="space-y-stack-sm" id="card-1-progress">
+<div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+<div class="h-full w-0 liquid-gold-progress rounded-full transition-all duration-1000" id="bar-1"></div>
+</div>
+<button class="w-full aurelian-gradient text-on-primary-fixed font-bold py-3 rounded-lg flex items-center justify-center space-x-2 active:scale-95 transition-transform" onclick="simulateDownload(1)">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">cloud_download</span>
+<span class="font-label-sm">Скачать</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Precise Model -->
+<div class="glass-panel rounded-xl p-gutter relative overflow-hidden group transition-all duration-500 hover:border-primary/30">
+<div class="flex items-start justify-between mb-stack-md">
+<div class="flex items-center space-x-stack-md">
+<div class="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary">graphic_eq</span>
+</div>
+<div>
+<h3 class="font-headline-md text-body-lg text-secondary">600M · Точная</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Максимальная точность · 797 МБ</p>
+</div>
+</div>
+</div>
+<!-- Progress Interaction Area -->
+<div class="space-y-stack-sm" id="card-2-progress">
+<div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+<div class="h-full w-0 liquid-gold-progress rounded-full transition-all duration-1000" id="bar-2"></div>
+</div>
+<button class="w-full border border-primary/20 hover:bg-primary/5 text-primary font-bold py-3 rounded-lg flex items-center justify-center space-x-2 active:scale-95 transition-all" onclick="simulateDownload(2)">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">cloud_download</span>
+<span class="font-label-sm">Скачать</span>
+</button>
+</div>
+</div>
+<!-- Storage Info Chip -->
+<div class="flex items-center space-x-stack-sm px-gutter py-stack-md rounded-xl bg-surface-container-low/40 border border-white/5">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">info</span>
+<p class="text-on-surface-variant font-label-sm text-[11px]">
+                    Можно скачать одну или обе модели. Хранилище: ~1.1 ГБ
+                </p>
+</div>
+</div>
+</main>
+<!-- Fixed Action Footer -->
+<div class="fixed bottom-0 left-0 w-full px-margin-mobile pb-12 pt-8 bg-gradient-to-t from-obsidian-deep via-obsidian-deep/80 to-transparent z-20">
+<div class="max-w-lg mx-auto w-full flex flex-col space-y-4 items-center">
+<button class="w-full h-14 rounded-xl bg-surface-container-highest text-on-surface/30 font-bold tracking-wide transition-all duration-500 cursor-not-allowed overflow-hidden relative group" disabled="" id="continue-btn">
+<span class="relative z-10">Продолжить</span>
+<div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" id="btn-shine"></div>
+</button>
+<p class="text-[10px] font-label-sm text-on-surface-variant/40 uppercase tracking-widest">
+                Скачайте хотя бы одну модель, чтобы продолжить
+            </p>
+</div>
+</div>
+<script>
+        let downloads = { 1: 0, 2: 0 };
+        let finished = { 1: false, 2: false };
+
+        function simulateDownload(id) {
+            const bar = document.getElementById(`bar-${id}`);
+            const card = bar.closest('.glass-panel');
+            const btn = card.querySelector('button');
+            
+            if (finished[id]) return;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span><span class="font-label-sm">Загрузка...</span>';
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    completeDownload(id, bar, btn);
+                }
+                bar.style.width = progress + '%';
+            }, 300);
+        }
+
+        function completeDownload(id, bar, btn) {
+            finished[id] = true;
+            btn.innerHTML = '<span class="material-symbols-outlined">check_circle</span><span class="font-label-sm">Готово</span>';
+            btn.classList.remove('aurelian-gradient', 'border-primary/20');
+            btn.classList.add('bg-primary/20', 'text-primary');
+            
+            // Check if we can enable the main continue button
+            if (finished[1] || finished[2]) {
+                const continueBtn = document.getElementById('continue-btn');
+                continueBtn.disabled = false;
+                continueBtn.classList.remove('bg-surface-container-highest', 'text-on-surface/30', 'cursor-not-allowed');
+                continueBtn.classList.add('aurelian-gradient', 'text-on-primary-fixed', 'shadow-lg', 'glow-soft');
+            }
+        }
+
+        // Atmospheric micro-interactions
+        document.addEventListener('mousemove', (e) => {
+            const panels = document.querySelectorAll('.glass-panel');
+            panels.forEach(panel => {
+                const rect = panel.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                panel.style.setProperty('--mouse-x', `${x}px`);
+                panel.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+    </script>
+</body></html>
