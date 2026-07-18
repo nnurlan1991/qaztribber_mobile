@@ -73,7 +73,8 @@ fun HistoryScreen(
     onBack: () -> Unit,
     onNewRecording: () -> Unit,
     onOpenMore: () -> Unit = {},
-    onOpenSettings: () -> Unit = {}
+    onOpenSettings: () -> Unit = {},
+    onOpenRecord: () -> Unit = {}
 ) {
     val c = MaterialTheme.colorScheme
     var pendingDelete by remember { mutableStateOf<SessionEntity?>(null) }
@@ -103,7 +104,7 @@ fun HistoryScreen(
                 }
             }
         }
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 8.dp)) {
         Spacer(Modifier.height(8.dp))
         when {
             isLoading -> {
@@ -132,10 +133,9 @@ fun HistoryScreen(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(sessions, key = { it.id }) { session ->
-                        val number = sessions.indexOf(session) + 1
                         SessionCard(
                             session = session,
-                            sessionNumber = number,
+                            sessionNumber = session.stableNumberIn(sessions),
                             filesExist = filesExist(session.id),
                             isSelected = selectedIds.contains(session.id),
                             selectionMode = selectionMode,
@@ -158,7 +158,7 @@ fun HistoryScreen(
             }
         }
         }
-        QazBottomBar(active = HomeNav.History, onHistory = { }, onMore = onOpenMore, onSettings = onOpenSettings)
+        QazBottomBar(active = HomeNav.History, onRecord = onOpenRecord, onHistory = { }, onMore = onOpenMore, onSettings = onOpenSettings)
     }
 
     // Диалог подтверждения удаления одной записи
@@ -201,9 +201,8 @@ fun HistoryScreen(
 
     // Диалог переименования сессии
     pendingRename?.let { session ->
-        val number = sessions.indexOf(session) + 1
         RenameSessionDialog(
-            initialName = session.displayName ?: com.example.transcriber.ui.t("session_default_prefix") + " " + number,
+            initialName = session.displayName ?: com.example.transcriber.ui.t("session_default_prefix") + " " + session.stableNumberIn(sessions),
             onConfirm = { newName ->
                 onRenameSession(session.id, newName)
                 pendingRename = null

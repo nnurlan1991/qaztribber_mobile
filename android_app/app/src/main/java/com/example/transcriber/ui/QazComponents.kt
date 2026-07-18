@@ -305,7 +305,7 @@ fun QazGoldRecordButton(
         // Pulsing halo
         Box(
             Modifier
-                .size(160.dp)
+                .size(108.dp)
                 .scale(if (isRecording) pulse else 1f)
                 .clip(CircleShape)
                 .background(c.primaryContainer.copy(alpha = if (isRecording) 0.15f else 0.08f))
@@ -314,12 +314,12 @@ fun QazGoldRecordButton(
         // Gold button
         Surface(
             modifier = Modifier
-                .size(96.dp)
+                .size(72.dp)
                 .clip(CircleShape)
                 .clickable(enabled = enabled, onClick = onClick),
             shape = CircleShape,
             color = Color.Transparent,
-            shadowElevation = if (enabled) 12.dp else 0.dp
+            shadowElevation = if (enabled) 10.dp else 0.dp
         ) {
             Box(
                 Modifier
@@ -332,7 +332,7 @@ fun QazGoldRecordButton(
                     else Icons.Default.Mic,
                     if (isRecording) "Остановить запись" else "Начать запись",
                     tint = Color(0xFF221B00),
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(28.dp)
                 )
             }
         }

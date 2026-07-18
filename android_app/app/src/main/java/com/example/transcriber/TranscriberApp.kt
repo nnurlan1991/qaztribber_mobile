@@ -18,6 +18,7 @@ class TranscriberApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        ModelDownloadManager.init(this)
     }
 
     companion object {

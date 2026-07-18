@@ -93,3 +93,5 @@ CTCDecoder (жадный CTC) → текст → SessionRepository.finalizeTrans
 - **SessionEntity** — строка журнала: `id, createdAt, sourceType (MIC/FILE/DICTAPHONE), status, durationMs, storagePath, userId, transcriptPreview, modelUsed, displayName?`. `displayTitle(n, prefix)` → пользовательское имя или «Сессия N».
 - **TranscriptionStatus** — RECORDING / TRANSCRIBING / COMPLETED / ERROR / INTERRUPTED; `ACTIVE_SET`, `RESUMABLE_SET`.
 - **SessionRepository** — фасад над DAO + FileStorage; `createSession`, `renameSession`, `finalizeTranscript`, `deleteSession`, `resumableSessions`.
+
+Когда будешь делать гит в гитхаб - обязательно выполни комманду для обновления APK ссылки gh release upload v1.1.0 path/to/QazTriber.apk --clobber. Это надо для того чтобы потом люди могли оттуда скачивать

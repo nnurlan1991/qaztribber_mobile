@@ -6,16 +6,16 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 /**
- * Единое место для файлового хранилища сессий. Все аудио/тексты лежат в
- * app-specific external storage — видно в файловых менеджерах, переживает
- * backup, не требует runtime-разрешений на чтение собственных файлов.
+ * Единое место для файлового хранилища сессий.
  *
- * Структура:
- *   <external-files>/qaztriber/sessions/<sessionId>/
- *       audio.wav
- *       audio.pcm        (для BATCH-записей с микрофона)
- *       transcript.txt
- *       meta.json
+ * Пункт 4: сессии хранятся в app-specific external storage — доступна как обычная
+ * системная папка через любой файловый менеджер (путь: /Android/data/com.example.transcriber/files/).
+ * Каждая сессия — отдельная папка с названием сессии, содержащая:
+ *   audio.wav          — исходная аудиодорожка
+ *   audio.pcm          — сырой PCM (для BATCH-записей с микрофона)
+ *   audio.m4a          — сжатая AAC-копия для воспроизведения
+ *   transcript.txt     — текст транскрибации
+ *   meta.json          — JSON с параметрами сессии
  */
 object FileStorage {
 
@@ -28,11 +28,15 @@ object FileStorage {
     fun sessionsDir(context: Context): File =
         File(rootDir(context), SESSIONS_DIR).apply { mkdirs() }
 
+    /**
+     * Папка сессии по ID. Имя папки = sessionId для внутренней консистентности.
+     * Пользовательское имя сохраняется в meta.json.
+     */
     fun sessionDir(context: Context, sessionId: String): File =
         File(sessionsDir(context), sessionId).apply { mkdirs() }
 
     fun audioPcmFile(context: Context, sessionId: String): File =
-        File(sessionDir(context, sessionId), "audio.pcm")
+        File(sessionDir(context, sessionId), "audio.wav").let { if (it.exists()) it else File(sessionDir(context, sessionId), "audio.pcm") }
 
     fun audioWavFile(context: Context, sessionId: String): File =
         File(sessionDir(context, sessionId), "audio.wav")
@@ -64,6 +68,27 @@ object FileStorage {
     fun writeTranscript(context: Context, sessionId: String, text: String) {
         transcriptFile(context, sessionId).writeText(text, Charsets.UTF_8)
     }
+
+    /**
+     * Пункт 4: записывает JSON с параметрами сессии.
+     * Содержит: displayName, дата, длительность, источник, модель, статус.
+     */
+    fun writeMeta(context: Context, sessionId: String, meta: SessionMeta) {
+        val json = buildString {
+            append("{\n")
+            append("  \"sessionId\": \"${escapeJson(meta.sessionId)}\",\n")
+            append("  \"displayName\": ${if (meta.displayName != null) "\"${escapeJson(meta.displayName)}\"" else "null"},\n")
+            append("  \"createdAt\": ${meta.createdAt},\n")
+            append("  \"durationMs\": ${meta.durationMs},\n")
+            append("  \"sourceType\": \"${escapeJson(meta.sourceType)}\",\n")
+            append("  \"modelUsed\": \"${escapeJson(meta.modelUsed)}\",\n")
+            append("  \"status\": \"${escapeJson(meta.status)}\"\n")
+            append("}")
+        }
+        metaFile(context, sessionId).writeText(json, Charsets.UTF_8)
+    }
+
+    private fun escapeJson(s: String): String = s.replace("\\", "\\\\").replace("\"", "\\\"")
 
     /** Удаляет все файлы сессии. Возвращает true если хотя бы один файл был удалён. */
     fun deleteSession(context: Context, sessionId: String): Boolean {
@@ -118,3 +143,14 @@ object FileStorage {
         return count
     }
 }
+
+/** Параметры сессии для сохранения в meta.json (пункт 4). */
+data class SessionMeta(
+    val sessionId: String,
+    val displayName: String?,
+    val createdAt: Long,
+    val durationMs: Long,
+    val sourceType: String,
+    val modelUsed: String,
+    val status: String
+)

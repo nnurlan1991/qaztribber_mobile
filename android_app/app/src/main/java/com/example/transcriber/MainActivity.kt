@@ -162,10 +162,12 @@ class MainActivity : ComponentActivity() {
         melExtractor = MelSpectrogram(this)
         melExtractor.loadFilters("mel_filters.json")
 
-        // Восстановление зависших фоновых задач (задача 4).
+        // Пункт 5: автоматальный перезапуск прерванных транскрибаций убран.
+        // Прерванные записи помечаются INTERRUPTED и возобновляются только по явному
+        // действию пользователя (кнопка «Транскрибировать заново»).
         val sessionIdFromNotification = intent?.getStringExtra(EXTRA_SESSION_ID)
         kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-            TranscriptionResumer.resumePending(this@MainActivity, app.sessionRepository)
+            TranscriptionResumer.markInterrupted(this@MainActivity, app.sessionRepository)
         }
 
         setContent {
@@ -294,104 +296,44 @@ private fun OnboardingGate(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val downloader = remember { ModelDownloader(context) }
     val prefs = remember { context.getSharedPreferences("qaztribber_settings", android.content.Context.MODE_PRIVATE) }
 
-    var isSmallDownloaded by remember { mutableStateOf(ModelStorage.isModelDownloaded(context, ModelStorage.SMALL_MODEL)) }
-    var isLargeDownloaded by remember { mutableStateOf(ModelStorage.isModelDownloaded(context, ModelStorage.LARGE_MODEL)) }
-
-    var smallState by remember { mutableStateOf(com.example.transcriber.ui.DownloadState.IDLE) }
-    var largeState by remember { mutableStateOf(com.example.transcriber.ui.DownloadState.IDLE) }
-    var smallProgress by remember { mutableStateOf(0f) }
-    var largeProgress by remember { mutableStateOf(0f) }
-    var smallDl by remember { mutableStateOf(0L) }; var smallTotal by remember { mutableStateOf(0L) }
-    var largeDl by remember { mutableStateOf(0L) }; var largeTotal by remember { mutableStateOf(0L) }
-    var smallSpeed by remember { mutableStateOf(0L) }; var smallEta by remember { mutableStateOf(0L) }
-    var largeSpeed by remember { mutableStateOf(0L) }; var largeEta by remember { mutableStateOf(0L) }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
-    var activeDownload by remember { mutableStateOf<String?>(null) }
+    // Наблюдаем за глобальным менеджером загрузки (переживает переключение экранов)
+    val smallUi by ModelDownloadManager.smallState.collectAsState()
+    val largeUi by ModelDownloadManager.largeState.collectAsState()
+    val isSmallDownloaded = smallUi.isDownloaded
+    val isLargeDownloaded = largeUi.isDownloaded
     var isModelLoading by remember { mutableStateOf(false) }
-    var downloadJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    var isDownloading by remember { mutableStateOf(false) }
-
-    // WakeLock — держит CPU активным при скачивании даже при выключенном экране
-    val wakeLock = remember {
-        val pm = context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
-        pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "QazTriber::DownloadLock")
-    }
-    LaunchedEffect(isDownloading, isModelLoading) {
-        if (isDownloading || isModelLoading) {
-            if (!wakeLock.isHeld) wakeLock.acquire(60 * 60 * 1000L)
-        } else {
-            if (wakeLock.isHeld) wakeLock.release()
-        }
-    }
-
-    fun downloadModel(modelName: String) {
-        if (activeDownload != null) return
-        activeDownload = modelName
-        errorMsg = null
-        isDownloading = true
-        val isSmall = modelName == ModelStorage.SMALL_MODEL
-        if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CONNECTING
-        else largeState = com.example.transcriber.ui.DownloadState.CONNECTING
-
-        downloadJob = scope.launch {
-            val result = downloader.download(modelName) { progress, dl, total, speed, eta ->
-                if (isSmall) {
-                    smallState = com.example.transcriber.ui.DownloadState.DOWNLOADING
-                    smallProgress = progress; smallDl = dl; smallTotal = total; smallSpeed = speed; smallEta = eta
-                } else {
-                    largeState = com.example.transcriber.ui.DownloadState.DOWNLOADING
-                    largeProgress = progress; largeDl = dl; largeTotal = total; largeSpeed = speed; largeEta = eta
-                }
-            }
-            activeDownload = null
-            isDownloading = false
-            when (result) {
-                is ModelDownloader.DownloadResult.Success -> {
-                    if (isSmall) { smallState = com.example.transcriber.ui.DownloadState.COMPLETED; isSmallDownloaded = true }
-                    else { largeState = com.example.transcriber.ui.DownloadState.COMPLETED; isLargeDownloaded = true }
-                    CompletionFeedback.play(context)
-                }
-                is ModelDownloader.DownloadResult.Error -> {
-                    errorMsg = result.message
-                    if (isSmall) smallState = com.example.transcriber.ui.DownloadState.ERROR
-                    else largeState = com.example.transcriber.ui.DownloadState.ERROR
-                }
-                ModelDownloader.DownloadResult.Cancelled -> {
-                    if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CANCELLED
-                    else largeState = com.example.transcriber.ui.DownloadState.CANCELLED
-                }
-            }
-        }
-    }
 
     com.example.transcriber.ui.OnboardingScreen(
-        smallModelState = smallState,
-        largeModelState = largeState,
-        smallProgress = smallProgress, smallDownloaded = smallDl, smallTotal = smallTotal, smallSpeed = smallSpeed, smallEta = smallEta,
-        largeProgress = largeProgress, largeDownloaded = largeDl, largeTotal = largeTotal, largeSpeed = largeSpeed, largeEta = largeEta,
-        errorMessage = errorMsg,
+        smallModelState = smallUi.state,
+        largeModelState = largeUi.state,
+        smallProgress = smallUi.progress, smallDownloaded = smallUi.downloaded, smallTotal = smallUi.total, smallSpeed = smallUi.speed, smallEta = smallUi.eta,
+        largeProgress = largeUi.progress, largeDownloaded = largeUi.downloaded, largeTotal = largeUi.total, largeSpeed = largeUi.speed, largeEta = largeUi.eta,
+        errorMessage = smallUi.error ?: largeUi.error,
         isSmallDownloaded = isSmallDownloaded,
         isLargeDownloaded = isLargeDownloaded,
         isModelLoading = isModelLoading,
-        onDownloadSmall = { downloadModel(ModelStorage.SMALL_MODEL) },
-        onDownloadLarge = { downloadModel(ModelStorage.LARGE_MODEL) },
-        onCancel = {
-            downloadJob?.cancel()
-            activeDownload = null
-            isDownloading = false
-            if (smallState == com.example.transcriber.ui.DownloadState.DOWNLOADING || smallState == com.example.transcriber.ui.DownloadState.CONNECTING)
-                smallState = com.example.transcriber.ui.DownloadState.CANCELLED
-            if (largeState == com.example.transcriber.ui.DownloadState.DOWNLOADING || largeState == com.example.transcriber.ui.DownloadState.CONNECTING)
-                largeState = com.example.transcriber.ui.DownloadState.CANCELLED
-        },
-        onRetry = { downloadModel(activeDownload ?: ModelStorage.SMALL_MODEL) },
+        onDownloadSmall = { ModelDownloadManager.startDownload(context, ModelStorage.SMALL_MODEL) },
+        onDownloadLarge = { ModelDownloadManager.startDownload(context, ModelStorage.LARGE_MODEL) },
+        onCancelSmall = { ModelDownloadManager.cancel(ModelStorage.SMALL_MODEL) },
+        onCancelLarge = { ModelDownloadManager.cancel(ModelStorage.LARGE_MODEL) },
+        onRetrySmall = { ModelDownloadManager.startDownload(context, ModelStorage.SMALL_MODEL) },
+        onRetryLarge = { ModelDownloadManager.startDownload(context, ModelStorage.LARGE_MODEL) },
         onContinue = {
-            // Загружаем модель в память, потом переходим на Home
-            val modelToLoad = if (isSmallDownloaded) ModelStorage.SMALL_MODEL
-                              else if (isLargeDownloaded) ModelStorage.LARGE_MODEL else return@OnboardingScreen
+            // Загружаем модель в память, потом переходим на Home.
+            // Загрузка второй модели (если ещё качается) продолжится в фоне.
+            val modelToLoad = when {
+                isSmallDownloaded -> ModelStorage.SMALL_MODEL
+                isLargeDownloaded -> ModelStorage.LARGE_MODEL
+                else -> {
+                    // Ни одна модель не скачана — просто пропускаем онбординг,
+                    // загрузка продолжится в фоне, модель можно будет загрузить из Settings.
+                    prefs.edit().putBoolean("onboarding_done", true).apply()
+                    onDone()
+                    return@OnboardingScreen
+                }
+            }
             val modelKey = if (isSmallDownloaded) SMALL_MODEL else LARGE_MODEL
             isModelLoading = true
             scope.launch {
@@ -663,6 +605,9 @@ private fun AppContent(
                     com.example.transcriber.ui.showGoldToast(context, "Аудиофайл не найден для повторной транскрибации", Toast.LENGTH_LONG)
                     return@launch
                 }
+            // Пункт 2: используем текущую выбранную модель, а не модель из исходной сессии.
+            val currentModel = if (selectedModel == SMALL_MODEL) "small" else "large"
+            repo.updateModelUsed(sessionId, currentModel)
             TranscriptionForegroundService.start(context, "Транскрибация…")
             val info = withContext(Dispatchers.IO) { runCatching { AudioProcessor.inspectAudio(context, sourceUri) } }
             if (info.isFailure) {
@@ -857,68 +802,32 @@ private fun AppContent(
     // ---------- Навигация ----------
     when (screen) {
         is Screen.Settings -> {
-            // Управление моделями перенесено из AccountScreen — скачивание/удаление прямо в настройках.
-            val downloader = remember { ModelDownloader(context) }
-            var isSmallDl by remember { mutableStateOf(ModelStorage.isModelDownloaded(context, ModelStorage.SMALL_MODEL)) }
-            var isLargeDl by remember { mutableStateOf(ModelStorage.isModelDownloaded(context, ModelStorage.LARGE_MODEL)) }
-            var smallState by remember { mutableStateOf(com.example.transcriber.ui.DownloadState.IDLE) }
-            var largeState by remember { mutableStateOf(com.example.transcriber.ui.DownloadState.IDLE) }
-            var smallProgress by remember { mutableStateOf(0f) }
-            var largeProgress by remember { mutableStateOf(0f) }
-            var smallDl by remember { mutableStateOf(0L) }; var smallTotal by remember { mutableStateOf(0L) }
-            var largeDl by remember { mutableStateOf(0L) }; var largeTotal by remember { mutableStateOf(0L) }
-            var smallSpeed by remember { mutableStateOf(0L) }; var smallEta by remember { mutableStateOf(0L) }
-            var largeSpeed by remember { mutableStateOf(0L) }; var largeEta by remember { mutableStateOf(0L) }
-            var dlError by remember { mutableStateOf<String?>(null) }
-            var activeDl by remember { mutableStateOf<String?>(null) }
-            var downloadJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+            // Единое состояние загрузки моделей через ModelDownloadManager — переживает
+            // закрытие настроек и навигацию по приложению. Онбординг использует тот же менеджер.
+            val smallUi by ModelDownloadManager.smallState.collectAsState()
+            val largeUi by ModelDownloadManager.largeState.collectAsState()
 
-            fun doDownload(modelName: String) {
-                if (activeDl != null) return
-                activeDl = modelName; dlError = null
-                isDownloading = true
-                val isSmall = modelName == ModelStorage.SMALL_MODEL
-                if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CONNECTING
-                else largeState = com.example.transcriber.ui.DownloadState.CONNECTING
-                val displayName = if (isSmall) AppStrings.get(appLanguage, "model_small") else AppStrings.get(appLanguage, "model_large")
-                TranscriptionForegroundService.start(context, "Скачивание модели $displayName…")
-                downloadJob = scope.launch {
-                    val r = downloader.download(modelName) { p, d, t, s, e ->
-                        if (isSmall) { smallState = com.example.transcriber.ui.DownloadState.DOWNLOADING; smallProgress = p; smallDl = d; smallTotal = t; smallSpeed = s; smallEta = e }
-                        else { largeState = com.example.transcriber.ui.DownloadState.DOWNLOADING; largeProgress = p; largeDl = d; largeTotal = t; largeSpeed = s; largeEta = e }
-                        val pct = if (t > 0) (p * 100).toInt() else 0
-                        TranscriptionForegroundService.updateStage(context, "Скачивание $displayName: $pct%", pct)
-                    }
-                    activeDl = null
-                    isDownloading = false
-                    when (r) {
-                        is ModelDownloader.DownloadResult.Success -> {
-                            if (isSmall) { smallState = com.example.transcriber.ui.DownloadState.COMPLETED; isSmallDl = true }
-                            else { largeState = com.example.transcriber.ui.DownloadState.COMPLETED; isLargeDl = true }
-                            val newModel = if (isSmall) SMALL_MODEL else LARGE_MODEL
-                            selectedModel = newModel
-                            prefs.edit().putString("model", newModel).apply()
-                            com.example.transcriber.ui.showGoldToast(context, AppStrings.get(appLanguage, "model_downloaded_selected", displayName), Toast.LENGTH_SHORT)
-                            CompletionFeedback.play(context)
-                        }
-                        is ModelDownloader.DownloadResult.Error -> { dlError = r.message; if (isSmall) smallState = com.example.transcriber.ui.DownloadState.ERROR else largeState = com.example.transcriber.ui.DownloadState.ERROR }
-                        ModelDownloader.DownloadResult.Cancelled -> { if (isSmall) smallState = com.example.transcriber.ui.DownloadState.CANCELLED else largeState = com.example.transcriber.ui.DownloadState.CANCELLED }
-                    }
-                    if (!isModelLoading && !isRecording && activeSession == null) {
-                        TranscriptionForegroundService.stop(context)
-                    }
+            // Реакция на завершение загрузки: auto-select модели + toast
+            LaunchedEffect(Unit) {
+                ModelDownloadManager.completionEvents.collect { modelName ->
+                    val isSmall = modelName == ModelStorage.SMALL_MODEL
+                    val displayName = if (isSmall) AppStrings.get(appLanguage, "model_small") else AppStrings.get(appLanguage, "model_large")
+                    val newModel = if (isSmall) SMALL_MODEL else LARGE_MODEL
+                    selectedModel = newModel
+                    prefs.edit().putString("model", newModel).apply()
+                    com.example.transcriber.ui.showGoldToast(context, AppStrings.get(appLanguage, "model_downloaded_selected", displayName), Toast.LENGTH_SHORT)
                 }
             }
 
             SettingsScreen(
                 selectedModel = selectedModel, selectedTheme = selectedTheme, modelStatus = modelStatus, isModelLoaded = isModelLoaded,
-                isSmallDownloaded = isSmallDl, isLargeDownloaded = isLargeDl,
+                isSmallDownloaded = smallUi.isDownloaded, isLargeDownloaded = largeUi.isDownloaded,
                 smallModelSize = ModelStorage.modelSizeBytes(context, ModelStorage.SMALL_MODEL),
                 largeModelSize = ModelStorage.modelSizeBytes(context, ModelStorage.LARGE_MODEL),
-                smallModelState = smallState, largeModelState = largeState,
-                smallProgress = smallProgress, smallDownloaded = smallDl, smallTotal = smallTotal, smallSpeed = smallSpeed, smallEta = smallEta,
-                largeProgress = largeProgress, largeDownloaded = largeDl, largeTotal = largeTotal, largeSpeed = largeSpeed, largeEta = largeEta,
-                downloadError = dlError,
+                smallModelState = smallUi.state, largeModelState = largeUi.state,
+                smallProgress = smallUi.progress, smallDownloaded = smallUi.downloaded, smallTotal = smallUi.total, smallSpeed = smallUi.speed, smallEta = smallUi.eta,
+                largeProgress = largeUi.progress, largeDownloaded = largeUi.downloaded, largeTotal = largeUi.total, largeSpeed = largeUi.speed, largeEta = largeUi.eta,
+                downloadError = smallUi.error ?: largeUi.error,
                 scope = scope,
                 onBack = { onScreenChange(Screen.Home) }, onThemeSelected = onThemeSelected,
                 onModelSelected = { model ->
@@ -930,28 +839,20 @@ private fun AppContent(
                         onScreenChange(Screen.Home); loadModel(model)
                     }
                 },
-                onDownloadSmall = { doDownload(ModelStorage.SMALL_MODEL) },
-                onDownloadLarge = { doDownload(ModelStorage.LARGE_MODEL) },
-                onCancelDownload = {
-                    downloadJob?.cancel()
-                    downloadJob = null
-                    activeDl = null
-                    isDownloading = false
-                    if (smallState == com.example.transcriber.ui.DownloadState.DOWNLOADING || smallState == com.example.transcriber.ui.DownloadState.CONNECTING)
-                        smallState = com.example.transcriber.ui.DownloadState.CANCELLED
-                    if (largeState == com.example.transcriber.ui.DownloadState.DOWNLOADING || largeState == com.example.transcriber.ui.DownloadState.CONNECTING)
-                        largeState = com.example.transcriber.ui.DownloadState.CANCELLED
-                    TranscriptionForegroundService.stop(context)
-                },
-                onRetryDownload = { doDownload(activeDl ?: ModelStorage.SMALL_MODEL) },
+                onDownloadSmall = { ModelDownloadManager.startDownload(context, ModelStorage.SMALL_MODEL) },
+                onDownloadLarge = { ModelDownloadManager.startDownload(context, ModelStorage.LARGE_MODEL) },
+                onCancelSmall = { ModelDownloadManager.cancel(ModelStorage.SMALL_MODEL) },
+                onCancelLarge = { ModelDownloadManager.cancel(ModelStorage.LARGE_MODEL) },
+                onRetrySmall = { ModelDownloadManager.startDownload(context, ModelStorage.SMALL_MODEL) },
+                onRetryLarge = { ModelDownloadManager.startDownload(context, ModelStorage.LARGE_MODEL) },
                 onDeleteSmall = {
                     ModelStorage.deleteModel(context, ModelStorage.SMALL_MODEL)
-                    isSmallDl = false; smallState = com.example.transcriber.ui.DownloadState.IDLE
+                    ModelDownloadManager.resetState(ModelStorage.SMALL_MODEL)
                     if (selectedModel == SMALL_MODEL) { isModelLoaded = false; modelStatus = AppStrings.get(appLanguage, "model_deleted") }
                 },
                 onDeleteLarge = {
                     ModelStorage.deleteModel(context, ModelStorage.LARGE_MODEL)
-                    isLargeDl = false; largeState = com.example.transcriber.ui.DownloadState.IDLE
+                    ModelDownloadManager.resetState(ModelStorage.LARGE_MODEL)
                     if (selectedModel == LARGE_MODEL) { isModelLoaded = false; modelStatus = AppStrings.get(appLanguage, "model_deleted") }
                 },
                 onOpenLink = { url ->
@@ -962,6 +863,7 @@ private fun AppContent(
                 onOpenAccount = { onScreenChange(Screen.Account) },
                 onOpenMore = { onScreenChange(Screen.More) },
                 onOpenHistory = { onScreenChange(Screen.History) },
+                onOpenRecord = { onScreenChange(Screen.Home) },
                 appLanguage = appLanguage,
                 onLanguageSelected = onLanguageSelected
             )
@@ -1010,7 +912,8 @@ private fun AppContent(
             onBack = { onScreenChange(Screen.Home) },
             onNewRecording = { onScreenChange(Screen.Home) },
             onOpenMore = { onScreenChange(Screen.More) },
-            onOpenSettings = { onScreenChange(Screen.Settings) }
+            onOpenSettings = { onScreenChange(Screen.Settings) },
+            onOpenRecord = { onScreenChange(Screen.Home) }
         )
         Screen.Onboarding -> {
             OnboardingGate(
@@ -1068,7 +971,8 @@ private fun AppContent(
                         com.example.transcriber.ui.showGoldToast(context, "Сессия переименована", Toast.LENGTH_SHORT)
                     }
                 },
-                sessionNumber = sessions.indexOfFirst { it.id == sid }.let { if (it >= 0) it + 1 else 0 }
+                onRetryTranscription = { retryTranscription(sid) },
+                sessionNumber = sessions.find { it.id == sid }?.stableNumberIn(sessions) ?: 0
             )
         }
         is Screen.Text -> {
@@ -1092,7 +996,8 @@ private fun AppContent(
             onBack = { onScreenChange(Screen.Home) },
             onOpenAbout = { onScreenChange(Screen.About) },
             onOpenSettings = { onScreenChange(Screen.Settings) },
-            onOpenHistory = { onScreenChange(Screen.History) }
+            onOpenHistory = { onScreenChange(Screen.History) },
+            onOpenRecord = { onScreenChange(Screen.Home) }
         )
         Screen.Home -> HomeScreen(
             selectedModel = selectedModel,
@@ -1108,7 +1013,9 @@ private fun AppContent(
             activeStatusMessage = statusInfo?.second,
             activeProgressCurrent = statusInfo?.third?.progressCurrent ?: 0,
             activeProgressTotal = statusInfo?.third?.progressTotal ?: 0,
+            activeSessionId = activeSession?.id,
             recentSessions = sessions.take(5),
+            allSessions = sessions,
             pendingFileUri = pendingFileUri,
             pendingFileDuration = pendingFileDuration,
             estimatedMinutes = estimatedMinutes,
@@ -1187,7 +1094,9 @@ private fun HomeScreen(
     activeStatusMessage: String?,
     activeProgressCurrent: Int,
     activeProgressTotal: Int,
+    activeSessionId: String?,
     recentSessions: List<com.example.transcriber.db.SessionEntity>,
+    allSessions: List<com.example.transcriber.db.SessionEntity>,
     pendingFileUri: Uri?,
     pendingFileDuration: Long,
     estimatedMinutes: Int,
@@ -1265,24 +1174,24 @@ private fun HomeScreen(
             }
 
             // Centerpiece: gold record button with timer
-            Box(Modifier.fillMaxWidth().padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     QazGoldRecordButton(
                         isRecording = isRecording,
                         enabled = isModelLoaded && !isTranscribing && (isRecording || activeStatus == null || activeStatus == TranscriptionStatus.RECORDING),
                         onClick = onRecord
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(8.dp))
                     // Секундомер записи
                     if (isRecording) {
                         Text(
                             formatTimerSeconds(recordingSeconds),
                             color = c.primary,
-                            fontSize = 28.sp,
+                            fontSize = 22.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 2.sp
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(4.dp))
                     }
                     Text(
                         if (isRecording) com.example.transcriber.ui.t("home_recording")
@@ -1340,24 +1249,28 @@ private fun HomeScreen(
                 progressCurrent = activeProgressCurrent,
                 progressTotal = activeProgressTotal,
                 visible = activeStatus != null || isTranscribing,
-                onStop = onStopActive
+                onStop = onStopActive,
+                onClick = {
+                    // Пункт 1: клик по статус-бару открывает детали активной сессии, не останавливает.
+                    activeSessionId?.let { onOpenSession(it) }
+                }
             )
 
             // Последние записи — мини-история на главном экране.
             // Блок скроллится внутри себя; глобально экран закреплён.
             if (activeStatus == null && recentSessions.isNotEmpty()) {
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(10.dp))
                 QazSectionHeader(icon = Icons.Default.History, title = "Последние записи")
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    recentSessions.forEachIndexed { index, session ->
-                        RecentSessionRow(session, sessionNumber = index + 1, onClick = { onOpenSession(session.id) })
+                    recentSessions.forEach { session ->
+                        RecentSessionRow(session, sessionNumber = session.stableNumberIn(allSessions), onClick = { onOpenSession(session.id) })
                         Spacer(Modifier.height(6.dp))
                     }
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
         }
 
         QazBottomBar(active = HomeNav.Record, onHistory = onOpenHistory, onMore = onOpenMore, onSettings = onOpenSettings)
@@ -1372,14 +1285,14 @@ private fun SourceCard(icon: androidx.compose.ui.graphics.vector.ImageVector, la
         onClick = if (enabled) onClick else null
     ) {
         Column(
-            Modifier.padding(16.dp).fillMaxWidth(),
+            Modifier.padding(10.dp).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Surface(shape = RoundedCornerShape(10.dp), color = c.primary.copy(alpha = 0.08f)) {
-                Icon(icon, label, tint = if (enabled) c.primary else c.onSurfaceVariant.copy(alpha = 0.3f), modifier = Modifier.padding(10.dp).size(24.dp))
+                Icon(icon, label, tint = if (enabled) c.primary else c.onSurfaceVariant.copy(alpha = 0.3f), modifier = Modifier.padding(8.dp).size(20.dp))
             }
-            Spacer(Modifier.height(8.dp))
-            Text(label, color = if (enabled) c.onSurface else c.onSurfaceVariant.copy(alpha = 0.3f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(6.dp))
+            Text(label, color = if (enabled) c.onSurface else c.onSurfaceVariant.copy(alpha = 0.3f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -1749,19 +1662,20 @@ private fun SettingsScreen(
     scope: kotlinx.coroutines.CoroutineScope,
     onBack: () -> Unit, onThemeSelected: (String) -> Unit, onModelSelected: (String) -> Unit,
     onDownloadSmall: () -> Unit, onDownloadLarge: () -> Unit,
-    onCancelDownload: () -> Unit, onRetryDownload: () -> Unit,
+    onCancelSmall: () -> Unit, onRetrySmall: () -> Unit,
+    onCancelLarge: () -> Unit, onRetryLarge: () -> Unit,
     onDeleteSmall: () -> Unit, onDeleteLarge: () -> Unit,
     onOpenLink: (String) -> Unit, onOpenAbout: () -> Unit, onSignOut: () -> Unit, onOpenAccount: () -> Unit,
-    onOpenMore: () -> Unit = {}, onOpenHistory: () -> Unit = {},
+    onOpenMore: () -> Unit = {}, onOpenHistory: () -> Unit = {}, onOpenRecord: () -> Unit = {},
     appLanguage: com.example.transcriber.ui.AppLanguage = com.example.transcriber.ui.AppLanguage.RU,
     onLanguageSelected: (com.example.transcriber.ui.AppLanguage) -> Unit = {}
 ) {
     val c = MaterialTheme.colorScheme
     var showDeleteSmallDialog by remember { mutableStateOf(false) }
     var showDeleteLargeDialog by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         QazTopBar(title = com.example.transcriber.ui.t("settings_title"), onBack = onBack)
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
         Spacer(Modifier.height(16.dp))
         QazSectionHeader(icon = Icons.Default.Palette, title = com.example.transcriber.ui.t("settings_appearance"))
         SettingsChoice(com.example.transcriber.ui.t("settings_theme_light"), com.example.transcriber.ui.t("settings_theme_light_desc"), selectedTheme == LIGHT_THEME, Icons.Default.LightMode) { onThemeSelected(LIGHT_THEME) }
@@ -1785,8 +1699,8 @@ private fun SettingsScreen(
             isActive = isSmallDownloaded && selectedModel == SMALL_MODEL,
             onSelect = if (isSmallDownloaded) { { onModelSelected(SMALL_MODEL) } } else null,
             onDownload = onDownloadSmall,
-            onCancel = onCancelDownload,
-            onRetry = onRetryDownload,
+            onCancel = onCancelSmall,
+            onRetry = onRetrySmall,
             onDelete = { showDeleteSmallDialog = true }
         )
         com.example.transcriber.ui.ModelManagementCard(
@@ -1801,8 +1715,8 @@ private fun SettingsScreen(
             isActive = isLargeDownloaded && selectedModel == LARGE_MODEL,
             onSelect = if (isLargeDownloaded) { { onModelSelected(LARGE_MODEL) } } else null,
             onDownload = onDownloadLarge,
-            onCancel = onCancelDownload,
-            onRetry = onRetryDownload,
+            onCancel = onCancelLarge,
+            onRetry = onRetryLarge,
             onDelete = { showDeleteLargeDialog = true }
         )
         Spacer(Modifier.height(20.dp))
@@ -1846,24 +1760,6 @@ private fun SettingsScreen(
             com.example.transcriber.ui.t("settings_clean_audio_desc", formatBytes(audioSize)),
             Icons.Default.GraphicEq
         ) { showCleanAudioDialog = true }
-        var isCompressing by remember { mutableStateOf(false) }
-        SettingsLinkCard(
-            com.example.transcriber.ui.t("settings_compress"),
-            if (isCompressing) com.example.transcriber.ui.t("settings_compressing") else com.example.transcriber.ui.t("settings_compress_desc"),
-            Icons.Default.Compress
-        ) {
-            if (!isCompressing) {
-                isCompressing = true
-                scope.launch(Dispatchers.IO) {
-                    val count = AudioCompressor.compressAllWav(context)
-                    isCompressing = false
-                    audioSize = FileStorage.totalAudioSizeBytes(context)
-                    withContext(Dispatchers.Main) {
-                        com.example.transcriber.ui.showGoldToast(context, AppStrings.get(appLanguage, "settings_compressed", count), Toast.LENGTH_SHORT)
-                    }
-                }
-            }
-        }
         if (showCleanAudioDialog) {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { showCleanAudioDialog = false },
@@ -1889,7 +1785,7 @@ private fun SettingsScreen(
         SettingsLinkCard(com.example.transcriber.ui.t("settings_news"), com.example.transcriber.ui.t("settings_news_desc"), Icons.Default.Notifications) { onOpenLink("https://t.me/nursnurlan") }
         }
         Spacer(Modifier.height(16.dp))
-        QazBottomBar(active = HomeNav.Settings, onHistory = onOpenHistory, onMore = onOpenMore, onSettings = { })
+        QazBottomBar(active = HomeNav.Settings, onRecord = onOpenRecord, onHistory = onOpenHistory, onMore = onOpenMore, onSettings = { })
     }
     if (showDeleteSmallDialog) {
         androidx.compose.material3.AlertDialog(

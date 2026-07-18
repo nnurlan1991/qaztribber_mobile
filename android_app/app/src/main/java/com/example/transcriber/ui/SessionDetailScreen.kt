@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -56,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,11 +80,13 @@ fun SessionDetailScreen(
     onDelete: () -> Unit,
     onNewRecording: () -> Unit,
     onRenameSession: (String, String) -> Unit = { _, _ -> },
+    onRetryTranscription: () -> Unit = {},
     sessionNumber: Int = 0
 ) {
     val context = LocalContext.current
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
+    var showFilesDialog by remember { mutableStateOf(false) }
     val c = MaterialTheme.colorScheme
 
     if (session == null) {
@@ -184,8 +188,7 @@ fun SessionDetailScreen(
                 context.startActivity(Intent.createChooser(send, "Поделиться текстом"))
             }
             ActionChip(Icons.Default.Folder, "Папка", Modifier.weight(1f), enabled = filesExist) {
-                val dir = FileStorage.sessionDir(context, session.id)
-                openSessionFolder(context, dir)
+                showFilesDialog = true
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -197,6 +200,13 @@ fun SessionDetailScreen(
                 context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://gemini.google.com/gem/1JBgcHx9CZmalO7WdJlQ2JBl9yUgAnKde?usp=sharing")))
             }
             ActionChip(Icons.Default.Description, "Новая запись", Modifier.weight(1f)) { onNewRecording() }
+        }
+        // Пункт 3: кнопка «Транскрибировать заново» — повторный запуск с текущей моделью.
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth()) {
+            ActionChip(Icons.Default.Refresh, "Транскрибировать заново", Modifier.fillMaxWidth(), enabled = filesExist) {
+                onRetryTranscription()
+            }
         }
         }
     }
@@ -222,6 +232,13 @@ fun SessionDetailScreen(
                 showRenameDialog = false
             },
             onDismiss = { showRenameDialog = false }
+        )
+    }
+
+    if (showFilesDialog) {
+        SessionFilesDialog(
+            sessionId = session.id,
+            onDismiss = { showFilesDialog = false }
         )
     }
 }
@@ -461,51 +478,166 @@ private fun formatDurationMs(ms: Long): String {
 }
 
 /**
- * Открывает директорию сессии через системный проводник файлов.
+ * Диалог со списком файлов сессии внутри приложения.
+ * Показывает все файлы сессии (audio.wav, audio.m4a, transcript.txt, meta.json)
+ * с размером и кнопками «Открыть» и «Поделиться». Кнопка «назад» возвращает
+ * в карточку сессии.
  */
-private fun openSessionFolder(context: android.content.Context, dir: File) {
-    runCatching {
-        val uri = FileStorage.shareUri(context, dir)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "resource/folder")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        context.startActivity(Intent.createChooser(intent, "Открыть папку сессии"))
-    }.onSuccess { return }
-
-    runCatching {
-        val parent = dir.parentFile ?: dir
-        val uri = FileStorage.shareUri(context, parent)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "resource/folder")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        context.startActivity(Intent.createChooser(intent, "Открыть папку"))
-    }.onSuccess { return }
-
-    runCatching {
-        val root = FileStorage.rootDir(context)
-        val uri = FileStorage.shareUri(context, root)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "resource/folder")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        context.startActivity(Intent.createChooser(intent, "Открыть папку"))
-    }.onSuccess { return }
-
-    runCatching {
-        val audioFile = FileStorage.audioWavFile(context, dir.name)
-            .takeIf { it.exists() }
-            ?: FileStorage.audioPcmFile(context, dir.name).takeIf { it.exists() }
-        if (audioFile != null) {
-            val uri = FileStorage.shareUri(context, audioFile)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "audio/*")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            context.startActivity(Intent.createChooser(intent, "Открыть аудиофайл"))
-        }
-    }.onFailure {
-        showGoldToast(context, "Не удалось открыть папку", android.widget.Toast.LENGTH_SHORT)
+@Composable
+private fun SessionFilesDialog(
+    sessionId: String,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val c = MaterialTheme.colorScheme
+    val sessionDir = FileStorage.sessionDir(context, sessionId)
+    val files = remember(sessionId) {
+        sessionDir.listFiles()?.sortedByDescending { it.lastModified() } ?: emptyList()
     }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {},
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Folder, null, tint = c.primary, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Файлы сессии", fontWeight = FontWeight.Bold, color = c.onSurface)
+            }
+        },
+        text = {
+            Column {
+                Text(
+                    sessionDir.absolutePath,
+                    color = c.onSurfaceVariant,
+                    fontSize = 10.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(10.dp))
+                if (files.isEmpty()) {
+                    Text("Файлы не найдены", color = c.onSurfaceVariant, fontSize = 13.sp)
+                } else {
+                    files.forEach { file ->
+                        FileRow(file = file, context = context)
+                        Spacer(Modifier.height(4.dp))
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text("Закрыть", color = c.primary, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    )
+}
+
+@Composable
+private fun FileRow(file: File, context: android.content.Context) {
+    val c = MaterialTheme.colorScheme
+    val extension = file.extension.lowercase()
+    val icon = when (extension) {
+        "wav", "m4a", "pcm" -> Icons.Default.GraphicEq
+        "txt" -> Icons.Default.Description
+        "json" -> Icons.Default.Description
+        else -> Icons.Default.Description
+    }
+    val iconColor = when (extension) {
+        "wav", "m4a", "pcm" -> c.primary
+        "txt" -> Color(0xFF2E7D32)
+        "json" -> Color(0xFF6A1B9A)
+        else -> c.onSurfaceVariant
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(10.dp),
+        color = c.surfaceVariant.copy(alpha = 0.4f)
+    ) {
+        Row(
+            Modifier.padding(10.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, null, tint = iconColor, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    file.name,
+                    color = c.onSurface,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    formatFileSize(file.length()),
+                    color = c.onSurfaceVariant,
+                    fontSize = 10.sp
+                )
+            }
+            // Кнопка «Открыть»
+            IconButton(onClick = {
+                openFileExternally(context, file)
+            }, modifier = Modifier.size(32.dp)) {
+                Icon(Icons.Default.Folder, "Открыть", tint = c.primary, modifier = Modifier.size(16.dp))
+            }
+            // Кнопка «Поделиться»
+            IconButton(onClick = {
+                shareFile(context, file)
+            }, modifier = Modifier.size(32.dp)) {
+                Icon(Icons.Default.Share, "Поделиться", tint = c.primary, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
+}
+
+private fun openFileExternally(context: android.content.Context, file: File) {
+    runCatching {
+        val uri = FileStorage.shareUri(context, file)
+        val mimeType = when (file.extension.lowercase()) {
+            "wav" -> "audio/wav"
+            "m4a" -> "audio/mp4"
+            "pcm" -> "audio/wav"
+            "txt" -> "text/plain"
+            "json" -> "application/json"
+            else -> "*/*"
+        }
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, mimeType)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(intent, "Открыть ${file.name}"))
+    }.onFailure {
+        showGoldToast(context, "Не удалось открыть файл", android.widget.Toast.LENGTH_SHORT)
+    }
+}
+
+private fun shareFile(context: android.content.Context, file: File) {
+    runCatching {
+        val uri = FileStorage.shareUri(context, file)
+        val mimeType = when (file.extension.lowercase()) {
+            "wav" -> "audio/wav"
+            "m4a" -> "audio/mp4"
+            "pcm" -> "audio/wav"
+            "txt" -> "text/plain"
+            "json" -> "application/json"
+            else -> "*/*"
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = mimeType
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(intent, "Поделиться ${file.name}"))
+    }.onFailure {
+        showGoldToast(context, "Не удалось поделиться файлом", android.widget.Toast.LENGTH_SHORT)
+    }
+}
+
+private fun formatFileSize(bytes: Long): String = when {
+    bytes >= 1_000_000 -> "%.1f МБ".format(bytes / 1_000_000.0)
+    bytes >= 1_000 -> "%.0f КБ".format(bytes / 1000.0)
+    else -> "$bytes Б"
 }

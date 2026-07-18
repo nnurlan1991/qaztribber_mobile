@@ -42,12 +42,13 @@ class SessionRepository(private val context: Context) {
             sourceType = sourceType,
             status = TranscriptionStatus.RECORDING.name,
             durationMs = durationMs,
-            storagePath = "qaztriber/sessions/$sessionId",
+            storagePath = "QazTriber/sessions/$sessionId",
             userId = userId,
             modelUsed = modelUsed,
             sourceUri = sourceUri
         )
         dao.upsert(session)
+        writeSessionMeta(session)
         return session
     }
 
@@ -62,17 +63,39 @@ class SessionRepository(private val context: Context) {
     /** Переименование сессии. Пустая строка/blank → сброс к дефолтной нумерации. */
     suspend fun renameSession(id: String, name: String?) {
         dao.updateDisplayName(id, name?.trim()?.takeIf { it.isNotBlank() })
+        getById(id)?.let { writeSessionMeta(it) }
+    }
+
+    /** Обновить модель, используемую для транскрибации сессии. */
+    suspend fun updateModelUsed(id: String, model: String) {
+        dao.updateModelUsed(id, model)
+        getById(id)?.let { writeSessionMeta(it) }
     }
 
     suspend fun finalizeTranscript(id: String, text: String, status: TranscriptionStatus) {
         FileStorage.writeTranscript(context, id, text)
         val preview = text.take(120).replace("\n", " ").trim()
         dao.updateTranscript(id, preview, status.name)
+        // Пункт 4: обновляем meta.json с актуальными параметрами
+        getById(id)?.let { writeSessionMeta(it) }
     }
 
     /** Обновляет только превью и статус (без записи файла) — для живого прогресса. */
     suspend fun updateTranscript(id: String, preview: String, status: TranscriptionStatus) {
         dao.updateTranscript(id, preview.take(120).replace("\n", " "), status.name)
+    }
+
+    /** Пункт 4: записывает meta.json с параметрами сессии. */
+    private suspend fun writeSessionMeta(session: SessionEntity) {
+        FileStorage.writeMeta(context, session.id, SessionMeta(
+            sessionId = session.id,
+            displayName = session.displayName,
+            createdAt = session.createdAt,
+            durationMs = session.durationMs,
+            sourceType = session.sourceType,
+            modelUsed = session.modelUsed,
+            status = session.status
+        ))
     }
 
     /** Физически удаляет файлы сессии; запись в БД остаётся (показ «файл удалён»). */

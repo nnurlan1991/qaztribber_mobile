@@ -182,25 +182,4 @@ object AudioCompressor {
         return null
     }
 
-    /**
-     * Конвертирует все WAV-файлы всех сессий в AAC.
-     * Вызывать в фоне (WorkManager или coroutine на Dispatchers.IO).
-     * Возвращает количество сконвертированных файлов.
-     */
-    fun compressAllWav(context: Context): Int {
-        val sessionsDir = FileStorage.sessionsDir(context)
-        if (!sessionsDir.exists()) return 0
-        var count = 0
-        sessionsDir.listFiles()?.forEach { sessionDir ->
-            if (sessionDir.isDirectory) {
-                val sessionId = sessionDir.name
-                val wav = FileStorage.audioWavFile(context, sessionId)
-                val m4a = File(sessionDir, "audio.m4a")
-                if (wav.exists() && !m4a.exists()) {
-                    compressWavToAac(context, sessionId)?.let { count++ }
-                }
-            }
-        }
-        return count
-    }
 }

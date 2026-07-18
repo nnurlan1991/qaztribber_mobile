@@ -58,7 +58,8 @@ fun StatusPanel(
     progressCurrent: Int,
     progressTotal: Int,
     visible: Boolean,
-    onStop: (() -> Unit)? = null
+    onStop: (() -> Unit)? = null,
+    onClick: (() -> Unit)? = null
 ) {
     AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
         val c = MaterialTheme.colorScheme
@@ -67,7 +68,7 @@ fun StatusPanel(
             shape = RoundedCornerShape(14.dp),
             color = c.surface,
             border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.35f)),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
         ) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                 Row(
@@ -182,3 +183,63 @@ private fun statusColor(status: TranscriptionStatus, c: androidx.compose.materia
 
 @Suppress("unused")
 private fun keepImports() { Icons.Default.GraphicEq }
+
+/**
+ * Развёрнутая карточка статуса — открывается по клику на StatusPanel.
+ * Содержит кнопку «Стоп» для остановки транскрибации.
+ */
+@Composable
+fun StatusDetailDialog(
+    status: TranscriptionStatus,
+    message: String?,
+    progressCurrent: Int,
+    progressTotal: Int,
+    onDismiss: () -> Unit,
+    onStop: (() -> Unit)? = null
+) {
+    val c = MaterialTheme.colorScheme
+    val color = statusColor(status, c)
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {},
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StatusIcon(status, color)
+                Spacer(Modifier.width(10.dp))
+                Text(status.label, fontWeight = FontWeight.Bold, color = c.onSurface)
+            }
+        },
+        text = {
+            Column {
+                if (!message.isNullOrEmpty()) {
+                    Text(message, color = c.onSurfaceVariant, fontSize = 13.sp)
+                    Spacer(Modifier.height(8.dp))
+                }
+                if (status == TranscriptionStatus.TRANSCRIBING && progressTotal > 0) {
+                    val progress = (progressCurrent.toFloat() / progressTotal).coerceIn(0f, 1f)
+                    LinearProgressIndicator(
+                        progress = progress,
+                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                        color = color,
+                        trackColor = color.copy(alpha = 0.15f)
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text("$progressCurrent / $progressTotal фрагментов", color = c.onSurfaceVariant, fontSize = 12.sp)
+                    Spacer(Modifier.height(12.dp))
+                }
+                if (status in TranscriptionStatus.ACTIVE_SET && onStop != null) {
+                    androidx.compose.material3.Button(
+                        onClick = { onStop(); onDismiss() },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(10.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = color)
+                    ) {
+                        Icon(Icons.Default.Stop, null, tint = c.onPrimary, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Стоп", color = c.onPrimary, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    )
+}

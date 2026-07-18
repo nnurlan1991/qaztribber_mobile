@@ -40,4 +40,11 @@ data class SessionEntity(
     /** Имя сессии для UI: пользовательское, если задано, иначе дефолтный префикс + номер. */
     fun displayTitle(defaultNumber: Int, prefix: String = "Сессия"): String =
         displayName?.takeIf { it.isNotBlank() } ?: "$prefix $defaultNumber"
+
+    /**
+     * Стабильный номер сессии по порядку создания (старейшая = 1).
+     * Не меняется при добавлении новых сессий — только при удалении образуются «дыры».
+     */
+    fun stableNumberIn(allSessions: List<SessionEntity>): Int =
+        allSessions.count { it.createdAt < createdAt || (it.createdAt == createdAt && it.id < id) } + 1
 }

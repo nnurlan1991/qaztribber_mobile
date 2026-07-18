@@ -1,14 +1,30 @@
 {
   "directed": false,
   "multigraph": false,
-  "graph": {},
+  "graph": {
+    "hyperedges": [
+      {
+        "id": "claude_md_gigaam_pipeline_flow",
+        "label": "GigaAM Transcription Pipeline",
+        "nodes": [
+          "claude_md_pipeline_arch",
+          "claude_md_offline_inference",
+          "claude_md_model_download_strategy"
+        ],
+        "relation": "participate_in",
+        "confidence": "EXTRACTED",
+        "confidence_score": 0.95,
+        "source_file": "CLAUDE.md"
+      }
+    ]
+  },
   "nodes": [
     {
       "label": "convert_gigaam.py",
       "file_type": "code",
       "source_file": "convert_gigaam.py",
       "source_location": "L1",
-      "community": 11,
+      "community": 12,
       "norm_label": "convert_gigaam.py",
       "id": "convert_gigaam_py"
     },
@@ -17,7 +33,7 @@
       "file_type": "code",
       "source_file": "convert_gigaam.py",
       "source_location": "L16",
-      "community": 11,
+      "community": 12,
       "norm_label": "endtoendgigaam",
       "id": "qaztribber_mobile_convert_gigaam_endtoendgigaam"
     },
@@ -26,7 +42,7 @@
       "file_type": "code",
       "source_file": "convert_gigaam.py",
       "source_location": "L17",
-      "community": 11,
+      "community": 12,
       "norm_label": ".__init__()",
       "id": "qaztribber_mobile_convert_gigaam_endtoendgigaam_init"
     },
@@ -35,7 +51,7 @@
       "file_type": "code",
       "source_file": "convert_gigaam.py",
       "source_location": "L24",
-      "community": 11,
+      "community": 12,
       "norm_label": ".forward()",
       "id": "qaztribber_mobile_convert_gigaam_endtoendgigaam_forward"
     },
@@ -44,7 +60,7 @@
       "file_type": "code",
       "source_file": "convert_gigaam.py",
       "source_location": "L32",
-      "community": 11,
+      "community": 12,
       "norm_label": "export_e2e_onnx()",
       "id": "qaztribber_mobile_convert_gigaam_export_e2e_onnx"
     },
@@ -53,7 +69,7 @@
       "file_type": "code",
       "source_file": "convert_gigaam.py",
       "source_location": "L76",
-      "community": 11,
+      "community": 12,
       "norm_label": "validate_android_model()",
       "id": "qaztribber_mobile_convert_gigaam_validate_android_model"
     },
@@ -62,7 +78,7 @@
       "file_type": "code",
       "source_file": "convert_gigaam.py",
       "source_location": "L85",
-      "community": 11,
+      "community": 12,
       "norm_label": "main()",
       "id": "qaztribber_mobile_convert_gigaam_main"
     },
@@ -71,7 +87,7 @@
       "file_type": "rationale",
       "source_file": "convert_gigaam.py",
       "source_location": "L77",
-      "community": 11,
+      "community": 12,
       "norm_label": "fail conversion early if it produced an operator absent from ort android.",
       "id": "qaztribber_mobile_convert_gigaam_rationale_77"
     },
@@ -80,7 +96,7 @@
       "file_type": "code",
       "source_file": "opencode.json",
       "source_location": "L1",
-      "community": 3,
+      "community": 17,
       "norm_label": "opencode.json",
       "id": "opencode_json"
     },
@@ -89,7 +105,7 @@
       "file_type": "code",
       "source_file": "opencode.json",
       "source_location": "L2",
-      "community": 3,
+      "community": 17,
       "norm_label": "$schema",
       "id": "qaztribber_mobile_opencode_schema"
     },
@@ -98,7 +114,7 @@
       "file_type": "code",
       "source_file": "opencode.json",
       "source_location": "L3",
-      "community": 3,
+      "community": 17,
       "norm_label": "mcp",
       "id": "qaztribber_mobile_opencode_mcp"
     },
@@ -107,7 +123,7 @@
       "file_type": "code",
       "source_file": "opencode.json",
       "source_location": "L4",
-      "community": 3,
+      "community": 17,
       "norm_label": "figma",
       "id": "qaztribber_mobile_opencode_mcp_figma"
     },
@@ -116,7 +132,7 @@
       "file_type": "code",
       "source_file": "opencode.json",
       "source_location": "L5",
-      "community": 3,
+      "community": 17,
       "norm_label": "type",
       "id": "qaztribber_mobile_opencode_figma_type"
     },
@@ -125,7 +141,7 @@
       "file_type": "code",
       "source_file": "opencode.json",
       "source_location": "L6",
-      "community": 3,
+      "community": 17,
       "norm_label": "url",
       "id": "qaztribber_mobile_opencode_figma_url"
     },
@@ -134,7 +150,7 @@
       "file_type": "code",
       "source_file": "android_app/build.gradle.kts",
       "source_location": "L1",
-      "community": 23,
+      "community": 25,
       "norm_label": "build.gradle.kts",
       "id": "android_app_build_gradle_kts"
     },
@@ -143,7 +159,7 @@
       "file_type": "code",
       "source_file": "android_app/settings.gradle.kts",
       "source_location": "L1",
-      "community": 24,
+      "community": 26,
       "norm_label": "settings.gradle.kts",
       "id": "android_app_settings_gradle_kts"
     },
@@ -152,7 +168,7 @@
       "file_type": "code",
       "source_file": "android_app/app/build.gradle.kts",
       "source_location": "L1",
-      "community": 25,
+      "community": 27,
       "norm_label": "build.gradle.kts",
       "id": "android_app_app_build_gradle_kts"
     },
@@ -161,7 +177,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SegmentationConfig.kt",
       "source_location": "L12",
-      "community": 19,
+      "community": 22,
       "norm_label": "segmentationconfig",
       "id": "transcriber_segmentationconfig_segmentationconfig"
     },
@@ -170,7 +186,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SegmentationConfig.kt",
       "source_location": "L19",
-      "community": 19,
+      "community": 22,
       "norm_label": "recordingresult",
       "id": "transcriber_segmentationconfig_recordingresult"
     },
@@ -179,7 +195,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SegmentationConfig.kt",
       "source_location": "L21",
-      "community": 19,
+      "community": 22,
       "norm_label": "onair",
       "id": "transcriber_segmentationconfig_onair"
     },
@@ -188,7 +204,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SegmentationConfig.kt",
       "source_location": "L23",
-      "community": 19,
+      "community": 22,
       "norm_label": "batch",
       "id": "transcriber_segmentationconfig_batch"
     },
@@ -197,7 +213,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/DictaphoneScanner.kt",
       "source_location": "L22",
-      "community": 12,
+      "community": 13,
       "norm_label": "dictaphonescanner",
       "id": "transcriber_dictaphonescanner_dictaphonescanner"
     },
@@ -206,7 +222,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/DictaphoneScanner.kt",
       "source_location": "L24",
-      "community": 12,
+      "community": 13,
       "norm_label": "recordingentry",
       "id": "transcriber_dictaphonescanner_recordingentry"
     },
@@ -215,7 +231,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/DictaphoneScanner.kt",
       "source_location": "L47",
-      "community": 12,
+      "community": 13,
       "norm_label": ".scanall()",
       "id": "transcriber_dictaphonescanner_dictaphonescanner_scanall"
     },
@@ -224,7 +240,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/DictaphoneScanner.kt",
       "source_location": "L56",
-      "community": 12,
+      "community": 13,
       "norm_label": ".scanmediastore()",
       "id": "transcriber_dictaphonescanner_dictaphonescanner_scanmediastore"
     },
@@ -233,7 +249,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/DictaphoneScanner.kt",
       "source_location": "L109",
-      "community": 12,
+      "community": 13,
       "norm_label": ".scanknownpaths()",
       "id": "transcriber_dictaphonescanner_dictaphonescanner_scanknownpaths"
     },
@@ -242,7 +258,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/DictaphoneScanner.kt",
       "source_location": "L130",
-      "community": 12,
+      "community": 13,
       "norm_label": ".scansaftree()",
       "id": "transcriber_dictaphonescanner_dictaphonescanner_scansaftree"
     },
@@ -251,7 +267,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/DictaphoneScanner.kt",
       "source_location": "L137",
-      "community": 12,
+      "community": 13,
       "norm_label": ".walksaf()",
       "id": "transcriber_dictaphonescanner_dictaphonescanner_walksaf"
     },
@@ -260,7 +276,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/DictaphoneScanner.kt",
       "source_location": "L154",
-      "community": 12,
+      "community": 13,
       "norm_label": ".isaudioext()",
       "id": "transcriber_dictaphonescanner_dictaphonescanner_isaudioext"
     },
@@ -269,7 +285,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L12",
-      "community": 7,
+      "community": 9,
       "norm_label": "audioprocessor",
       "id": "transcriber_audioprocessor_audioprocessor"
     },
@@ -278,7 +294,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L17",
-      "community": 7,
+      "community": 9,
       "norm_label": "audioinfo",
       "id": "transcriber_audioprocessor_audioinfo"
     },
@@ -287,7 +303,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L23",
-      "community": 7,
+      "community": 9,
       "norm_label": ".inspectaudio()",
       "id": "transcriber_audioprocessor_audioprocessor_inspectaudio"
     },
@@ -296,7 +312,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L45",
-      "community": 7,
+      "community": 9,
       "norm_label": ".decodeandresamplesegment()",
       "id": "transcriber_audioprocessor_audioprocessor_decodeandresamplesegment"
     },
@@ -305,7 +321,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L127",
-      "community": 7,
+      "community": 9,
       "norm_label": ".decodepcm()",
       "id": "transcriber_audioprocessor_audioprocessor_decodepcm"
     },
@@ -314,7 +330,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L144",
-      "community": 7,
+      "community": 9,
       "norm_label": ".resample()",
       "id": "transcriber_audioprocessor_audioprocessor_resample"
     },
@@ -323,7 +339,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L157",
-      "community": 7,
+      "community": 9,
       "norm_label": ".getintegerordefault()",
       "id": "transcriber_audioprocessor_audioprocessor_getintegerordefault"
     },
@@ -332,7 +348,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L158",
-      "community": 7,
+      "community": 9,
       "norm_label": ".getlongordefault()",
       "id": "transcriber_audioprocessor_audioprocessor_getlongordefault"
     },
@@ -341,7 +357,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L160",
-      "community": 7,
+      "community": 9,
       "norm_label": "audioprocessingexception",
       "id": "transcriber_audioprocessor_audioprocessingexception"
     },
@@ -350,7 +366,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L162",
-      "community": 7,
+      "community": 9,
       "norm_label": "floatcollector",
       "id": "transcriber_audioprocessor_floatcollector"
     },
@@ -359,7 +375,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L165",
-      "community": 7,
+      "community": 9,
       "norm_label": ".add()",
       "id": "transcriber_audioprocessor_floatcollector_add"
     },
@@ -368,7 +384,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt",
       "source_location": "L166",
-      "community": 7,
+      "community": 9,
       "norm_label": ".toarray()",
       "id": "transcriber_audioprocessor_floatcollector_toarray"
     },
@@ -377,7 +393,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
       "source_location": "L156",
-      "community": 4,
+      "community": 2,
       "norm_label": ".oncreate()",
       "id": "transcriber_mainactivity_mainactivity_oncreate"
     },
@@ -679,20 +695,11 @@
       "id": "transcriber_mainactivity_formatbytes"
     },
     {
-      "label": "TranscriptionResumer",
-      "file_type": "code",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionResumer.kt",
-      "source_location": "L19",
-      "community": 20,
-      "norm_label": "transcriptionresumer",
-      "id": "transcriber_transcriptionresumer_transcriptionresumer"
-    },
-    {
       "label": ".resumePending()",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionResumer.kt",
       "source_location": "L23",
-      "community": 20,
+      "community": 19,
       "norm_label": ".resumepending()",
       "id": "transcriber_transcriptionresumer_transcriptionresumer_resumepending"
     },
@@ -701,7 +708,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionResumer.kt",
       "source_location": "L65",
-      "community": 20,
+      "community": 19,
       "norm_label": ".determinesourceuri()",
       "id": "transcriber_transcriptionresumer_transcriptionresumer_determinesourceuri"
     },
@@ -710,7 +717,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionResumer.kt",
       "source_location": "L82",
-      "community": 20,
+      "community": 19,
       "norm_label": ".isworkrunning()",
       "id": "transcriber_transcriptionresumer_transcriptionresumer_isworkrunning"
     },
@@ -719,7 +726,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L21",
-      "community": 8,
+      "community": 10,
       "norm_label": "transcriptionforegroundservice",
       "id": "transcriber_transcriptionforegroundservice_transcriptionforegroundservice"
     },
@@ -728,7 +735,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L35",
-      "community": 8,
+      "community": 10,
       "norm_label": "start()",
       "id": "transcriber_transcriptionforegroundservice_start"
     },
@@ -737,7 +744,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L49",
-      "community": 8,
+      "community": 10,
       "norm_label": "updatestage()",
       "id": "transcriber_transcriptionforegroundservice_updatestage"
     },
@@ -746,7 +753,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L63",
-      "community": 8,
+      "community": 10,
       "norm_label": "stop()",
       "id": "transcriber_transcriptionforegroundservice_stop"
     },
@@ -755,7 +762,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L71",
-      "community": 8,
+      "community": 10,
       "norm_label": ".onbind()",
       "id": "transcriber_transcriptionforegroundservice_transcriptionforegroundservice_onbind"
     },
@@ -764,7 +771,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L73",
-      "community": 8,
+      "community": 10,
       "norm_label": ".onstartcommand()",
       "id": "transcriber_transcriptionforegroundservice_transcriptionforegroundservice_onstartcommand"
     },
@@ -773,7 +780,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L92",
-      "community": 8,
+      "community": 10,
       "norm_label": ".acquirewakelock()",
       "id": "transcriber_transcriptionforegroundservice_transcriptionforegroundservice_acquirewakelock"
     },
@@ -782,7 +789,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L104",
-      "community": 8,
+      "community": 10,
       "norm_label": ".releasewakelock()",
       "id": "transcriber_transcriptionforegroundservice_transcriptionforegroundservice_releasewakelock"
     },
@@ -791,7 +798,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L109",
-      "community": 8,
+      "community": 10,
       "norm_label": ".startforegroundcompat()",
       "id": "transcriber_transcriptionforegroundservice_transcriptionforegroundservice_startforegroundcompat"
     },
@@ -800,7 +807,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L116",
-      "community": 8,
+      "community": 10,
       "norm_label": ".createchannel()",
       "id": "transcriber_transcriptionforegroundservice_transcriptionforegroundservice_createchannel"
     },
@@ -809,7 +816,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L133",
-      "community": 8,
+      "community": 10,
       "norm_label": ".buildnotification()",
       "id": "transcriber_transcriptionforegroundservice_transcriptionforegroundservice_buildnotification"
     },
@@ -818,7 +825,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionForegroundService.kt",
       "source_location": "L155",
-      "community": 8,
+      "community": 10,
       "norm_label": ".ondestroy()",
       "id": "transcriber_transcriptionforegroundservice_transcriptionforegroundservice_ondestroy"
     },
@@ -827,25 +834,16 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionStatus.kt",
       "source_location": "L13",
-      "community": 26,
+      "community": 28,
       "norm_label": "transcriptionstatus",
       "id": "transcriber_transcriptionstatus_transcriptionstatus"
-    },
-    {
-      "label": "AudioCompressor",
-      "file_type": "code",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
-      "source_location": "L23",
-      "community": 14,
-      "norm_label": "audiocompressor",
-      "id": "transcriber_audiocompressor_audiocompressor"
     },
     {
       "label": ".compressWavToAac()",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
       "source_location": "L33",
-      "community": 14,
+      "community": 15,
       "norm_label": ".compresswavtoaac()",
       "id": "transcriber_audiocompressor_audiocompressor_compresswavtoaac"
     },
@@ -854,7 +852,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
       "source_location": "L134",
-      "community": 14,
+      "community": 15,
       "norm_label": "wavinfo",
       "id": "transcriber_audiocompressor_wavinfo"
     },
@@ -863,7 +861,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
       "source_location": "L136",
-      "community": 14,
+      "community": 15,
       "norm_label": ".readwavheader()",
       "id": "transcriber_audiocompressor_audiocompressor_readwavheader"
     },
@@ -872,7 +870,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
       "source_location": "L161",
-      "community": 14,
+      "community": 15,
       "norm_label": ".readpcmfromwav()",
       "id": "transcriber_audiocompressor_audiocompressor_readpcmfromwav"
     },
@@ -881,7 +879,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
       "source_location": "L175",
-      "community": 14,
+      "community": 15,
       "norm_label": ".playableaudiofile()",
       "id": "transcriber_audiocompressor_audiocompressor_playableaudiofile"
     },
@@ -890,7 +888,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
       "source_location": "L190",
-      "community": 14,
+      "community": 15,
       "norm_label": ".compressallwav()",
       "id": "transcriber_audiocompressor_audiocompressor_compressallwav"
     },
@@ -899,7 +897,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
       "source_location": "L30",
-      "community": 13,
+      "community": 14,
       "norm_label": "recordingservice",
       "id": "transcriber_recordingservice_recordingservice"
     },
@@ -908,7 +906,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
       "source_location": "L35",
-      "community": 13,
+      "community": 14,
       "norm_label": ".onbind()",
       "id": "transcriber_recordingservice_recordingservice_onbind"
     },
@@ -917,7 +915,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
       "source_location": "L37",
-      "community": 13,
+      "community": 14,
       "norm_label": ".oncreate()",
       "id": "transcriber_recordingservice_recordingservice_oncreate"
     },
@@ -926,7 +924,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
       "source_location": "L42",
-      "community": 13,
+      "community": 14,
       "norm_label": ".onstartcommand()",
       "id": "transcriber_recordingservice_recordingservice_onstartcommand"
     },
@@ -935,7 +933,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
       "source_location": "L53",
-      "community": 13,
+      "community": 14,
       "norm_label": ".ondestroy()",
       "id": "transcriber_recordingservice_recordingservice_ondestroy"
     },
@@ -944,7 +942,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
       "source_location": "L59",
-      "community": 13,
+      "community": 14,
       "norm_label": ".startpulsing()",
       "id": "transcriber_recordingservice_recordingservice_startpulsing"
     },
@@ -953,7 +951,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
       "source_location": "L72",
-      "community": 13,
+      "community": 14,
       "norm_label": ".buildnotification()",
       "id": "transcriber_recordingservice_recordingservice_buildnotification"
     },
@@ -962,25 +960,16 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/RecordingService.kt",
       "source_location": "L96",
-      "community": 13,
+      "community": 14,
       "norm_label": ".createchannel()",
       "id": "transcriber_recordingservice_recordingservice_createchannel"
-    },
-    {
-      "label": "FileStorage",
-      "file_type": "code",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L20",
-      "community": 5,
-      "norm_label": "filestorage",
-      "id": "transcriber_filestorage_filestorage"
     },
     {
       "label": ".rootDir()",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L25",
-      "community": 5,
+      "community": 3,
       "norm_label": ".rootdir()",
       "id": "transcriber_filestorage_filestorage_rootdir"
     },
@@ -989,7 +978,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L28",
-      "community": 5,
+      "community": 3,
       "norm_label": ".sessionsdir()",
       "id": "transcriber_filestorage_filestorage_sessionsdir"
     },
@@ -998,7 +987,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L31",
-      "community": 5,
+      "community": 3,
       "norm_label": ".sessiondir()",
       "id": "transcriber_filestorage_filestorage_sessiondir"
     },
@@ -1007,7 +996,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L34",
-      "community": 5,
+      "community": 3,
       "norm_label": ".audiopcmfile()",
       "id": "transcriber_filestorage_filestorage_audiopcmfile"
     },
@@ -1016,7 +1005,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L37",
-      "community": 5,
+      "community": 3,
       "norm_label": ".audiowavfile()",
       "id": "transcriber_filestorage_filestorage_audiowavfile"
     },
@@ -1025,7 +1014,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L40",
-      "community": 5,
+      "community": 3,
       "norm_label": ".transcriptfile()",
       "id": "transcriber_filestorage_filestorage_transcriptfile"
     },
@@ -1034,7 +1023,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L43",
-      "community": 5,
+      "community": 3,
       "norm_label": ".metafile()",
       "id": "transcriber_filestorage_filestorage_metafile"
     },
@@ -1043,7 +1032,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L47",
-      "community": 5,
+      "community": 3,
       "norm_label": ".exists()",
       "id": "transcriber_filestorage_filestorage_exists"
     },
@@ -1052,7 +1041,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L54",
-      "community": 5,
+      "community": 3,
       "norm_label": ".hasaudio()",
       "id": "transcriber_filestorage_filestorage_hasaudio"
     },
@@ -1061,7 +1050,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L57",
-      "community": 5,
+      "community": 3,
       "norm_label": ".hastranscript()",
       "id": "transcriber_filestorage_filestorage_hastranscript"
     },
@@ -1070,7 +1059,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L60",
-      "community": 5,
+      "community": 3,
       "norm_label": ".readtranscript()",
       "id": "transcriber_filestorage_filestorage_readtranscript"
     },
@@ -1079,7 +1068,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L64",
-      "community": 5,
+      "community": 3,
       "norm_label": ".writetranscript()",
       "id": "transcriber_filestorage_filestorage_writetranscript"
     },
@@ -1088,7 +1077,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L69",
-      "community": 5,
+      "community": 3,
       "norm_label": ".deletesession()",
       "id": "transcriber_filestorage_filestorage_deletesession"
     },
@@ -1097,7 +1086,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L75",
-      "community": 5,
+      "community": 3,
       "norm_label": ".shareuri()",
       "id": "transcriber_filestorage_filestorage_shareuri"
     },
@@ -1106,7 +1095,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L79",
-      "community": 5,
+      "community": 3,
       "norm_label": ".audiosizebytes()",
       "id": "transcriber_filestorage_filestorage_audiosizebytes"
     },
@@ -1115,7 +1104,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L86",
-      "community": 5,
+      "community": 3,
       "norm_label": ".m4afile()",
       "id": "transcriber_filestorage_filestorage_m4afile"
     },
@@ -1124,7 +1113,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L90",
-      "community": 5,
+      "community": 3,
       "norm_label": ".totalaudiosizebytes()",
       "id": "transcriber_filestorage_filestorage_totalaudiosizebytes"
     },
@@ -1133,7 +1122,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
       "source_location": "L107",
-      "community": 5,
+      "community": 3,
       "norm_label": ".deleteallaudio()",
       "id": "transcriber_filestorage_filestorage_deleteallaudio"
     },
@@ -1142,7 +1131,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelDownloader.kt",
       "source_location": "L25",
-      "community": 3,
+      "community": 1,
       "norm_label": "modeldownloader",
       "id": "transcriber_modeldownloader_modeldownloader"
     },
@@ -1151,7 +1140,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelDownloader.kt",
       "source_location": "L27",
-      "community": 3,
+      "community": 1,
       "norm_label": "downloadresult",
       "id": "transcriber_modeldownloader_downloadresult"
     },
@@ -1160,7 +1149,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelDownloader.kt",
       "source_location": "L28",
-      "community": 3,
+      "community": 1,
       "norm_label": "success",
       "id": "transcriber_modeldownloader_success"
     },
@@ -1169,7 +1158,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelDownloader.kt",
       "source_location": "L29",
-      "community": 3,
+      "community": 8,
       "norm_label": "error",
       "id": "transcriber_modeldownloader_error"
     },
@@ -1178,7 +1167,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelDownloader.kt",
       "source_location": "L30",
-      "community": 3,
+      "community": 1,
       "norm_label": "cancelled",
       "id": "transcriber_modeldownloader_cancelled"
     },
@@ -1187,7 +1176,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelDownloader.kt",
       "source_location": "L37",
-      "community": 3,
+      "community": 1,
       "norm_label": ".download()",
       "id": "transcriber_modeldownloader_modeldownloader_download"
     },
@@ -1196,7 +1185,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L12",
-      "community": 4,
+      "community": 2,
       "norm_label": "gigaamengine",
       "id": "transcriber_gigaamengine_gigaamengine"
     },
@@ -1205,7 +1194,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L18",
-      "community": 4,
+      "community": 2,
       "norm_label": ".loadmodel()",
       "id": "transcriber_gigaamengine_gigaamengine_loadmodel"
     },
@@ -1214,7 +1203,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L75",
-      "community": 4,
+      "community": 2,
       "norm_label": ".close()",
       "id": "transcriber_gigaamengine_gigaamengine_close"
     },
@@ -1223,7 +1212,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L82",
-      "community": 4,
+      "community": 2,
       "norm_label": ".loadvocabulary()",
       "id": "transcriber_gigaamengine_gigaamengine_loadvocabulary"
     },
@@ -1232,7 +1221,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L90",
-      "community": 4,
+      "community": 2,
       "norm_label": "modelloadresult",
       "id": "transcriber_gigaamengine_modelloadresult"
     },
@@ -1241,7 +1230,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L91",
-      "community": 4,
+      "community": 2,
       "norm_label": "success",
       "id": "transcriber_gigaamengine_success"
     },
@@ -1250,7 +1239,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L92",
-      "community": 4,
+      "community": 2,
       "norm_label": "failure",
       "id": "transcriber_gigaamengine_failure"
     },
@@ -1259,7 +1248,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SessionRepository.kt",
       "source_location": "L21",
-      "community": 2,
+      "community": 5,
       "norm_label": ".observeallsessions()",
       "id": "transcriber_sessionrepository_sessionrepository_observeallsessions"
     },
@@ -1268,7 +1257,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SessionRepository.kt",
       "source_location": "L25",
-      "community": 2,
+      "community": 5,
       "norm_label": ".getbyid()",
       "id": "transcriber_sessionrepository_sessionrepository_getbyid"
     },
@@ -1277,7 +1266,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SessionRepository.kt",
       "source_location": "L28",
-      "community": 2,
+      "community": 5,
       "norm_label": ".createsession()",
       "id": "transcriber_sessionrepository_sessionrepository_createsession"
     },
@@ -1286,7 +1275,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SessionRepository.kt",
       "source_location": "L54",
-      "community": 2,
+      "community": 5,
       "norm_label": ".updatestatus()",
       "id": "transcriber_sessionrepository_sessionrepository_updatestatus"
     },
@@ -1295,7 +1284,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SessionRepository.kt",
       "source_location": "L58",
-      "community": 2,
+      "community": 5,
       "norm_label": ".updateprogress()",
       "id": "transcriber_sessionrepository_sessionrepository_updateprogress"
     },
@@ -1304,7 +1293,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SessionRepository.kt",
       "source_location": "L62",
-      "community": 2,
+      "community": 5,
       "norm_label": ".finalizetranscript()",
       "id": "transcriber_sessionrepository_sessionrepository_finalizetranscript"
     },
@@ -1313,7 +1302,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SessionRepository.kt",
       "source_location": "L69",
-      "community": 2,
+      "community": 5,
       "norm_label": ".updatetranscript()",
       "id": "transcriber_sessionrepository_sessionrepository_updatetranscript"
     },
@@ -1322,7 +1311,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SessionRepository.kt",
       "source_location": "L74",
-      "community": 2,
+      "community": 5,
       "norm_label": ".deletefilesonly()",
       "id": "transcriber_sessionrepository_sessionrepository_deletefilesonly"
     },
@@ -1331,7 +1320,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SessionRepository.kt",
       "source_location": "L79",
-      "community": 2,
+      "community": 5,
       "norm_label": ".deletesession()",
       "id": "transcriber_sessionrepository_sessionrepository_deletesession"
     },
@@ -1340,7 +1329,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SessionRepository.kt",
       "source_location": "L85",
-      "community": 2,
+      "community": 5,
       "norm_label": ".resumablesessions()",
       "id": "transcriber_sessionrepository_sessionrepository_resumablesessions"
     },
@@ -1349,7 +1338,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/SessionRepository.kt",
       "source_location": "L89",
-      "community": 2,
+      "community": 5,
       "norm_label": ".filesexist()",
       "id": "transcriber_sessionrepository_sessionrepository_filesexist"
     },
@@ -1403,7 +1392,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/WavWriter.kt",
       "source_location": "L16",
-      "community": 21,
+      "community": 23,
       "norm_label": "wavwriter",
       "id": "transcriber_wavwriter_wavwriter"
     },
@@ -1412,7 +1401,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/WavWriter.kt",
       "source_location": "L24",
-      "community": 21,
+      "community": 23,
       "norm_label": ".wrappcmaswav()",
       "id": "transcriber_wavwriter_wavwriter_wrappcmaswav"
     },
@@ -1421,7 +1410,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/WavWriter.kt",
       "source_location": "L72",
-      "community": 21,
+      "community": 23,
       "norm_label": ".pcmsamplecount()",
       "id": "transcriber_wavwriter_wavwriter_pcmsamplecount"
     },
@@ -1430,7 +1419,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/WavWriter.kt",
       "source_location": "L76",
-      "community": 21,
+      "community": 23,
       "norm_label": ".durationms()",
       "id": "transcriber_wavwriter_wavwriter_durationms"
     },
@@ -1439,7 +1428,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L33",
-      "community": 3,
+      "community": 8,
       "norm_label": "authmanager",
       "id": "transcriber_authmanager_authmanager"
     },
@@ -1448,7 +1437,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L43",
-      "community": 3,
+      "community": 8,
       "norm_label": ".currentuserid()",
       "id": "transcriber_authmanager_authmanager_currentuserid"
     },
@@ -1457,7 +1446,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L52",
-      "community": 3,
+      "community": 8,
       "norm_label": ".signinwithemail()",
       "id": "transcriber_authmanager_authmanager_signinwithemail"
     },
@@ -1466,7 +1455,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L60",
-      "community": 3,
+      "community": 8,
       "norm_label": ".signupwithemail()",
       "id": "transcriber_authmanager_authmanager_signupwithemail"
     },
@@ -1475,7 +1464,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L75",
-      "community": 3,
+      "community": 8,
       "norm_label": ".googlesigninintent()",
       "id": "transcriber_authmanager_authmanager_googlesigninintent"
     },
@@ -1484,7 +1473,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L85",
-      "community": 3,
+      "community": 8,
       "norm_label": ".completegooglesignin()",
       "id": "transcriber_authmanager_authmanager_completegooglesignin"
     },
@@ -1493,7 +1482,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L97",
-      "community": 3,
+      "community": 8,
       "norm_label": ".signout()",
       "id": "transcriber_authmanager_authmanager_signout"
     },
@@ -1502,7 +1491,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L111",
-      "community": 3,
+      "community": 8,
       "norm_label": ".deleteaccount()",
       "id": "transcriber_authmanager_authmanager_deleteaccount"
     },
@@ -1511,7 +1500,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L121",
-      "community": 3,
+      "community": 8,
       "norm_label": ".todomainuser()",
       "id": "transcriber_authmanager_authmanager_todomainuser"
     },
@@ -1520,7 +1509,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L129",
-      "community": 3,
+      "community": 8,
       "norm_label": ".persistuser()",
       "id": "transcriber_authmanager_authmanager_persistuser"
     },
@@ -1529,7 +1518,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L137",
-      "community": 3,
+      "community": 8,
       "norm_label": ".loadpersisteduser()",
       "id": "transcriber_authmanager_authmanager_loadpersisteduser"
     },
@@ -1538,7 +1527,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L147",
-      "community": 3,
+      "community": 8,
       "norm_label": ".getwebclientid()",
       "id": "transcriber_authmanager_authmanager_getwebclientid"
     },
@@ -1547,7 +1536,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L157",
-      "community": 3,
+      "community": 8,
       "norm_label": ".mapautherror()",
       "id": "transcriber_authmanager_authmanager_mapautherror"
     },
@@ -1556,7 +1545,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L167",
-      "community": 3,
+      "community": 8,
       "norm_label": "user",
       "id": "transcriber_authmanager_user"
     },
@@ -1565,7 +1554,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/AuthManager.kt",
       "source_location": "L175",
-      "community": 3,
+      "community": 8,
       "norm_label": "authexception",
       "id": "transcriber_authmanager_authexception"
     },
@@ -1574,7 +1563,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionWorker.kt",
       "source_location": "L37",
-      "community": 4,
+      "community": 2,
       "norm_label": "transcriptionworker",
       "id": "transcriber_transcriptionworker_transcriptionworker"
     },
@@ -1583,7 +1572,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionWorker.kt",
       "source_location": "L44",
-      "community": 4,
+      "community": 2,
       "norm_label": ".dowork()",
       "id": "transcriber_transcriptionworker_transcriptionworker_dowork"
     },
@@ -1592,7 +1581,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionWorker.kt",
       "source_location": "L121",
-      "community": 4,
+      "community": 2,
       "norm_label": ".retryorfailure()",
       "id": "transcriber_transcriptionworker_transcriptionworker_retryorfailure"
     },
@@ -1601,7 +1590,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionWorker.kt",
       "source_location": "L124",
-      "community": 4,
+      "community": 2,
       "norm_label": ".buildforegroundinfo()",
       "id": "transcriber_transcriptionworker_transcriptionworker_buildforegroundinfo"
     },
@@ -1610,7 +1599,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionWorker.kt",
       "source_location": "L134",
-      "community": 4,
+      "community": 2,
       "norm_label": ".buildnotification()",
       "id": "transcriber_transcriptionworker_transcriptionworker_buildnotification"
     },
@@ -1619,7 +1608,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionWorker.kt",
       "source_location": "L158",
-      "community": 4,
+      "community": 2,
       "norm_label": ".ensurechannel()",
       "id": "transcriber_transcriptionworker_transcriptionworker_ensurechannel"
     },
@@ -1628,7 +1617,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionWorker.kt",
       "source_location": "L186",
-      "community": 4,
+      "community": 2,
       "norm_label": "enqueue()",
       "id": "transcriber_transcriptionworker_enqueue"
     },
@@ -1637,7 +1626,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionWorker.kt",
       "source_location": "L211",
-      "community": 4,
+      "community": 2,
       "norm_label": "cancel()",
       "id": "transcriber_transcriptionworker_cancel"
     },
@@ -1646,7 +1635,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
       "source_location": "L7",
-      "community": 4,
+      "community": 2,
       "norm_label": "melspectrogram",
       "id": "transcriber_melspectrogram_melspectrogram"
     },
@@ -1655,7 +1644,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
       "source_location": "L36",
-      "community": 4,
+      "community": 2,
       "norm_label": ".loadfilters()",
       "id": "transcriber_melspectrogram_melspectrogram_loadfilters"
     },
@@ -1664,7 +1653,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
       "source_location": "L54",
-      "community": 4,
+      "community": 2,
       "norm_label": ".extractfeatures()",
       "id": "transcriber_melspectrogram_melspectrogram_extractfeatures"
     },
@@ -1673,7 +1662,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt",
       "source_location": "L106",
-      "community": 4,
+      "community": 2,
       "norm_label": "flatspectrogram",
       "id": "transcriber_melspectrogram_flatspectrogram"
     },
@@ -1736,7 +1725,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L16",
-      "community": 10,
+      "community": 11,
       "norm_label": "modelstorage",
       "id": "transcriber_modelstorage_modelstorage"
     },
@@ -1745,7 +1734,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L22",
-      "community": 10,
+      "community": 11,
       "norm_label": ".modelsdir()",
       "id": "transcriber_modelstorage_modelstorage_modelsdir"
     },
@@ -1754,7 +1743,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L25",
-      "community": 10,
+      "community": 11,
       "norm_label": ".modelfile()",
       "id": "transcriber_modelstorage_modelstorage_modelfile"
     },
@@ -1763,7 +1752,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L28",
-      "community": 10,
+      "community": 11,
       "norm_label": ".ismodeldownloaded()",
       "id": "transcriber_modelstorage_modelstorage_ismodeldownloaded"
     },
@@ -1772,7 +1761,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L31",
-      "community": 10,
+      "community": 11,
       "norm_label": ".modelsizebytes()",
       "id": "transcriber_modelstorage_modelstorage_modelsizebytes"
     },
@@ -1781,7 +1770,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L34",
-      "community": 10,
+      "community": 11,
       "norm_label": ".deletemodel()",
       "id": "transcriber_modelstorage_modelstorage_deletemodel"
     },
@@ -1790,7 +1779,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L37",
-      "community": 10,
+      "community": 11,
       "norm_label": ".totalmodelssize()",
       "id": "transcriber_modelstorage_modelstorage_totalmodelssize"
     },
@@ -1799,7 +1788,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L41",
-      "community": 10,
+      "community": 11,
       "norm_label": ".hasanymodel()",
       "id": "transcriber_modelstorage_modelstorage_hasanymodel"
     },
@@ -1808,7 +1797,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L45",
-      "community": 10,
+      "community": 11,
       "norm_label": ".partfile()",
       "id": "transcriber_modelstorage_modelstorage_partfile"
     },
@@ -1817,7 +1806,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/CompletionFeedback.kt",
       "source_location": "L22",
-      "community": 18,
+      "community": 21,
       "norm_label": "completionfeedback",
       "id": "transcriber_completionfeedback_completionfeedback"
     },
@@ -1826,7 +1815,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/CompletionFeedback.kt",
       "source_location": "L29",
-      "community": 18,
+      "community": 21,
       "norm_label": ".play()",
       "id": "transcriber_completionfeedback_completionfeedback_play"
     },
@@ -1835,7 +1824,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/CompletionFeedback.kt",
       "source_location": "L38",
-      "community": 18,
+      "community": 21,
       "norm_label": ".playgong()",
       "id": "transcriber_completionfeedback_completionfeedback_playgong"
     },
@@ -1844,7 +1833,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/CompletionFeedback.kt",
       "source_location": "L111",
-      "community": 18,
+      "community": 21,
       "norm_label": ".vibrate()",
       "id": "transcriber_completionfeedback_completionfeedback_vibrate"
     },
@@ -1871,7 +1860,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/CTCDecoder.kt",
       "source_location": "L1",
-      "community": 4,
+      "community": 2,
       "norm_label": "ctcdecoder.kt",
       "id": "android_app_app_src_main_java_com_example_transcriber_ctcdecoder_kt"
     },
@@ -1880,7 +1869,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/CTCDecoder.kt",
       "source_location": "L3",
-      "community": 4,
+      "community": 2,
       "norm_label": "ctcdecoder",
       "id": "transcriber_ctcdecoder_ctcdecoder"
     },
@@ -1889,7 +1878,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/CTCDecoder.kt",
       "source_location": "L6",
-      "community": 4,
+      "community": 2,
       "norm_label": ".decode()",
       "id": "transcriber_ctcdecoder_ctcdecoder_decode"
     },
@@ -2024,7 +2013,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/AppStrings.kt",
       "source_location": "L8",
-      "community": 15,
+      "community": 4,
       "norm_label": "applanguage",
       "id": "ui_appstrings_applanguage"
     },
@@ -2033,7 +2022,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/AppStrings.kt",
       "source_location": "L548",
-      "community": 15,
+      "community": 4,
       "norm_label": ".stringsfor()",
       "id": "ui_appstrings_appstrings_stringsfor"
     },
@@ -2042,7 +2031,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/AppStrings.kt",
       "source_location": "L553",
-      "community": 15,
+      "community": 4,
       "norm_label": ".get()",
       "id": "ui_appstrings_appstrings_get"
     },
@@ -2051,7 +2040,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/AppStrings.kt",
       "source_location": "L563",
-      "community": 15,
+      "community": 4,
       "norm_label": "t()",
       "id": "ui_appstrings_t"
     },
@@ -2060,7 +2049,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/GoldToast.kt",
       "source_location": "L1",
-      "community": 9,
+      "community": 4,
       "norm_label": "goldtoast.kt",
       "id": "android_app_app_src_main_java_com_example_transcriber_ui_goldtoast_kt"
     },
@@ -2069,7 +2058,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/GoldToast.kt",
       "source_location": "L10",
-      "community": 9,
+      "community": 4,
       "norm_label": "showgoldtoast()",
       "id": "ui_goldtoast_showgoldtoast"
     },
@@ -2092,20 +2081,11 @@
       "id": "ui_languageselectorscreen_languageoption"
     },
     {
-      "label": "StatusPanel()",
-      "file_type": "code",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt",
-      "source_location": "L54",
-      "community": 16,
-      "norm_label": "statuspanel()",
-      "id": "ui_statuspanel_statuspanel"
-    },
-    {
       "label": "StatusIcon()",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt",
       "source_location": "L133",
-      "community": 16,
+      "community": 18,
       "norm_label": "statusicon()",
       "id": "ui_statuspanel_statusicon"
     },
@@ -2114,7 +2094,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt",
       "source_location": "L157",
-      "community": 16,
+      "community": 18,
       "norm_label": "pulsingdot()",
       "id": "ui_statuspanel_pulsingdot"
     },
@@ -2123,7 +2103,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt",
       "source_location": "L174",
-      "community": 16,
+      "community": 18,
       "norm_label": "statuscolor()",
       "id": "ui_statuspanel_statuscolor"
     },
@@ -2132,7 +2112,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt",
       "source_location": "L183",
-      "community": 16,
+      "community": 18,
       "norm_label": "keepimports()",
       "id": "ui_statuspanel_keepimports"
     },
@@ -2204,7 +2184,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/SessionDetailScreen.kt",
       "source_location": "L213",
-      "community": 9,
+      "community": 4,
       "norm_label": "audioplayercard()",
       "id": "ui_sessiondetailscreen_audioplayercard"
     },
@@ -2213,7 +2193,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/SessionDetailScreen.kt",
       "source_location": "L358",
-      "community": 9,
+      "community": 4,
       "norm_label": "metacard()",
       "id": "ui_sessiondetailscreen_metacard"
     },
@@ -2222,7 +2202,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/SessionDetailScreen.kt",
       "source_location": "L390",
-      "community": 9,
+      "community": 4,
       "norm_label": "metarow()",
       "id": "ui_sessiondetailscreen_metarow"
     },
@@ -2231,7 +2211,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/SessionDetailScreen.kt",
       "source_location": "L399",
-      "community": 9,
+      "community": 4,
       "norm_label": "actionchip()",
       "id": "ui_sessiondetailscreen_actionchip"
     },
@@ -2240,7 +2220,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/SessionDetailScreen.kt",
       "source_location": "L433",
-      "community": 9,
+      "community": 4,
       "norm_label": "formattime()",
       "id": "ui_sessiondetailscreen_formattime"
     },
@@ -2249,7 +2229,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/SessionDetailScreen.kt",
       "source_location": "L438",
-      "community": 9,
+      "community": 4,
       "norm_label": "formatdurationms()",
       "id": "ui_sessiondetailscreen_formatdurationms"
     },
@@ -2258,7 +2238,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/SessionDetailScreen.kt",
       "source_location": "L447",
-      "community": 9,
+      "community": 4,
       "norm_label": "opensessionfolder()",
       "id": "ui_sessiondetailscreen_opensessionfolder"
     },
@@ -2279,15 +2259,6 @@
       "community": 0,
       "norm_label": "qazlogo()",
       "id": "ui_qazlogo_qazlogo"
-    },
-    {
-      "label": "MoreScreen()",
-      "file_type": "code",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/MoreScreen.kt",
-      "source_location": "L35",
-      "community": 0,
-      "norm_label": "morescreen()",
-      "id": "ui_morescreen_morescreen"
     },
     {
       "label": "MoreCard()",
@@ -2452,15 +2423,6 @@
       "id": "ui_aboutscreen_techitem"
     },
     {
-      "label": "OnboardingScreen()",
-      "file_type": "code",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/OnboardingScreen.kt",
-      "source_location": "L48",
-      "community": 0,
-      "norm_label": "onboardingscreen()",
-      "id": "ui_onboardingscreen_onboardingscreen"
-    },
-    {
       "label": "ModelDownloadCard()",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/OnboardingScreen.kt",
@@ -2474,7 +2436,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/SessionDao.kt",
       "source_location": "L13",
-      "community": 2,
+      "community": 7,
       "norm_label": ".upsert()",
       "id": "db_sessiondao_sessiondao_upsert"
     },
@@ -2483,7 +2445,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/SessionDao.kt",
       "source_location": "L16",
-      "community": 2,
+      "community": 7,
       "norm_label": ".update()",
       "id": "db_sessiondao_sessiondao_update"
     },
@@ -2492,7 +2454,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/SessionDao.kt",
       "source_location": "L19",
-      "community": 2,
+      "community": 7,
       "norm_label": ".getbyid()",
       "id": "db_sessiondao_sessiondao_getbyid"
     },
@@ -2501,7 +2463,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/SessionDao.kt",
       "source_location": "L22",
-      "community": 2,
+      "community": 7,
       "norm_label": ".observebyid()",
       "id": "db_sessiondao_sessiondao_observebyid"
     },
@@ -2510,7 +2472,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/SessionDao.kt",
       "source_location": "L25",
-      "community": 2,
+      "community": 7,
       "norm_label": ".observeusersessions()",
       "id": "db_sessiondao_sessiondao_observeusersessions"
     },
@@ -2519,7 +2481,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/SessionDao.kt",
       "source_location": "L28",
-      "community": 2,
+      "community": 7,
       "norm_label": ".observeallsessions()",
       "id": "db_sessiondao_sessiondao_observeallsessions"
     },
@@ -2528,7 +2490,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/SessionDao.kt",
       "source_location": "L31",
-      "community": 2,
+      "community": 7,
       "norm_label": ".getbystatuses()",
       "id": "db_sessiondao_sessiondao_getbystatuses"
     },
@@ -2537,7 +2499,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/SessionDao.kt",
       "source_location": "L34",
-      "community": 2,
+      "community": 7,
       "norm_label": ".updatestatus()",
       "id": "db_sessiondao_sessiondao_updatestatus"
     },
@@ -2546,7 +2508,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/SessionDao.kt",
       "source_location": "L37",
-      "community": 2,
+      "community": 7,
       "norm_label": ".updatetranscript()",
       "id": "db_sessiondao_sessiondao_updatetranscript"
     },
@@ -2555,7 +2517,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/SessionDao.kt",
       "source_location": "L40",
-      "community": 2,
+      "community": 7,
       "norm_label": ".updateprogress()",
       "id": "db_sessiondao_sessiondao_updateprogress"
     },
@@ -2564,25 +2526,16 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/SessionDao.kt",
       "source_location": "L43",
-      "community": 2,
+      "community": 7,
       "norm_label": ".deletebyid()",
       "id": "db_sessiondao_sessiondao_deletebyid"
-    },
-    {
-      "label": ".sessionDao()",
-      "file_type": "code",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/db/AppDatabase.kt",
-      "source_location": "L14",
-      "community": 17,
-      "norm_label": ".sessiondao()",
-      "id": "db_appdatabase_appdatabase_sessiondao"
     },
     {
       "label": "get()",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/db/AppDatabase.kt",
       "source_location": "L20",
-      "community": 17,
+      "community": 7,
       "norm_label": "get()",
       "id": "db_appdatabase_get"
     },
@@ -2591,7 +2544,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/assets/mel_filters.json",
       "source_location": "L1",
-      "community": 27,
+      "community": 29,
       "norm_label": "mel_filters.json",
       "id": "android_app_app_src_main_assets_mel_filters_json"
     },
@@ -2600,7 +2553,7 @@
       "file_type": "code",
       "source_file": "android_app/app/src/main/assets/vocab.json",
       "source_location": "L1",
-      "community": 28,
+      "community": 30,
       "norm_label": "vocab.json",
       "id": "android_app_app_src_main_assets_vocab_json"
     },
@@ -2609,7 +2562,7 @@
       "file_type": "code",
       "source_file": ".vscode/settings.json",
       "source_location": "L1",
-      "community": 22,
+      "community": 24,
       "norm_label": "settings.json",
       "id": "vscode_settings_json"
     },
@@ -2618,7 +2571,7 @@
       "file_type": "code",
       "source_file": ".vscode/settings.json",
       "source_location": "L2",
-      "community": 22,
+      "community": 24,
       "norm_label": "java.configuration.updatebuildconfiguration",
       "id": "vscode_settings_java_configuration_updatebuildconfiguration"
     },
@@ -2627,7 +2580,7 @@
       "file_type": "code",
       "source_file": "assets/mel_filters.json",
       "source_location": "L1",
-      "community": 29,
+      "community": 31,
       "norm_label": "mel_filters.json",
       "id": "assets_mel_filters_json"
     },
@@ -2636,7 +2589,7 @@
       "file_type": "code",
       "source_file": "assets/vocab.json",
       "source_location": "L1",
-      "community": 30,
+      "community": 32,
       "norm_label": "vocab.json",
       "id": "assets_vocab_json"
     },
@@ -2645,126 +2598,461 @@
       "file_type": "code",
       "source_file": "MainActivity.kt",
       "source_location": "L1",
-      "id": "mainactivity_kt",
       "community": 1,
-      "norm_label": "mainactivity.kt"
+      "norm_label": "mainactivity.kt",
+      "id": "mainactivity_kt"
     },
     {
       "label": "SessionRepository.kt",
       "file_type": "code",
       "source_file": "SessionRepository.kt",
       "source_location": "L1",
-      "id": "sessionrepository_kt",
-      "community": 2,
-      "norm_label": "sessionrepository.kt"
+      "community": 5,
+      "norm_label": "sessionrepository.kt",
+      "id": "sessionrepository_kt"
     },
     {
       "label": ".renameSession()",
       "file_type": "code",
       "source_file": "SessionRepository.kt",
       "source_location": "L63",
-      "id": "transcriber_sessionrepository_sessionrepository_renamesession",
-      "community": 2,
-      "norm_label": ".renamesession()"
+      "community": 5,
+      "norm_label": ".renamesession()",
+      "id": "transcriber_sessionrepository_sessionrepository_renamesession"
     },
     {
       "label": "HistoryScreen.kt",
       "file_type": "code",
       "source_file": "ui/HistoryScreen.kt",
       "source_location": "L1",
-      "id": "ui_historyscreen_kt",
       "community": 0,
-      "norm_label": "historyscreen.kt"
+      "norm_label": "historyscreen.kt",
+      "id": "ui_historyscreen_kt"
     },
     {
       "label": "AppStrings.kt",
       "file_type": "code",
       "source_file": "ui/AppStrings.kt",
       "source_location": "L1",
-      "id": "ui_appstrings_kt",
-      "community": 15,
-      "norm_label": "appstrings.kt"
+      "community": 4,
+      "norm_label": "appstrings.kt",
+      "id": "ui_appstrings_kt"
     },
     {
       "label": "SessionDetailScreen.kt",
       "file_type": "code",
       "source_file": "ui/SessionDetailScreen.kt",
       "source_location": "L1",
-      "id": "ui_sessiondetailscreen_kt",
-      "community": 9,
-      "norm_label": "sessiondetailscreen.kt"
+      "community": 4,
+      "norm_label": "sessiondetailscreen.kt",
+      "id": "ui_sessiondetailscreen_kt"
     },
     {
       "label": "QazComponents.kt",
       "file_type": "code",
       "source_file": "ui/QazComponents.kt",
       "source_location": "L1",
-      "id": "ui_qazcomponents_kt",
       "community": 0,
-      "norm_label": "qazcomponents.kt"
+      "norm_label": "qazcomponents.kt",
+      "id": "ui_qazcomponents_kt"
     },
     {
       "label": "RenameSessionDialog()",
       "file_type": "code",
       "source_file": "ui/QazComponents.kt",
       "source_location": "L352",
-      "id": "ui_qazcomponents_renamesessiondialog",
-      "community": 0,
-      "norm_label": "renamesessiondialog()"
+      "community": 4,
+      "norm_label": "renamesessiondialog()",
+      "id": "ui_qazcomponents_renamesessiondialog"
     },
     {
       "label": "SessionDao.kt",
       "file_type": "code",
       "source_file": "db/SessionDao.kt",
       "source_location": "L1",
-      "id": "db_sessiondao_kt",
-      "community": 2,
-      "norm_label": "sessiondao.kt"
+      "community": 7,
+      "norm_label": "sessiondao.kt",
+      "id": "db_sessiondao_kt"
     },
     {
       "label": ".updateDisplayName()",
       "file_type": "code",
       "source_file": "db/SessionDao.kt",
       "source_location": "L43",
-      "id": "db_sessiondao_sessiondao_updatedisplayname",
-      "community": 2,
-      "norm_label": ".updatedisplayname()"
+      "community": 7,
+      "norm_label": ".updatedisplayname()",
+      "id": "db_sessiondao_sessiondao_updatedisplayname"
     },
     {
       "label": "AppDatabase.kt",
       "file_type": "code",
       "source_file": "db/AppDatabase.kt",
       "source_location": "L1",
-      "id": "db_appdatabase_kt",
-      "community": 17,
-      "norm_label": "appdatabase.kt"
+      "community": 7,
+      "norm_label": "appdatabase.kt",
+      "id": "db_appdatabase_kt"
     },
     {
       "label": "migrate()",
       "file_type": "code",
       "source_file": "db/AppDatabase.kt",
       "source_location": "L24",
-      "id": "db_appdatabase_migrate",
-      "community": 17,
-      "norm_label": "migrate()"
+      "community": 7,
+      "norm_label": "migrate()",
+      "id": "db_appdatabase_migrate"
     },
     {
       "label": "SessionEntity.kt",
       "file_type": "code",
       "source_file": "db/SessionEntity.kt",
       "source_location": "L1",
-      "id": "db_sessionentity_kt",
-      "community": 2,
-      "norm_label": "sessionentity.kt"
+      "community": 5,
+      "norm_label": "sessionentity.kt",
+      "id": "db_sessionentity_kt"
     },
     {
       "label": ".displayTitle()",
       "file_type": "code",
       "source_file": "db/SessionEntity.kt",
       "source_location": "L41",
-      "id": "db_sessionentity_sessionentity_displaytitle",
-      "community": 2,
-      "norm_label": ".displaytitle()"
+      "community": 5,
+      "norm_label": ".displaytitle()",
+      "id": "db_sessionentity_sessionentity_displaytitle"
+    },
+    {
+      "label": "TranscriptionResumer.kt",
+      "file_type": "code",
+      "source_file": "TranscriptionResumer.kt",
+      "source_location": "L1",
+      "id": "transcriptionresumer_kt",
+      "community": 19,
+      "norm_label": "transcriptionresumer.kt"
+    },
+    {
+      "label": ".markInterrupted()",
+      "file_type": "code",
+      "source_file": "TranscriptionResumer.kt",
+      "source_location": "L19",
+      "id": "transcriber_transcriptionresumer_transcriptionresumer_markinterrupted",
+      "community": 19,
+      "norm_label": ".markinterrupted()"
+    },
+    {
+      "label": "AudioCompressor.kt",
+      "file_type": "code",
+      "source_file": "AudioCompressor.kt",
+      "source_location": "L1",
+      "id": "audiocompressor_kt",
+      "community": 15,
+      "norm_label": "audiocompressor.kt"
+    },
+    {
+      "label": "FileStorage.kt",
+      "file_type": "code",
+      "source_file": "FileStorage.kt",
+      "source_location": "L1",
+      "id": "filestorage_kt",
+      "community": 3,
+      "norm_label": "filestorage.kt"
+    },
+    {
+      "label": ".writeMeta()",
+      "file_type": "code",
+      "source_file": "FileStorage.kt",
+      "source_location": "L76",
+      "id": "transcriber_filestorage_filestorage_writemeta",
+      "community": 3,
+      "norm_label": ".writemeta()"
+    },
+    {
+      "label": ".escapeJson()",
+      "file_type": "code",
+      "source_file": "FileStorage.kt",
+      "source_location": "L91",
+      "id": "transcriber_filestorage_filestorage_escapejson",
+      "community": 3,
+      "norm_label": ".escapejson()"
+    },
+    {
+      "label": "SessionMeta",
+      "file_type": "code",
+      "source_file": "FileStorage.kt",
+      "source_location": "L148",
+      "id": "transcriber_filestorage_sessionmeta",
+      "community": 5,
+      "norm_label": "sessionmeta"
+    },
+    {
+      "label": "ModelDownloadManager.kt",
+      "file_type": "code",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L1",
+      "id": "modeldownloadmanager_kt",
+      "community": 16,
+      "norm_label": "modeldownloadmanager.kt"
+    },
+    {
+      "label": ".init()",
+      "file_type": "code",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L50",
+      "id": "transcriber_modeldownloadmanager_modeldownloadmanager_init",
+      "community": 16,
+      "norm_label": ".init()"
+    },
+    {
+      "label": ".startDownload()",
+      "file_type": "code",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L69",
+      "id": "transcriber_modeldownloadmanager_modeldownloadmanager_startdownload",
+      "community": 16,
+      "norm_label": ".startdownload()"
+    },
+    {
+      "label": ".cancel()",
+      "file_type": "code",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L126",
+      "id": "transcriber_modeldownloadmanager_modeldownloadmanager_cancel",
+      "community": 16,
+      "norm_label": ".cancel()"
+    },
+    {
+      "label": ".resetState()",
+      "file_type": "code",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L141",
+      "id": "transcriber_modeldownloadmanager_modeldownloadmanager_resetstate",
+      "community": 16,
+      "norm_label": ".resetstate()"
+    },
+    {
+      "label": ".isAnyDownloading()",
+      "file_type": "code",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L151",
+      "id": "transcriber_modeldownloadmanager_modeldownloadmanager_isanydownloading",
+      "community": 16,
+      "norm_label": ".isanydownloading()"
+    },
+    {
+      "label": "DownloadUiState",
+      "file_type": "code",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L156",
+      "id": "transcriber_modeldownloadmanager_downloaduistate",
+      "community": 16,
+      "norm_label": "downloaduistate"
+    },
+    {
+      "label": ".observeUserSessions()",
+      "file_type": "code",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L18",
+      "id": "transcriber_sessionrepository_sessionrepository_observeusersessions",
+      "community": 5,
+      "norm_label": ".observeusersessions()"
+    },
+    {
+      "label": ".updateModelUsed()",
+      "file_type": "code",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L70",
+      "id": "transcriber_sessionrepository_sessionrepository_updatemodelused",
+      "community": 5,
+      "norm_label": ".updatemodelused()"
+    },
+    {
+      "label": ".writeSessionMeta()",
+      "file_type": "code",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L89",
+      "id": "transcriber_sessionrepository_sessionrepository_writesessionmeta",
+      "community": 5,
+      "norm_label": ".writesessionmeta()"
+    },
+    {
+      "label": "TranscriberApp.kt",
+      "file_type": "code",
+      "source_file": "TranscriberApp.kt",
+      "source_location": "L1",
+      "id": "transcriberapp_kt",
+      "community": 1,
+      "norm_label": "transcriberapp.kt"
+    },
+    {
+      "label": "StatusPanel.kt",
+      "file_type": "code",
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L1",
+      "id": "ui_statuspanel_kt",
+      "community": 18,
+      "norm_label": "statuspanel.kt"
+    },
+    {
+      "label": "StatusDetailDialog()",
+      "file_type": "code",
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L191",
+      "id": "ui_statuspanel_statusdetaildialog",
+      "community": 18,
+      "norm_label": "statusdetaildialog()"
+    },
+    {
+      "label": "SessionFilesDialog()",
+      "file_type": "code",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L486",
+      "id": "ui_sessiondetailscreen_sessionfilesdialog",
+      "community": 4,
+      "norm_label": "sessionfilesdialog()"
+    },
+    {
+      "label": "FileRow()",
+      "file_type": "code",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L538",
+      "id": "ui_sessiondetailscreen_filerow",
+      "community": 4,
+      "norm_label": "filerow()"
+    },
+    {
+      "label": "openFileExternally()",
+      "file_type": "code",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L596",
+      "id": "ui_sessiondetailscreen_openfileexternally",
+      "community": 4,
+      "norm_label": "openfileexternally()"
+    },
+    {
+      "label": "shareFile()",
+      "file_type": "code",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L617",
+      "id": "ui_sessiondetailscreen_sharefile",
+      "community": 4,
+      "norm_label": "sharefile()"
+    },
+    {
+      "label": "formatFileSize()",
+      "file_type": "code",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L639",
+      "id": "ui_sessiondetailscreen_formatfilesize",
+      "community": 4,
+      "norm_label": "formatfilesize()"
+    },
+    {
+      "label": "MoreScreen.kt",
+      "file_type": "code",
+      "source_file": "ui/MoreScreen.kt",
+      "source_location": "L1",
+      "id": "ui_morescreen_kt",
+      "community": 0,
+      "norm_label": "morescreen.kt"
+    },
+    {
+      "label": "OnboardingScreen.kt",
+      "file_type": "code",
+      "source_file": "ui/OnboardingScreen.kt",
+      "source_location": "L1",
+      "id": "ui_onboardingscreen_kt",
+      "community": 0,
+      "norm_label": "onboardingscreen.kt"
+    },
+    {
+      "label": "SessionDao",
+      "file_type": "code",
+      "source_file": "db/SessionDao.kt",
+      "source_location": "L10",
+      "id": "db_sessiondao_sessiondao",
+      "community": 7,
+      "norm_label": "sessiondao"
+    },
+    {
+      "label": ".updateModelUsed()",
+      "file_type": "code",
+      "source_file": "db/SessionDao.kt",
+      "source_location": "L46",
+      "id": "db_sessiondao_sessiondao_updatemodelused",
+      "community": 7,
+      "norm_label": ".updatemodelused()"
+    },
+    {
+      "label": ".stableNumberIn()",
+      "file_type": "code",
+      "source_file": "db/SessionEntity.kt",
+      "source_location": "L48",
+      "id": "db_sessionentity_sessionentity_stablenumberin",
+      "community": 5,
+      "norm_label": ".stablenumberin()"
+    },
+    {
+      "label": "QazTriber Mobile App Overview",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "claude_md_qaztriber_mobile",
+      "community": 20,
+      "norm_label": "qaztriber mobile app overview"
+    },
+    {
+      "label": "GigaAM Pipeline Architecture",
+      "file_type": "rationale",
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "claude_md_pipeline_arch",
+      "community": 20,
+      "norm_label": "gigaam pipeline architecture"
+    },
+    {
+      "label": "VPS Model Download Strategy",
+      "file_type": "rationale",
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "claude_md_model_download_strategy",
+      "community": 20,
+      "norm_label": "vps model download strategy"
+    },
+    {
+      "label": "Offline ONNX Inference Design",
+      "file_type": "rationale",
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "claude_md_offline_inference",
+      "community": 20,
+      "norm_label": "offline onnx inference design"
+    },
+    {
+      "label": "WAV-to-AAC Auto Compression",
+      "file_type": "rationale",
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "claude_md_compression_strategy",
+      "community": 33,
+      "norm_label": "wav-to-aac auto compression"
     }
   ],
   "links": [
@@ -3366,7 +3654,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L172",
+      "source_location": "L174",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_mainactivity_oncreate",
@@ -3398,7 +3686,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L180",
+      "source_location": "L182",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3408,7 +3696,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L192",
+      "source_location": "L194",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3419,7 +3707,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L206",
+      "source_location": "L208",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_transcriberroot",
@@ -3430,7 +3718,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L217",
+      "source_location": "L219",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_transcriberroot",
@@ -3441,7 +3729,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L242",
+      "source_location": "L244",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_transcriberroot",
@@ -3452,7 +3740,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L255",
+      "source_location": "L257",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_transcriberroot",
@@ -3503,7 +3791,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L287",
+      "source_location": "L289",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3514,7 +3802,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1016",
+      "source_location": "L919",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_appcontent",
@@ -3535,7 +3823,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L417",
+      "source_location": "L359",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3545,7 +3833,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L418",
+      "source_location": "L360",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3555,7 +3843,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L419",
+      "source_location": "L361",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3565,7 +3853,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L420",
+      "source_location": "L362",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3575,7 +3863,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L421",
+      "source_location": "L363",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3585,7 +3873,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L422",
+      "source_location": "L364",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3595,7 +3883,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L423",
+      "source_location": "L365",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3605,7 +3893,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L424",
+      "source_location": "L366",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3615,7 +3903,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L425",
+      "source_location": "L367",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3625,7 +3913,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L426",
+      "source_location": "L368",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3636,7 +3924,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L987",
+      "source_location": "L889",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_appcontent",
@@ -3646,7 +3934,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L427",
+      "source_location": "L369",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -3657,7 +3945,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1232",
+      "source_location": "L1141",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_homescreen",
@@ -3668,7 +3956,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1382",
+      "source_location": "L1295",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_sourcecard",
@@ -3679,7 +3967,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1393",
+      "source_location": "L1306",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_headerrow",
@@ -3690,7 +3978,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1428",
+      "source_location": "L1341",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_offlinepanel",
@@ -3701,7 +3989,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1467",
+      "source_location": "L1380",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_audiosection",
@@ -3712,7 +4000,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1580",
+      "source_location": "L1493",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_pendingfilecard",
@@ -3723,7 +4011,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1671",
+      "source_location": "L1584",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_recentsessionrow",
@@ -3734,7 +4022,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1720",
+      "source_location": "L1633",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_textoverlay",
@@ -3745,7 +4033,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1819",
+      "source_location": "L1733",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_settingsscreen",
@@ -3756,7 +4044,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1934",
+      "source_location": "L1830",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_settingslinkcard",
@@ -3767,7 +4055,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1956",
+      "source_location": "L1852",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_settingschoice",
@@ -3801,7 +4089,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L96",
+      "source_location": "L97",
       "weight": 1.0,
       "source": "ui_historyscreen_kt",
       "target": "transcriber_mainactivity_text"
@@ -3812,7 +4100,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L264",
+      "source_location": "L263",
       "weight": 1.0,
       "source": "ui_historyscreen_sessioncard",
       "target": "transcriber_mainactivity_text"
@@ -3823,7 +4111,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L314",
+      "source_location": "L313",
       "weight": 1.0,
       "source": "ui_historyscreen_statusbadge",
       "target": "transcriber_mainactivity_text"
@@ -3888,10 +4176,10 @@
       "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt",
-      "source_location": "L80",
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L81",
       "weight": 1.0,
-      "source": "ui_statuspanel_statuspanel",
+      "source": "ui_statuspanel_kt",
       "target": "transcriber_mainactivity_text"
     },
     {
@@ -3922,7 +4210,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L132",
+      "source_location": "L136",
       "weight": 1.0,
       "source": "ui_sessiondetailscreen_kt",
       "target": "transcriber_mainactivity_text"
@@ -3933,7 +4221,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L291",
+      "source_location": "L308",
       "weight": 1.0,
       "source": "ui_sessiondetailscreen_audioplayercard",
       "target": "transcriber_mainactivity_text"
@@ -3944,7 +4232,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L388",
+      "source_location": "L405",
       "weight": 1.0,
       "source": "ui_sessiondetailscreen_metacard",
       "target": "transcriber_mainactivity_text"
@@ -3955,7 +4243,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L413",
+      "source_location": "L430",
       "weight": 1.0,
       "source": "ui_sessiondetailscreen_metarow",
       "target": "transcriber_mainactivity_text"
@@ -3966,7 +4254,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L440",
+      "source_location": "L457",
       "weight": 1.0,
       "source": "ui_sessiondetailscreen_actionchip",
       "target": "transcriber_mainactivity_text"
@@ -3976,8 +4264,8 @@
       "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/MoreScreen.kt",
-      "source_location": "L76",
+      "source_file": "ui/MoreScreen.kt",
+      "source_location": "L103",
       "weight": 1.0,
       "source": "ui_morescreen_morecard",
       "target": "transcriber_mainactivity_text"
@@ -4086,10 +4374,10 @@
       "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/OnboardingScreen.kt",
-      "source_location": "L77",
+      "source_file": "ui/OnboardingScreen.kt",
+      "source_location": "L83",
       "weight": 1.0,
-      "source": "ui_onboardingscreen_onboardingscreen",
+      "source": "ui_onboardingscreen_kt",
       "target": "transcriber_mainactivity_text"
     },
     {
@@ -4097,8 +4385,8 @@
       "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/OnboardingScreen.kt",
-      "source_location": "L192",
+      "source_file": "ui/OnboardingScreen.kt",
+      "source_location": "L209",
       "weight": 1.0,
       "source": "ui_onboardingscreen_modeldownloadcard",
       "target": "transcriber_mainactivity_text"
@@ -4115,10 +4403,54 @@
       "target": "transcriber_mainactivity_text"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L209",
+      "weight": 1.0,
+      "source": "ui_statuspanel_statusdetaildialog",
+      "target": "transcriber_mainactivity_text"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L505",
+      "weight": 1.0,
+      "source": "ui_sessiondetailscreen_sessionfilesdialog",
+      "target": "transcriber_mainactivity_text"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L566",
+      "weight": 1.0,
+      "source": "ui_sessiondetailscreen_filerow",
+      "target": "transcriber_mainactivity_text"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "ui/MoreScreen.kt",
+      "source_location": "L77",
+      "weight": 1.0,
+      "source": "ui_morescreen_kt",
+      "target": "transcriber_mainactivity_text"
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L430",
+      "source_location": "L372",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4129,7 +4461,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L913",
+      "source_location": "L822",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_appcontent",
@@ -4140,7 +4472,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1077",
+      "source_location": "L981",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_appcontent",
@@ -4151,7 +4483,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1097",
+      "source_location": "L1002",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_appcontent",
@@ -4196,7 +4528,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "MainActivity.kt",
-      "source_location": "L983",
+      "source_location": "L885",
       "weight": 1.0,
       "source": "transcriber_mainactivity_appcontent",
       "target": "ui_historyscreen_kt"
@@ -4218,7 +4550,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "MainActivity.kt",
-      "source_location": "L1052",
+      "source_location": "L955",
       "weight": 1.0,
       "source": "transcriber_mainactivity_appcontent",
       "target": "ui_sessiondetailscreen_kt"
@@ -4239,17 +4571,17 @@
       "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
-      "source_location": "L1078",
+      "source_file": "MainActivity.kt",
+      "source_location": "L995",
       "weight": 1.0,
       "source": "transcriber_mainactivity_appcontent",
-      "target": "ui_morescreen_morescreen"
+      "target": "ui_morescreen_kt"
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1175",
+      "source_location": "L1082",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4260,7 +4592,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1279",
+      "source_location": "L1188",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_homescreen",
@@ -4271,7 +4603,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1302",
+      "source_location": "L1211",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_homescreen",
@@ -4282,7 +4614,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1321",
+      "source_location": "L1230",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_homescreen",
@@ -4293,7 +4625,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1354",
+      "source_location": "L1267",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_homescreen",
@@ -4305,7 +4637,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "MainActivity.kt",
-      "source_location": "L1217",
+      "source_location": "L1126",
       "weight": 1.0,
       "source": "transcriber_mainactivity_homescreen",
       "target": "ui_qazcomponents_qaztopbar"
@@ -4316,7 +4648,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "MainActivity.kt",
-      "source_location": "L1249",
+      "source_location": "L1158",
       "weight": 1.0,
       "source": "transcriber_mainactivity_homescreen",
       "target": "ui_qazcomponents_qazglasscard"
@@ -4327,7 +4659,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "MainActivity.kt",
-      "source_location": "L1256",
+      "source_location": "L1165",
       "weight": 1.0,
       "source": "transcriber_mainactivity_homescreen",
       "target": "ui_qazcomponents_qazgoldbutton"
@@ -4338,7 +4670,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "MainActivity.kt",
-      "source_location": "L1270",
+      "source_location": "L1179",
       "weight": 1.0,
       "source": "transcriber_mainactivity_homescreen",
       "target": "ui_qazcomponents_qazgoldrecordbutton"
@@ -4349,7 +4681,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "MainActivity.kt",
-      "source_location": "L1333",
+      "source_location": "L1242",
       "weight": 1.0,
       "source": "transcriber_mainactivity_homescreen",
       "target": "ui_qazcomponents_qazlanguageselector"
@@ -4359,11 +4691,11 @@
       "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/MainActivity.kt",
-      "source_location": "L1324",
+      "source_file": "MainActivity.kt",
+      "source_location": "L1246",
       "weight": 1.0,
       "source": "transcriber_mainactivity_homescreen",
-      "target": "ui_statuspanel_statuspanel"
+      "target": "ui_statuspanel_kt"
     },
     {
       "relation": "calls",
@@ -4371,7 +4703,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "MainActivity.kt",
-      "source_location": "L1350",
+      "source_location": "L1263",
       "weight": 1.0,
       "source": "transcriber_mainactivity_homescreen",
       "target": "ui_qazcomponents_qazsectionheader"
@@ -4391,7 +4723,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1367",
+      "source_location": "L1280",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4403,7 +4735,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "MainActivity.kt",
-      "source_location": "L1370",
+      "source_location": "L1283",
       "weight": 1.0,
       "source": "transcriber_mainactivity_sourcecard",
       "target": "ui_qazcomponents_qazglasscard"
@@ -4412,7 +4744,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1387",
+      "source_location": "L1300",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4433,7 +4765,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1414",
+      "source_location": "L1327",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4443,7 +4775,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1454",
+      "source_location": "L1367",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4454,7 +4786,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1475",
+      "source_location": "L1388",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_audiosection",
@@ -4465,7 +4797,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1480",
+      "source_location": "L1393",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_audiosection",
@@ -4475,7 +4807,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1510",
+      "source_location": "L1423",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4486,7 +4818,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1581",
+      "source_location": "L1494",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_pendingfilecard",
@@ -4497,7 +4829,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1627",
+      "source_location": "L1540",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_pendingfilecard",
@@ -4507,7 +4839,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1652",
+      "source_location": "L1565",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4518,7 +4850,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1682",
+      "source_location": "L1595",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_recentsessionrow",
@@ -4529,7 +4861,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1682",
+      "source_location": "L1595",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_recentsessionrow",
@@ -4539,7 +4871,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1694",
+      "source_location": "L1607",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4549,7 +4881,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1700",
+      "source_location": "L1613",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4559,7 +4891,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1709",
+      "source_location": "L1622",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4569,7 +4901,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1740",
+      "source_location": "L1653",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4580,7 +4912,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1767",
+      "source_location": "L1681",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_settingsscreen",
@@ -4591,7 +4923,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1844",
+      "source_location": "L1758",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_settingsscreen",
@@ -4602,7 +4934,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1846",
+      "source_location": "L1760",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_mainactivity_settingsscreen",
@@ -4614,7 +4946,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "MainActivity.kt",
-      "source_location": "L1763",
+      "source_location": "L1677",
       "weight": 1.0,
       "source": "transcriber_mainactivity_settingsscreen",
       "target": "ui_qazcomponents_qaztopbar"
@@ -4625,7 +4957,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "MainActivity.kt",
-      "source_location": "L1766",
+      "source_location": "L1680",
       "weight": 1.0,
       "source": "transcriber_mainactivity_settingsscreen",
       "target": "ui_qazcomponents_qazsectionheader"
@@ -4645,7 +4977,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1922",
+      "source_location": "L1818",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4655,7 +4987,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1942",
+      "source_location": "L1838",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4665,7 +4997,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1967",
+      "source_location": "L1863",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4675,7 +5007,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L1982",
+      "source_location": "L1878",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4685,7 +5017,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L2003",
+      "source_location": "L1899",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4695,7 +5027,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L2055",
+      "source_location": "L1951",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4716,7 +5048,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L2086",
+      "source_location": "L1982",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -4729,28 +5061,8 @@
       "source_location": "L23",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "transcriber_transcriptionresumer_transcriptionresumer",
+      "source": "transcriptionresumer_kt",
       "target": "transcriber_transcriptionresumer_transcriptionresumer_resumepending"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionResumer.kt",
-      "source_location": "L65",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_transcriptionresumer_transcriptionresumer",
-      "target": "transcriber_transcriptionresumer_transcriptionresumer_determinesourceuri"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionResumer.kt",
-      "source_location": "L82",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_transcriptionresumer_transcriptionresumer",
-      "target": "transcriber_transcriptionresumer_transcriptionresumer_isworkrunning"
     },
     {
       "relation": "calls",
@@ -4762,6 +5074,26 @@
       "confidence_score": 1.0,
       "source": "transcriber_transcriptionresumer_transcriptionresumer_resumepending",
       "target": "transcriber_transcriptionresumer_transcriptionresumer_determinesourceuri"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/TranscriptionResumer.kt",
+      "source_location": "L65",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriptionresumer_kt",
+      "target": "transcriber_transcriptionresumer_transcriptionresumer_determinesourceuri"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "TranscriptionResumer.kt",
+      "source_location": "L52",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriptionresumer_kt",
+      "target": "transcriber_transcriptionresumer_transcriptionresumer_isworkrunning"
     },
     {
       "relation": "contains",
@@ -4940,70 +5272,20 @@
       "target": "transcriber_transcriptionforegroundservice_transcriptionforegroundservice_buildnotification"
     },
     {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
-      "source_location": "L134",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_audiocompressor_audiocompressor",
-      "target": "transcriber_audiocompressor_wavinfo"
-    },
-    {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
+      "source_file": "AudioCompressor.kt",
       "source_location": "L33",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "transcriber_audiocompressor_audiocompressor",
+      "source": "audiocompressor_kt",
       "target": "transcriber_audiocompressor_audiocompressor_compresswavtoaac"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
-      "source_location": "L136",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_audiocompressor_audiocompressor",
-      "target": "transcriber_audiocompressor_audiocompressor_readwavheader"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
-      "source_location": "L161",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_audiocompressor_audiocompressor",
-      "target": "transcriber_audiocompressor_audiocompressor_readpcmfromwav"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
-      "source_location": "L175",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_audiocompressor_audiocompressor",
-      "target": "transcriber_audiocompressor_audiocompressor_playableaudiofile"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
-      "source_location": "L190",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_audiocompressor_audiocompressor",
-      "target": "transcriber_audiocompressor_audiocompressor_compressallwav"
     },
     {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
+      "source_file": "AudioCompressor.kt",
       "source_location": "L45",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -5014,7 +5296,7 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
+      "source_file": "AudioCompressor.kt",
       "source_location": "L67",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -5033,15 +5315,65 @@
       "target": "transcriber_audiocompressor_audiocompressor_compresswavtoaac"
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AudioCompressor.kt",
+      "source_location": "L134",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "audiocompressor_kt",
+      "target": "transcriber_audiocompressor_wavinfo"
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
+      "source_file": "AudioCompressor.kt",
       "source_location": "L149",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_audiocompressor_audiocompressor_readwavheader",
       "target": "transcriber_audiocompressor_wavinfo"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "AudioCompressor.kt",
+      "source_location": "L136",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "audiocompressor_kt",
+      "target": "transcriber_audiocompressor_audiocompressor_readwavheader"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "AudioCompressor.kt",
+      "source_location": "L161",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "audiocompressor_kt",
+      "target": "transcriber_audiocompressor_audiocompressor_readpcmfromwav"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "AudioCompressor.kt",
+      "source_location": "L175",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "audiocompressor_kt",
+      "target": "transcriber_audiocompressor_audiocompressor_playableaudiofile"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/AudioCompressor.kt",
+      "source_location": "L190",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "audiocompressor_kt",
+      "target": "transcriber_audiocompressor_audiocompressor_compressallwav"
     },
     {
       "relation": "method",
@@ -5160,188 +5492,18 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
+      "source_file": "FileStorage.kt",
       "source_location": "L25",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
+      "source": "filestorage_kt",
       "target": "transcriber_filestorage_filestorage_rootdir"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L28",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_sessionsdir"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L31",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_sessiondir"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L34",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_audiopcmfile"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L37",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_audiowavfile"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L40",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_transcriptfile"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L43",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_metafile"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L47",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_exists"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L54",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_hasaudio"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L57",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_hastranscript"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L60",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_readtranscript"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L64",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_writetranscript"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L69",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_deletesession"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L75",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_shareuri"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L79",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_audiosizebytes"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L86",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_m4afile"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L90",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_totalaudiosizebytes"
-    },
-    {
-      "relation": "method",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L107",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage",
-      "target": "transcriber_filestorage_filestorage_deleteallaudio"
     },
     {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
+      "source_file": "FileStorage.kt",
       "source_location": "L29",
       "weight": 1.0,
       "confidence_score": 1.0,
@@ -5349,11 +5511,21 @@
       "target": "transcriber_filestorage_filestorage_rootdir"
     },
     {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L28",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_sessionsdir"
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L32",
+      "source_file": "FileStorage.kt",
+      "source_location": "L36",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_sessiondir",
@@ -5363,8 +5535,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L91",
+      "source_file": "FileStorage.kt",
+      "source_location": "L116",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_totalaudiosizebytes",
@@ -5374,19 +5546,29 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L108",
+      "source_file": "FileStorage.kt",
+      "source_location": "L133",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_deleteallaudio",
       "target": "transcriber_filestorage_filestorage_sessionsdir"
     },
     {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L35",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_sessiondir"
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L35",
+      "source_file": "FileStorage.kt",
+      "source_location": "L39",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_audiopcmfile",
@@ -5396,8 +5578,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L38",
+      "source_file": "FileStorage.kt",
+      "source_location": "L42",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_audiowavfile",
@@ -5407,8 +5589,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L41",
+      "source_file": "FileStorage.kt",
+      "source_location": "L45",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_transcriptfile",
@@ -5418,8 +5600,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L44",
+      "source_file": "FileStorage.kt",
+      "source_location": "L48",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_metafile",
@@ -5429,8 +5611,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L48",
+      "source_file": "FileStorage.kt",
+      "source_location": "L52",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_exists",
@@ -5440,8 +5622,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L70",
+      "source_file": "FileStorage.kt",
+      "source_location": "L95",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_deletesession",
@@ -5451,19 +5633,29 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L87",
+      "source_file": "FileStorage.kt",
+      "source_location": "L112",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_m4afile",
       "target": "transcriber_filestorage_filestorage_sessiondir"
     },
     {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L38",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_audiopcmfile"
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L49",
+      "source_file": "FileStorage.kt",
+      "source_location": "L53",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_exists",
@@ -5473,8 +5665,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L55",
+      "source_file": "FileStorage.kt",
+      "source_location": "L59",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_hasaudio",
@@ -5484,8 +5676,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L80",
+      "source_file": "FileStorage.kt",
+      "source_location": "L105",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_audiosizebytes",
@@ -5495,8 +5687,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L95",
+      "source_file": "FileStorage.kt",
+      "source_location": "L120",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_totalaudiosizebytes",
@@ -5506,19 +5698,29 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L113",
+      "source_file": "FileStorage.kt",
+      "source_location": "L138",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_deleteallaudio",
       "target": "transcriber_filestorage_filestorage_audiopcmfile"
     },
     {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L41",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_audiowavfile"
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L50",
+      "source_file": "FileStorage.kt",
+      "source_location": "L54",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_exists",
@@ -5528,8 +5730,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L55",
+      "source_file": "FileStorage.kt",
+      "source_location": "L59",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_hasaudio",
@@ -5539,8 +5741,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L82",
+      "source_file": "FileStorage.kt",
+      "source_location": "L107",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_audiosizebytes",
@@ -5550,8 +5752,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L96",
+      "source_file": "FileStorage.kt",
+      "source_location": "L121",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_totalaudiosizebytes",
@@ -5561,19 +5763,29 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L114",
+      "source_file": "FileStorage.kt",
+      "source_location": "L139",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_deleteallaudio",
       "target": "transcriber_filestorage_filestorage_audiowavfile"
     },
     {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L44",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_transcriptfile"
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L51",
+      "source_file": "FileStorage.kt",
+      "source_location": "L55",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_exists",
@@ -5583,8 +5795,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L58",
+      "source_file": "FileStorage.kt",
+      "source_location": "L62",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_hastranscript",
@@ -5594,8 +5806,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L61",
+      "source_file": "FileStorage.kt",
+      "source_location": "L65",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_readtranscript",
@@ -5605,19 +5817,50 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L65",
+      "source_file": "FileStorage.kt",
+      "source_location": "L69",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_writetranscript",
       "target": "transcriber_filestorage_filestorage_transcriptfile"
     },
     {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L47",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_metafile"
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L55",
+      "source_file": "FileStorage.kt",
+      "source_location": "L88",
+      "weight": 1.0,
+      "source": "transcriber_filestorage_filestorage_writemeta",
+      "target": "transcriber_filestorage_filestorage_metafile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L51",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_exists"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L59",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_hasaudio",
@@ -5627,8 +5870,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L58",
+      "source_file": "FileStorage.kt",
+      "source_location": "L62",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_hastranscript",
@@ -5638,8 +5881,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L61",
+      "source_file": "FileStorage.kt",
+      "source_location": "L65",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_readtranscript",
@@ -5649,8 +5892,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L71",
+      "source_file": "FileStorage.kt",
+      "source_location": "L96",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_deletesession",
@@ -5660,8 +5903,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L81",
+      "source_file": "FileStorage.kt",
+      "source_location": "L106",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_audiosizebytes",
@@ -5671,8 +5914,8 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L92",
+      "source_file": "FileStorage.kt",
+      "source_location": "L117",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_totalaudiosizebytes",
@@ -5682,19 +5925,99 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L109",
+      "source_file": "FileStorage.kt",
+      "source_location": "L134",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_deleteallaudio",
       "target": "transcriber_filestorage_filestorage_exists"
     },
     {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L58",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_hasaudio"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L61",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_hastranscript"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L64",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_readtranscript"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L68",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_writetranscript"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L94",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_deletesession"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L100",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_shareuri"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L104",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_audiosizebytes"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L111",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_m4afile"
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
-      "source_location": "L97",
+      "source_file": "FileStorage.kt",
+      "source_location": "L122",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_filestorage_filestorage_totalaudiosizebytes",
@@ -5704,12 +6027,32 @@
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/FileStorage.kt",
+      "source_file": "FileStorage.kt",
+      "source_location": "L140",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "transcriber_filestorage_filestorage_deleteallaudio",
+      "target": "transcriber_filestorage_filestorage_m4afile"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
       "source_location": "L115",
       "weight": 1.0,
       "confidence_score": 1.0,
-      "source": "transcriber_filestorage_filestorage_deleteallaudio",
-      "target": "transcriber_filestorage_filestorage_m4afile"
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_totalaudiosizebytes"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L132",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_deleteallaudio"
     },
     {
       "relation": "contains",
@@ -5985,6 +6328,39 @@
       "target": "transcriber_sessionrepository_sessionrepository_getbyid"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L66",
+      "weight": 1.0,
+      "source": "transcriber_sessionrepository_sessionrepository_renamesession",
+      "target": "transcriber_sessionrepository_sessionrepository_getbyid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "transcriber_sessionrepository_sessionrepository_updatemodelused",
+      "target": "transcriber_sessionrepository_sessionrepository_getbyid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L80",
+      "weight": 1.0,
+      "source": "transcriber_sessionrepository_sessionrepository_finalizetranscript",
+      "target": "transcriber_sessionrepository_sessionrepository_getbyid",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
@@ -6006,10 +6382,21 @@
       "target": "db_sessionentity_kt"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L51",
+      "weight": 1.0,
+      "source": "transcriber_sessionrepository_sessionrepository_createsession",
+      "target": "transcriber_sessionrepository_sessionrepository_writesessionmeta",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
-      "source_location": "L54",
+      "source_location": "L55",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "sessionrepository_kt",
@@ -6019,7 +6406,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
-      "source_location": "L58",
+      "source_location": "L59",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "sessionrepository_kt",
@@ -6029,7 +6416,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
-      "source_location": "L67",
+      "source_location": "L75",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "sessionrepository_kt",
@@ -6040,17 +6427,28 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
-      "source_location": "L70",
+      "source_location": "L78",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_sessionrepository_sessionrepository_finalizetranscript",
       "target": "transcriber_sessionrepository_sessionrepository_updatetranscript"
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L80",
+      "weight": 1.0,
+      "source": "transcriber_sessionrepository_sessionrepository_finalizetranscript",
+      "target": "transcriber_sessionrepository_sessionrepository_writesessionmeta",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
-      "source_location": "L74",
+      "source_location": "L84",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "sessionrepository_kt",
@@ -6060,7 +6458,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
-      "source_location": "L79",
+      "source_location": "L102",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "sessionrepository_kt",
@@ -6071,7 +6469,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
-      "source_location": "L80",
+      "source_location": "L103",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "transcriber_sessionrepository_sessionrepository_deletefilesonly",
@@ -6081,7 +6479,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
-      "source_location": "L84",
+      "source_location": "L107",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "sessionrepository_kt",
@@ -6091,7 +6489,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
-      "source_location": "L90",
+      "source_location": "L113",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "sessionrepository_kt",
@@ -6101,7 +6499,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
-      "source_location": "L94",
+      "source_location": "L117",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "sessionrepository_kt",
@@ -7007,6 +7405,26 @@
       "target": "transcriber_completionfeedback_completionfeedback_vibrate"
     },
     {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "TranscriberApp.kt",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "transcriberapp_kt",
+      "target": "transcriber_transcriberapp_transcriberapp_oncreate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "TranscriberApp.kt",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "transcriberapp_kt",
+      "target": "transcriber_transcriberapp_get",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/CTCDecoder.kt",
@@ -7106,7 +7524,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L255",
+      "source_location": "L254",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_historyscreen_sessioncard",
@@ -7117,7 +7535,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L279",
+      "source_location": "L278",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_historyscreen_sessioncard",
@@ -7128,7 +7546,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L279",
+      "source_location": "L278",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_historyscreen_sessioncard",
@@ -7139,7 +7557,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L284",
+      "source_location": "L283",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_historyscreen_sessioncard",
@@ -7151,7 +7569,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L241",
+      "source_location": "L240",
       "weight": 1.0,
       "source": "ui_historyscreen_sessioncard",
       "target": "ui_qazcomponents_qazglasscard"
@@ -7160,7 +7578,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L311",
+      "source_location": "L310",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_historyscreen_kt",
@@ -7171,7 +7589,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L313",
+      "source_location": "L312",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_historyscreen_statusbadge",
@@ -7181,7 +7599,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L322",
+      "source_location": "L321",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_historyscreen_kt",
@@ -7191,7 +7609,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L329",
+      "source_location": "L328",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_historyscreen_kt",
@@ -7201,7 +7619,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "MainActivity.kt",
-      "source_location": "L2080",
+      "source_location": "L1976",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "mainactivity_kt",
@@ -7211,7 +7629,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L332",
+      "source_location": "L331",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_historyscreen_kt",
@@ -7423,55 +7841,77 @@
     {
       "relation": "calls",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt",
-      "source_location": "L78",
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L79",
       "weight": 1.0,
       "confidence_score": 1.0,
       "context": "call",
-      "source": "ui_statuspanel_statuspanel",
+      "source": "ui_statuspanel_kt",
       "target": "ui_statuspanel_statusicon"
     },
     {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt",
-      "source_location": "L157",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "ui_statuspanel_statuspanel",
-      "target": "ui_statuspanel_pulsingdot"
-    },
-    {
-      "relation": "calls",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt",
-      "source_location": "L65",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "context": "call",
-      "source": "ui_statuspanel_statuspanel",
-      "target": "ui_statuspanel_statuscolor"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt",
-      "source_location": "L183",
-      "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "ui_statuspanel_statuspanel",
-      "target": "ui_statuspanel_keepimports"
-    },
-    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt",
-      "source_location": "L136",
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L137",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_statuspanel_statusicon",
       "target": "ui_statuspanel_pulsingdot"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L207",
+      "weight": 1.0,
+      "source": "ui_statuspanel_statusdetaildialog",
+      "target": "ui_statuspanel_statusicon",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L158",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "ui_statuspanel_kt",
+      "target": "ui_statuspanel_pulsingdot"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L66",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "context": "call",
+      "source": "ui_statuspanel_kt",
+      "target": "ui_statuspanel_statuscolor"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L201",
+      "weight": 1.0,
+      "source": "ui_statuspanel_statusdetaildialog",
+      "target": "ui_statuspanel_statuscolor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L184",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "ui_statuspanel_kt",
+      "target": "ui_statuspanel_keepimports"
     },
     {
       "relation": "calls",
@@ -7583,7 +8023,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L119",
+      "source_location": "L123",
       "weight": 1.0,
       "confidence_score": 1.0,
       "context": "call",
@@ -7595,7 +8035,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L353",
+      "source_location": "L370",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_sessiondetailscreen_audioplayercard",
@@ -7605,7 +8045,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L113",
+      "source_location": "L117",
       "weight": 1.0,
       "confidence_score": 1.0,
       "context": "call",
@@ -7617,7 +8057,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L393",
+      "source_location": "L410",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_sessiondetailscreen_metacard",
@@ -7628,7 +8068,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L394",
+      "source_location": "L411",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_sessiondetailscreen_metacard",
@@ -7638,7 +8078,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L409",
+      "source_location": "L426",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_sessiondetailscreen_kt",
@@ -7648,7 +8088,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L174",
+      "source_location": "L178",
       "weight": 1.0,
       "confidence_score": 1.0,
       "context": "call",
@@ -7659,7 +8099,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L452",
+      "source_location": "L469",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_sessiondetailscreen_kt",
@@ -7669,7 +8109,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L457",
+      "source_location": "L474",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "ui_sessiondetailscreen_kt",
@@ -7726,18 +8166,18 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/OnboardingScreen.kt",
       "source_location": "L70",
       "weight": 1.0,
-      "source": "ui_onboardingscreen_onboardingscreen",
+      "source": "ui_onboardingscreen_kt",
       "target": "ui_qazlogo_qazlogo"
     },
     {
       "relation": "calls",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/MoreScreen.kt",
-      "source_location": "L49",
+      "source_file": "ui/MoreScreen.kt",
+      "source_location": "L61",
       "weight": 1.0,
       "confidence_score": 1.0,
       "context": "call",
-      "source": "ui_morescreen_morescreen",
+      "source": "ui_morescreen_kt",
       "target": "ui_morescreen_morecard"
     },
     {
@@ -7745,41 +8185,8 @@
       "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/MoreScreen.kt",
-      "source_location": "L46",
-      "weight": 1.0,
-      "source": "ui_morescreen_morescreen",
-      "target": "ui_qazcomponents_qaztopbar"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/MoreScreen.kt",
-      "source_location": "L48",
-      "weight": 1.0,
-      "source": "ui_morescreen_morescreen",
-      "target": "ui_qazcomponents_qazsectionheader"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/MoreScreen.kt",
-      "source_location": "L62",
-      "weight": 1.0,
-      "source": "ui_morescreen_morescreen",
-      "target": "ui_qazbottombar_qazbottombar"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/MoreScreen.kt",
-      "source_location": "L69",
+      "source_file": "ui/MoreScreen.kt",
+      "source_location": "L96",
       "weight": 1.0,
       "source": "ui_morescreen_morecard",
       "target": "ui_qazcomponents_qazglasscard"
@@ -7793,6 +8200,17 @@
       "confidence_score": 1.0,
       "source": "ui_qazbottombar_qazbottombar",
       "target": "ui_qazbottombar_homenav"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/MoreScreen.kt",
+      "source_location": "L62",
+      "weight": 1.0,
+      "source": "ui_morescreen_kt",
+      "target": "ui_qazbottombar_qazbottombar"
     },
     {
       "relation": "calls",
@@ -7933,9 +8351,9 @@
       "source_file": "ui/QazComponents.kt",
       "source_location": "L60",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_qazcomponents_kt",
-      "target": "ui_qazcomponents_qazglasscard",
-      "confidence_score": 1.0
+      "target": "ui_qazcomponents_qazglasscard"
     },
     {
       "relation": "calls",
@@ -7954,9 +8372,20 @@
       "source_file": "ui/QazComponents.kt",
       "source_location": "L80",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_qazcomponents_kt",
-      "target": "ui_qazcomponents_qazluxurycard",
-      "confidence_score": 1.0
+      "target": "ui_qazcomponents_qazluxurycard"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "ui/MoreScreen.kt",
+      "source_location": "L60",
+      "weight": 1.0,
+      "source": "ui_morescreen_kt",
+      "target": "ui_qazcomponents_qazsectionheader"
     },
     {
       "relation": "contains",
@@ -7964,9 +8393,9 @@
       "source_file": "ui/QazComponents.kt",
       "source_location": "L99",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_qazcomponents_kt",
-      "target": "ui_qazcomponents_qazsectionheader",
-      "confidence_score": 1.0
+      "target": "ui_qazcomponents_qazsectionheader"
     },
     {
       "relation": "calls",
@@ -7974,7 +8403,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L125",
+      "source_location": "L126",
       "weight": 1.0,
       "source": "ui_historyscreen_kt",
       "target": "ui_qazcomponents_qazgoldbutton"
@@ -7984,10 +8413,10 @@
       "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/OnboardingScreen.kt",
-      "source_location": "L137",
+      "source_file": "ui/OnboardingScreen.kt",
+      "source_location": "L155",
       "weight": 1.0,
-      "source": "ui_onboardingscreen_onboardingscreen",
+      "source": "ui_onboardingscreen_kt",
       "target": "ui_qazcomponents_qazgoldbutton"
     },
     {
@@ -7996,9 +8425,9 @@
       "source_file": "ui/QazComponents.kt",
       "source_location": "L122",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_qazcomponents_kt",
-      "target": "ui_qazcomponents_qazgoldbutton",
-      "confidence_score": 1.0
+      "target": "ui_qazcomponents_qazgoldbutton"
     },
     {
       "relation": "contains",
@@ -8006,9 +8435,9 @@
       "source_file": "ui/QazComponents.kt",
       "source_location": "L167",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_qazcomponents_kt",
-      "target": "ui_qazcomponents_qazoutlinedbutton",
-      "confidence_score": 1.0
+      "target": "ui_qazcomponents_qazoutlinedbutton"
     },
     {
       "relation": "contains",
@@ -8016,9 +8445,20 @@
       "source_file": "ui/QazComponents.kt",
       "source_location": "L199",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_qazcomponents_kt",
-      "target": "ui_qazcomponents_qazlanguageselector",
-      "confidence_score": 1.0
+      "target": "ui_qazcomponents_qazlanguageselector"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "ui/MoreScreen.kt",
+      "source_location": "L56",
+      "weight": 1.0,
+      "source": "ui_morescreen_kt",
+      "target": "ui_qazcomponents_qaztopbar"
     },
     {
       "relation": "calls",
@@ -8026,7 +8466,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L86",
+      "source_location": "L87",
       "weight": 1.0,
       "source": "ui_historyscreen_kt",
       "target": "ui_qazcomponents_qaztopbar"
@@ -8037,7 +8477,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L102",
+      "source_location": "L106",
       "weight": 1.0,
       "source": "ui_sessiondetailscreen_kt",
       "target": "ui_qazcomponents_qaztopbar"
@@ -8059,9 +8499,9 @@
       "source_file": "ui/QazComponents.kt",
       "source_location": "L236",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_qazcomponents_kt",
-      "target": "ui_qazcomponents_qaztopbar",
-      "confidence_score": 1.0
+      "target": "ui_qazcomponents_qaztopbar"
     },
     {
       "relation": "contains",
@@ -8069,9 +8509,9 @@
       "source_file": "ui/QazComponents.kt",
       "source_location": "L275",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_qazcomponents_kt",
-      "target": "ui_qazcomponents_qazgolddivider",
-      "confidence_score": 1.0
+      "target": "ui_qazcomponents_qazgolddivider"
     },
     {
       "relation": "contains",
@@ -8079,9 +8519,9 @@
       "source_file": "ui/QazComponents.kt",
       "source_location": "L291",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_qazcomponents_kt",
-      "target": "ui_qazcomponents_qazgoldrecordbutton",
-      "confidence_score": 1.0
+      "target": "ui_qazcomponents_qazgoldrecordbutton"
     },
     {
       "relation": "contains",
@@ -8089,9 +8529,9 @@
       "source_file": "ui/QazComponents.kt",
       "source_location": "L343",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_qazcomponents_kt",
-      "target": "ui_qazcomponents_luminance",
-      "confidence_score": 1.0
+      "target": "ui_qazcomponents_luminance"
     },
     {
       "relation": "calls",
@@ -8118,12 +8558,12 @@
     {
       "relation": "calls",
       "confidence": "EXTRACTED",
-      "source_file": "android_app/app/src/main/java/com/example/transcriber/ui/OnboardingScreen.kt",
-      "source_location": "L86",
+      "source_file": "ui/OnboardingScreen.kt",
+      "source_location": "L103",
       "weight": 1.0,
       "confidence_score": 1.0,
       "context": "call",
-      "source": "ui_onboardingscreen_onboardingscreen",
+      "source": "ui_onboardingscreen_kt",
       "target": "ui_onboardingscreen_modeldownloadcard"
     },
     {
@@ -8140,11 +8580,31 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "db/SessionDao.kt",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_upsert",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
       "source_location": "L16",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "db_sessiondao_kt",
       "target": "db_sessiondao_sessiondao_update"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_update",
+      "confidence_score": 1.0
     },
     {
       "relation": "method",
@@ -8160,11 +8620,31 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "db/SessionDao.kt",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_getbyid",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
       "source_location": "L22",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "db_sessiondao_kt",
       "target": "db_sessiondao_sessiondao_observebyid"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_observebyid",
+      "confidence_score": 1.0
     },
     {
       "relation": "method",
@@ -8190,11 +8670,31 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "db/SessionDao.kt",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_observeusersessions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
       "source_location": "L28",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "db_sessiondao_kt",
       "target": "db_sessiondao_sessiondao_observeallsessions"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_observeallsessions",
+      "confidence_score": 1.0
     },
     {
       "relation": "method",
@@ -8210,11 +8710,31 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "db/SessionDao.kt",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_getbystatuses",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
       "source_location": "L34",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "db_sessiondao_kt",
       "target": "db_sessiondao_sessiondao_updatestatus"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
+      "source_location": "L34",
+      "weight": 1.0,
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_updatestatus",
+      "confidence_score": 1.0
     },
     {
       "relation": "method",
@@ -8230,11 +8750,31 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "db/SessionDao.kt",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_updatetranscript",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
       "source_location": "L40",
       "weight": 1.0,
       "confidence_score": 1.0,
       "source": "db_sessiondao_kt",
       "target": "db_sessiondao_sessiondao_updateprogress"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
+      "source_location": "L40",
+      "weight": 1.0,
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_updateprogress",
+      "confidence_score": 1.0
     },
     {
       "relation": "method",
@@ -8249,12 +8789,12 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "db/AppDatabase.kt",
-      "source_location": "L16",
+      "source_file": "db/SessionDao.kt",
+      "source_location": "L49",
       "weight": 1.0,
-      "confidence_score": 1.0,
-      "source": "db_appdatabase_kt",
-      "target": "db_appdatabase_appdatabase_sessiondao"
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_deletebyid",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -8280,10 +8820,51 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "SessionRepository.kt",
-      "source_location": "L63",
+      "source_location": "L64",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "sessionrepository_kt",
+      "target": "transcriber_sessionrepository_sessionrepository_renamesession"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L18",
       "weight": 1.0,
       "source": "sessionrepository_kt",
-      "target": "transcriber_sessionrepository_sessionrepository_renamesession",
+      "target": "transcriber_sessionrepository_sessionrepository_observeusersessions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "sessionrepository_kt",
+      "target": "transcriber_sessionrepository_sessionrepository_updatemodelused",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L89",
+      "weight": 1.0,
+      "source": "sessionrepository_kt",
+      "target": "transcriber_sessionrepository_sessionrepository_writesessionmeta",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L66",
+      "weight": 1.0,
+      "source": "transcriber_sessionrepository_sessionrepository_renamesession",
+      "target": "transcriber_sessionrepository_sessionrepository_writesessionmeta",
       "confidence_score": 1.0
     },
     {
@@ -8292,7 +8873,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/HistoryScreen.kt",
-      "source_location": "L205",
+      "source_location": "L204",
       "weight": 1.0,
       "source": "ui_historyscreen_kt",
       "target": "ui_qazcomponents_renamesessiondialog"
@@ -8303,10 +8884,61 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "ui/SessionDetailScreen.kt",
-      "source_location": "L217",
+      "source_location": "L227",
       "weight": 1.0,
       "source": "ui_sessiondetailscreen_kt",
       "target": "ui_qazcomponents_renamesessiondialog"
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L239",
+      "weight": 1.0,
+      "context": "call",
+      "source": "ui_sessiondetailscreen_kt",
+      "target": "ui_sessiondetailscreen_sessionfilesdialog",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L538",
+      "weight": 1.0,
+      "source": "ui_sessiondetailscreen_kt",
+      "target": "ui_sessiondetailscreen_filerow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L596",
+      "weight": 1.0,
+      "source": "ui_sessiondetailscreen_kt",
+      "target": "ui_sessiondetailscreen_openfileexternally",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L617",
+      "weight": 1.0,
+      "source": "ui_sessiondetailscreen_kt",
+      "target": "ui_sessiondetailscreen_sharefile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L639",
+      "weight": 1.0,
+      "source": "ui_sessiondetailscreen_kt",
+      "target": "ui_sessiondetailscreen_formatfilesize",
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -8314,8 +8946,38 @@
       "source_file": "ui/QazComponents.kt",
       "source_location": "L352",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "ui_qazcomponents_kt",
-      "target": "ui_qazcomponents_renamesessiondialog",
+      "target": "ui_qazcomponents_renamesessiondialog"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/AppDatabase.kt",
+      "source_location": "L16",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "db_appdatabase_kt",
+      "target": "db_sessiondao_kt"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
+      "source_location": "L43",
+      "weight": 1.0,
+      "confidence_score": 1.0,
+      "source": "db_sessiondao_kt",
+      "target": "db_sessiondao_sessiondao_updatedisplayname"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "db_sessiondao_kt",
+      "target": "db_sessiondao_sessiondao",
       "confidence_score": 1.0
     },
     {
@@ -8324,7 +8986,7 @@
       "source_file": "db/SessionDao.kt",
       "source_location": "L43",
       "weight": 1.0,
-      "source": "db_sessiondao_kt",
+      "source": "db_sessiondao_sessiondao",
       "target": "db_sessiondao_sessiondao_updatedisplayname",
       "confidence_score": 1.0
     },
@@ -8334,9 +8996,9 @@
       "source_file": "db/AppDatabase.kt",
       "source_location": "L24",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "db_appdatabase_kt",
-      "target": "db_appdatabase_migrate",
-      "confidence_score": 1.0
+      "target": "db_appdatabase_migrate"
     },
     {
       "relation": "method",
@@ -8344,11 +9006,284 @@
       "source_file": "db/SessionEntity.kt",
       "source_location": "L41",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "db_sessionentity_kt",
-      "target": "db_sessionentity_sessionentity_displaytitle",
+      "target": "db_sessionentity_sessionentity_displaytitle"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionEntity.kt",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "db_sessionentity_kt",
+      "target": "db_sessionentity_sessionentity_stablenumberin",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "TranscriptionResumer.kt",
+      "source_location": "L19",
+      "weight": 1.0,
+      "source": "transcriptionresumer_kt",
+      "target": "transcriber_transcriptionresumer_transcriptionresumer_markinterrupted",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L76",
+      "weight": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_writemeta",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L91",
+      "weight": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_filestorage_escapejson",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L148",
+      "weight": 1.0,
+      "source": "filestorage_kt",
+      "target": "transcriber_filestorage_sessionmeta",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "FileStorage.kt",
+      "source_location": "L79",
+      "weight": 1.0,
+      "source": "transcriber_filestorage_filestorage_writemeta",
+      "target": "transcriber_filestorage_filestorage_escapejson",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "SessionRepository.kt",
+      "source_location": "L90",
+      "weight": 1.0,
+      "source": "transcriber_sessionrepository_sessionrepository_writesessionmeta",
+      "target": "transcriber_filestorage_sessionmeta"
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L50",
+      "weight": 1.0,
+      "source": "modeldownloadmanager_kt",
+      "target": "transcriber_modeldownloadmanager_modeldownloadmanager_init",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L69",
+      "weight": 1.0,
+      "source": "modeldownloadmanager_kt",
+      "target": "transcriber_modeldownloadmanager_modeldownloadmanager_startdownload",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L126",
+      "weight": 1.0,
+      "source": "modeldownloadmanager_kt",
+      "target": "transcriber_modeldownloadmanager_modeldownloadmanager_cancel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L141",
+      "weight": 1.0,
+      "source": "modeldownloadmanager_kt",
+      "target": "transcriber_modeldownloadmanager_modeldownloadmanager_resetstate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L151",
+      "weight": 1.0,
+      "source": "modeldownloadmanager_kt",
+      "target": "transcriber_modeldownloadmanager_modeldownloadmanager_isanydownloading",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L156",
+      "weight": 1.0,
+      "source": "modeldownloadmanager_kt",
+      "target": "transcriber_modeldownloadmanager_downloaduistate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "transcriber_modeldownloadmanager_modeldownloadmanager_startdownload",
+      "target": "transcriber_modeldownloadmanager_modeldownloadmanager_init",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ModelDownloadManager.kt",
+      "source_location": "L144",
+      "weight": 1.0,
+      "source": "transcriber_modeldownloadmanager_modeldownloadmanager_resetstate",
+      "target": "transcriber_modeldownloadmanager_downloaduistate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "SessionRepository.kt",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "transcriber_sessionrepository_sessionrepository_updatemodelused",
+      "target": "transcriber_sessionrepository_sessionrepository_writesessionmeta",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/StatusPanel.kt",
+      "source_location": "L191",
+      "weight": 1.0,
+      "source": "ui_statuspanel_kt",
+      "target": "ui_statuspanel_statusdetaildialog",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L522",
+      "weight": 1.0,
+      "source": "ui_sessiondetailscreen_sessionfilesdialog",
+      "target": "ui_sessiondetailscreen_filerow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L575",
+      "weight": 1.0,
+      "source": "ui_sessiondetailscreen_filerow",
+      "target": "ui_sessiondetailscreen_formatfilesize",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L582",
+      "weight": 1.0,
+      "source": "ui_sessiondetailscreen_filerow",
+      "target": "ui_sessiondetailscreen_openfileexternally",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "ui/SessionDetailScreen.kt",
+      "source_location": "L588",
+      "weight": 1.0,
+      "source": "ui_sessiondetailscreen_filerow",
+      "target": "ui_sessiondetailscreen_sharefile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "db/SessionDao.kt",
+      "source_location": "L46",
+      "weight": 1.0,
+      "source": "db_sessiondao_sessiondao",
+      "target": "db_sessiondao_sessiondao_updatemodelused",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "claude_md_pipeline_arch",
+      "target": "claude_md_qaztriber_mobile"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "claude_md_model_download_strategy",
+      "target": "claude_md_qaztriber_mobile"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "claude_md_offline_inference",
+      "target": "claude_md_qaztriber_mobile"
     }
   ],
-  "hyperedges": [],
-  "built_at_commit": "f7c416b83fdcb70dade0492f833ac8e2ab42e9bf"
+  "hyperedges": [
+    {
+      "id": "claude_md_gigaam_pipeline_flow",
+      "label": "GigaAM Transcription Pipeline",
+      "nodes": [
+        "claude_md_pipeline_arch",
+        "claude_md_offline_inference",
+        "claude_md_model_download_strategy"
+      ],
+      "relation": "participate_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 0.95,
+      "source_file": "CLAUDE.md"
+    }
+  ],
+  "built_at_commit": "e47a11e31fcfe8a425973c9366e159251e1540cb"
 }
