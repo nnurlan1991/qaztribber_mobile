@@ -89,8 +89,12 @@ dependencies {
     // Document/File access
     implementation("androidx.documentfile:documentfile:1.0.1")
 
-    // Firebase Auth (Google + Email). Requires google-services.json — see README_AUTH.md
+    // Firebase Auth + Firestore (approval gate). Requires google-services.json — see README_AUTH.md
     implementation(platform("com.google.firebase:firebase-bom:32.7.4"))
     implementation("com.google.firebase:firebase-auth-ktx")
+    implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("com.google.android.gms:play-services-auth:21.0.0")
+
+    // Unit tests
+    testImplementation("junit:junit:4.13.2")
 }

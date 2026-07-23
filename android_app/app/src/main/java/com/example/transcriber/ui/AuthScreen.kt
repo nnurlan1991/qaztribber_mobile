@@ -52,17 +52,17 @@ import com.example.transcriber.AuthManager
 import kotlinx.coroutines.launch
 
 /**
- * Экран входа/регистрации (задача 3). Два режима: вход и регистрация по email,
+ * Экран входа/регистрации. Два режима: вход и регистрация по email,
  * плюс кнопка Google Sign-In через классический GoogleSignInClient.
  *
- * Пока пользователь не вошёл, приложение работает с локальным анонимным user_id
- * (см. [AuthManager.currentUserId]); кнопка «Продолжить без входа» ведёт в приложение.
+ * После успешного входа срабатывает [onAuthSuccess], но в приложение пользователь
+ * попадёт только после одобрения администратором (см. PendingApprovalScreen).
+ * Анонимный режим убран — все сессии привязаны к Firebase uid.
  */
 @Composable
 fun AuthScreen(
     authManager: AuthManager,
-    onAuthSuccess: () -> Unit,
-    onSkip: () -> Unit
+    onAuthSuccess: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -218,9 +218,6 @@ fun AuthScreen(
         }
 
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = onSkip) {
-            Text(com.example.transcriber.ui.t("auth_skip"), fontSize = 12.sp, color = c.onSurfaceVariant)
-        }
         Spacer(Modifier.height(8.dp))
     }
 }

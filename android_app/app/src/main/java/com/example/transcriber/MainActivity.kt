@@ -202,7 +202,7 @@ private fun TranscriberRoot(
     val auth = remember { app.authManager }
     val repo = remember { app.sessionRepository }
     val currentUser by auth.currentUser.collectAsState()
-    var authSkipped by rememberSaveable { mutableStateOf(false) }
+    val approved by auth.approved.collectAsState()
 
     var screen by remember {
         mutableStateOf<Screen>(if (initialSessionId != null) Screen.Detail(initialSessionId) else Screen.Home)
@@ -223,7 +223,7 @@ private fun TranscriberRoot(
             var onboardingDone by remember { mutableStateOf(themePref.getBoolean("onboarding_done", false)) }
             val showOnboarding = !hasAnyModel && !onboardingDone
 
-            when {
+                when {
                 !languageSelected -> {
                     com.example.transcriber.ui.LanguageSelectorScreen(
                         onSelected = { lang ->
@@ -233,11 +233,16 @@ private fun TranscriberRoot(
                         }
                     )
                 }
-                currentUser == null && !authSkipped -> {
+                currentUser == null -> {
                     AuthScreen(
                         authManager = auth,
-                        onAuthSuccess = { /* StateFlow обновится */ },
-                        onSkip = { authSkipped = true }
+                        onAuthSuccess = { /* StateFlow обновится */ }
+                    )
+                }
+                currentUser != null && !approved -> {
+                    com.example.transcriber.ui.PendingApprovalScreen(
+                        email = currentUser?.email ?: "",
+                        onSignOut = { auth.signOut() }
                     )
                 }
                 showOnboarding || screen is Screen.Onboarding -> {
@@ -275,7 +280,6 @@ private fun TranscriberRoot(
                     },
                     onSignOut = {
                         auth.signOut()
-                        authSkipped = false
                         screen = Screen.Home
                     }
                 )
@@ -388,6 +392,16 @@ private fun AppContent(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("qaztribber_settings", Context.MODE_PRIVATE) }
+
+    // Safety: при revoke approval (real-time) или sign out AppContent покидает
+    // композицию — останавливаем активную запись, иначе RecordingController
+    // останется orphaned (foreground-сервис без callback'а).
+    DisposableEffect(Unit) {
+        onDispose {
+            if (RecordingController.isRecording) RecordingController.abort(context)
+        }
+    }
+
     var selectedModel by rememberSaveable { mutableStateOf(prefs.getString("model", SMALL_MODEL) ?: SMALL_MODEL) }
     var selectedLanguage by rememberSaveable { mutableStateOf(prefs.getString("lang", "mixed") ?: "mixed") }
     var modelStatus by rememberSaveable { mutableStateOf(AppStrings.get(appLanguage, "model_not_loaded")) }

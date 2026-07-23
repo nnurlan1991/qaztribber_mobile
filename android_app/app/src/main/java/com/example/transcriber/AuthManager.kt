@@ -13,6 +13,10 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,14 +25,12 @@ import kotlinx.coroutines.tasks.await
 /**
  * Обёртка над Firebase Auth для входа через Google + Email/Password.
  *
- * ЗАВИСИМОСТИ: нужен файл app/google-services.json (создаётся в Firebase Console).
- * Без валидного файла Firebase-операции будут падать с ошибкой, но приложение
- * продолжит работать в «анонимном» режиме — см. [currentUserId].
+ * Включает approval-gate: после успешного логина создаётся/обновляется
+ * pending-документ в Firestore `users/{uid}` и слушается поле `approved`
+ * через `addSnapshotListener`. UI использует [approved] StateFlow, чтобы
+ * пустить пользователя в приложение только после одобрения администратором.
  *
- * Google Sign-In использует классический GoogleSignInClient (play-services-auth),
- * стабилен и доступен во всех версиях Google Play Services.
- *
- * См. README_AUTH.md для инструкции по подключению Firebase.
+ * См. docs/MOBILE_AUTH_PLAN.md и docs/AUTH_SKILLS.md (десктоп-репо).
  */
 class AuthManager(private val context: Context) {
 
@@ -37,15 +39,30 @@ class AuthManager(private val context: Context) {
     private val _currentUser = MutableStateFlow(loadPersistedUser())
     val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
 
+    /** Реальный approval-статус из Firestore. false пока не подтверждено. */
+    private val _approved = MutableStateFlow(false)
+    val approved: StateFlow<Boolean> = _approved.asStateFlow()
+
+    private var userDocListener: ListenerRegistration? = null
+
     val isLoggedIn: Boolean get() = _currentUser.value != null
 
-    /** Текущий user_id для записи в сессии. Fallback на локальный анонимный id. */
-    fun currentUserId(): String =
-        _currentUser.value?.id ?: prefs.getString(KEY_LOCAL_ID, null) ?: run {
-            val localId = "local_" + java.util.UUID.randomUUID().toString().take(12)
-            prefs.edit().putString(KEY_LOCAL_ID, localId).apply()
-            localId
-        }
+    /**
+     * Восстановление после перезапуска процесса: если пользователь уже был
+     * залогинен (persisted uid), переподписываемся на approval-статус.
+     * Иначе approved-пользователь застрянет на PendingApprovalScreen.
+     * Firebase Auth восстанавливает currentUser автоматически при getInstance().
+     */
+    init {
+        _currentUser.value?.let { attachApprovalListener(it.id) }
+    }
+
+    /**
+     * Текущий user_id для записи в сессии.
+     * Анонимный режим убран — без входа сессии не создаются.
+     * Если пользователь не вошёл — возвращает пустую строку.
+     */
+    fun currentUserId(): String = _currentUser.value?.id ?: ""
 
     // ---------- Email / Password ----------
 
@@ -54,7 +71,10 @@ class AuthManager(private val context: Context) {
             .signInWithEmailAndPassword(email, password)
             .await()
         val user = result.user ?: error("Пустой ответ Firebase")
-        toDomainUser(user).also { persistUser(it) }
+        val domain = toDomainUser(user)
+        ensureUserDocAndListen(domain.id, domain.email, domain.displayName, domain.provider)
+        persistUser(domain)
+        domain
     }.recoverCatching { e -> throw mapAuthError(e) }
 
     suspend fun signUpWithEmail(email: String, password: String): Result<User> = runCatching {
@@ -62,7 +82,10 @@ class AuthManager(private val context: Context) {
             .createUserWithEmailAndPassword(email, password)
             .await()
         val user = result.user ?: error("Пустой ответ Firebase")
-        toDomainUser(user).also { persistUser(it) }
+        val domain = toDomainUser(user)
+        ensureUserDocAndListen(domain.id, domain.email, domain.displayName, domain.provider)
+        persistUser(domain)
+        domain
     }.recoverCatching { e -> throw mapAuthError(e) }
 
     // ---------- Google Sign-In (классический GoogleSignInClient) ----------
@@ -89,12 +112,77 @@ class AuthManager(private val context: Context) {
         val credential = GoogleAuthProvider.getCredential(idToken, null)
         val result = FirebaseAuth.getInstance().signInWithCredential(credential).await()
         val user = result.user ?: error("Пустой ответ Firebase")
-        toDomainUser(user).also { persistUser(it) }
+        val domain = toDomainUser(user)
+        ensureUserDocAndListen(domain.id, domain.email, domain.displayName, domain.provider)
+        persistUser(domain)
+        domain
     }.recoverCatching { e -> throw mapAuthError(e) }
+
+    // ---------- Approval gate ----------
+
+    /**
+     * Создаёт/обновляет pending-документ `users/{uid}` в Firestore и
+     * подписывается на поле `approved` через addSnapshotListener.
+     *
+     * Firestore rules (shared с десктопом) разрешают создание только с
+     * `approved: false`; update/delete доступны только Admin SDK (VPS).
+     *
+     * merge() чтобы не затереть существующий документ (returning user).
+     * Для returning approved-пользователя merge с `approved: false` будет
+     * отклонён rules (нельзя менять approved) — это безопасно: значение
+     * останется `true`, listener ниже его и прочитает.
+     *
+     * Подписка стартует до [persistUser], чтобы UI сразу получал updates.
+     */
+    private suspend fun ensureUserDocAndListen(
+        uid: String, email: String, displayName: String, provider: String
+    ) {
+        val db = FirebaseFirestore.getInstance()
+        val userRef = db.collection("users").document(uid)
+
+        val userDoc = mapOf(
+            "uid" to uid,
+            "email" to email,
+            "displayName" to displayName,
+            "provider" to provider,
+            "approved" to false,
+            "createdAt" to FieldValue.serverTimestamp()
+        )
+        try {
+            userRef.set(userDoc, SetOptions.merge()).await()
+        } catch (e: Exception) {
+            // Документ уже существует (returning user) или нет прав — ожидаемо.
+            // Подписка всё равно стартует ниже и прочитает актуальный approved.
+            Log.w(TAG, "ensureUserDoc: ${e.message}")
+        }
+
+        attachApprovalListener(uid)
+    }
+
+    /**
+     * Подписывается на `users/{uid}.approved` через addSnapshotListener.
+     * Вызывается из [ensureUserDocAndListen] (после логина) и из init-блока
+     * (при восстановлении persisted-сессии после перезапуска процесса).
+     */
+    private fun attachApprovalListener(uid: String) {
+        val db = FirebaseFirestore.getInstance()
+        val userRef = db.collection("users").document(uid)
+        userDocListener?.remove()
+        userDocListener = userRef.addSnapshotListener { snap, error ->
+            if (error != null || snap == null || !snap.exists()) {
+                _approved.value = false
+                return@addSnapshotListener
+            }
+            _approved.value = snap.getBoolean("approved") == true
+        }
+    }
 
     // ---------- Sign out ----------
 
     fun signOut() {
+        userDocListener?.remove()
+        userDocListener = null
+        _approved.value = false
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN).build()
         runCatching { GoogleSignIn.getClient(context, gso).signOut() }
         runCatching { FirebaseAuth.getInstance().signOut() }
@@ -109,6 +197,9 @@ class AuthManager(private val context: Context) {
      * Если сессия устарела — вернёт ошибку с предложением перезайти.
      */
     suspend fun deleteAccount(): Result<Unit> = runCatching {
+        userDocListener?.remove()
+        userDocListener = null
+        _approved.value = false
         val user = FirebaseAuth.getInstance().currentUser
             ?: error("Нет активного пользователя")
         user.delete().await()
@@ -176,7 +267,6 @@ class AuthManager(private val context: Context) {
 
     companion object {
         private const val TAG = "AuthManager"
-        private const val KEY_LOCAL_ID = "local_user_id"
         private const val KEY_PERSISTED_UID = "persisted_uid"
         private const val KEY_PERSISTED_EMAIL = "persisted_email"
     }
