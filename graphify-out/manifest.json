@@ -20,9 +20,9 @@
     "semantic_hash": "51ea1eb512d11ae5a8f9d18af43f8652"
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/build.gradle.kts": {
-    "mtime": 1784814088.0093915,
-    "ast_hash": "97a6f894130f628757e018f31923f34e",
-    "semantic_hash": "97a6f894130f628757e018f31923f34e"
+    "mtime": 1787653534.3035588,
+    "ast_hash": "55484e83289bb5a1ffab8acca429c90a",
+    "semantic_hash": ""
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/AudioProcessor.kt": {
     "mtime": 1784177976.381418,
@@ -30,9 +30,9 @@
     "semantic_hash": "2c20f3a6dc67770f033b5a2cdc496bec"
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/MainActivity.kt": {
-    "mtime": 1784814038.5380523,
-    "ast_hash": "756500c02cd718f67ecb9661d550efb1",
-    "semantic_hash": "756500c02cd718f67ecb9661d550efb1"
+    "mtime": 1787651450.380521,
+    "ast_hash": "912a830f2d4df024e57149c1ba39c9d3",
+    "semantic_hash": ""
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/RecordingService.kt": {
     "mtime": 1784185396.2216299,
@@ -40,9 +40,9 @@
     "semantic_hash": "d65796b615f9bb042e0cc4bf090c82d6"
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt": {
-    "mtime": 1784284947.700869,
-    "ast_hash": "1af6b1e6a1557d02bf15df1a8f0e95b9",
-    "semantic_hash": "1af6b1e6a1557d02bf15df1a8f0e95b9"
+    "mtime": 1787651910.4213676,
+    "ast_hash": "2956d31fb9518d52edf51f2ed89ea0c6",
+    "semantic_hash": ""
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/MicrophoneRecorder.kt": {
     "mtime": 1784261933.5430715,
@@ -50,9 +50,9 @@
     "semantic_hash": "faca72782f10f19bb5eeedf581d2945c"
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/MelSpectrogram.kt": {
-    "mtime": 1784174255.0907736,
-    "ast_hash": "9d8e2c046454e0f501ea81de41d4212e",
-    "semantic_hash": "9d8e2c046454e0f501ea81de41d4212e"
+    "mtime": 1787643388.4937763,
+    "ast_hash": "e3eb42de8b82d898e913632c165ed79d",
+    "semantic_hash": ""
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/RecordingController.kt": {
     "mtime": 1784273645.195994,
@@ -85,9 +85,9 @@
     "semantic_hash": "bb22ec63a45348238726d5aeb1854686"
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/CLAUDE.md": {
-    "mtime": 1784386304.8107896,
-    "ast_hash": "0f20beb459a4cf041d9e5596b0ff1b1d",
-    "semantic_hash": "0f20beb459a4cf041d9e5596b0ff1b1d"
+    "mtime": 1784815123.0545158,
+    "ast_hash": "6e9cde498a57eef05a62ae5e3d7e4dc9",
+    "semantic_hash": ""
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/exported_models/multilingual_large_ctc.yaml": {
     "mtime": 1784196180.7454119,
@@ -100,9 +100,9 @@
     "semantic_hash": "88341994fd5cc4326478d0059ba0177d"
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/SegmentationConfig.kt": {
-    "mtime": 1784261948.918872,
-    "ast_hash": "3644f4887e88f0b7904c72bbb0233b1a",
-    "semantic_hash": "3644f4887e88f0b7904c72bbb0233b1a"
+    "mtime": 1787651143.074102,
+    "ast_hash": "9e058c105b5dcf0b33db7a8c3bd07e12",
+    "semantic_hash": ""
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/DictaphoneScanner.kt": {
     "mtime": 1784262171.473075,
@@ -155,9 +155,9 @@
     "semantic_hash": "a029bf795b3bfbdb1781293b2eaa69c6"
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/TranscriptionWorker.kt": {
-    "mtime": 1784320534.6403115,
-    "ast_hash": "d164e63e9e5564e69d53c996c57474c3",
-    "semantic_hash": "d164e63e9e5564e69d53c996c57474c3"
+    "mtime": 1787650766.4374201,
+    "ast_hash": "9bc4b905a9175ebcde656ddaa2d7f6d7",
+    "semantic_hash": ""
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt": {
     "mtime": 1784268573.3400295,
@@ -240,9 +240,9 @@
     "semantic_hash": "b8d8746d0991102bf559eaa4954b4fb0"
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/.vscode/settings.json": {
-    "mtime": 1784261665.7101758,
-    "ast_hash": "3a2f7c4cfab63fa9624ca4445b125a89",
-    "semantic_hash": "3a2f7c4cfab63fa9624ca4445b125a89"
+    "mtime": 1787643428.4790907,
+    "ast_hash": "c3bb1928ff8e97ef58cd813de69066b5",
+    "semantic_hash": ""
   },
   "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/assets/mel_filters.json": {
     "mtime": 1784098072.0,
@@ -523,5 +523,55 @@
     "mtime": 1784813580.5411062,
     "ast_hash": "732e6ba64c4c115d1b57773d6dd49655",
     "semantic_hash": "732e6ba64c4c115d1b57773d6dd49655"
+  },
+  "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/androidTest/java/com/example/transcriber/MelNativeTest.kt": {
+    "mtime": 1787648327.1925266,
+    "ast_hash": "66ed8959bd0a6b0a1f6a2f40f571efad",
+    "semantic_hash": ""
+  },
+  "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/java/com/example/transcriber/InferenceConfig.kt": {
+    "mtime": 1787651848.2255826,
+    "ast_hash": "b221002795255425b7442b84c9eb3ed1",
+    "semantic_hash": ""
+  },
+  "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/cpp/mel_native.cpp": {
+    "mtime": 1787643343.111634,
+    "ast_hash": "994a2a75ce3454f51f10141bccbef0d2",
+    "semantic_hash": ""
+  },
+  "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/cpp/kiss_fft/kiss_fft_log.h": {
+    "mtime": 1787643180.8358064,
+    "ast_hash": "6d325ce25c268fb21e940f6299c0bf2d",
+    "semantic_hash": ""
+  },
+  "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/cpp/kiss_fft/kiss_fft.c": {
+    "mtime": 1787643180.834598,
+    "ast_hash": "65e6f9cdd98f9250c8275ffc1d5cfef9",
+    "semantic_hash": ""
+  },
+  "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/cpp/kiss_fft/kiss_fftr.c": {
+    "mtime": 1787643180.8355083,
+    "ast_hash": "7427407f6795eeb1664b39ff595c63bf",
+    "semantic_hash": ""
+  },
+  "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/cpp/kiss_fft/_kiss_fft_guts.h": {
+    "mtime": 1787643180.834872,
+    "ast_hash": "fe17f9a20969e60b18a0b90f1a35216a",
+    "semantic_hash": ""
+  },
+  "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/cpp/kiss_fft/kiss_fft.h": {
+    "mtime": 1787643180.834011,
+    "ast_hash": "2c202df06989653450a443420021cb03",
+    "semantic_hash": ""
+  },
+  "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/cpp/kiss_fft/kiss_fftr.h": {
+    "mtime": 1787643180.835138,
+    "ast_hash": "9aa1d7b09c2aed22b8841b8ff292e178",
+    "semantic_hash": ""
+  },
+  "/Users/market/Documents/\u043f\u0440\u043e\u0435\u043a\u0442\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u0438\u0441\u0442\u0430/qaztribber_mobile/android_app/app/src/main/cpp/CMakeLists.txt": {
+    "mtime": 1787643319.2426074,
+    "ast_hash": "115560e71dba2d556e13285ddaf4eb99",
+    "semantic_hash": ""
   }
 }

@@ -5,6 +5,7 @@ android_app/build/
 android_app/app/build/
 android_app/.gradle/
 android_app/local.properties
+android_app/app/.cxx/
 
 # ONNX Models (Too large for GitHub standard limit of 100MB)
 android_app/app/src/main/assets/*.onnx

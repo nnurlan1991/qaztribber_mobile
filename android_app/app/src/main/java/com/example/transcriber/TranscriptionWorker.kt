@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.Data
@@ -18,6 +19,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 
 /**
@@ -50,12 +53,16 @@ class TranscriptionWorker(
         val sourceUri = Uri.parse(sourceUriStr)
 
         val session = repo.getById(sessionId) ?: return@withContext Result.failure()
+        var engine: GigaAMEngine? = null
+        val wakeLock = (applicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "transcriber::transcription")
+            .also { it.acquire(30 * 60 * 1000L) }
         try {
             setForeground(buildForegroundInfo(sessionId, "Подготовка…", 0, 0))
             repo.updateStatus(sessionId, TranscriptionStatus.TRANSCRIBING)
 
             // Движок и mel-экстрактор создаются внутри воркера — не зависят от Activity.
-            val engine = GigaAMEngine(applicationContext)
+            val engine = GigaAMEngine(applicationContext).also { engine = it }
             val mel = MelSpectrogram(applicationContext).also { it.loadFilters("mel_filters.json") }
             val modelFileName = if (model == "large") ModelStorage.LARGE_MODEL else ModelStorage.SMALL_MODEL
             val modelFile = ModelStorage.modelFile(applicationContext, modelFileName)
@@ -77,30 +84,55 @@ class TranscriptionWorker(
             val chunks = ((info.durationUs + CHUNK_DURATION_US - 1) / CHUNK_DURATION_US).toInt()
             repo.updateProgress(sessionId, 0, chunks)
 
-            val fullText = buildString {
+            // Pipeline: prefetch next chunk audio while transcribing current.
+            var wasStopped = false
+            val fullText = coroutineScope {
+                val chunkTexts = ArrayList<String>(chunks)
+
+                var nextAudio = async {
+                    AudioProcessor.decodeAndResampleSegment(
+                        applicationContext, sourceUri, 0L, minOf(CHUNK_DURATION_US, info.durationUs)
+                    )
+                }
+
                 for (chunkIndex in 0 until chunks) {
-                    if (isStopped) {
-                        engine.close()
-                        repo.updateStatus(sessionId, TranscriptionStatus.INTERRUPTED, "Остановлено пользователем")
-                        return@withContext Result.success()
+                    if (isStopped) { wasStopped = true; break }
+
+                    // Start prefetching next chunk — overlaps decode I/O with current transcribe.
+                    if (chunkIndex + 1 < chunks) {
+                        val nextStart = (chunkIndex + 1) * CHUNK_DURATION_US
+                        val nextEnd = minOf(nextStart + CHUNK_DURATION_US, info.durationUs)
+                        nextAudio = async {
+                            AudioProcessor.decodeAndResampleSegment(applicationContext, sourceUri, nextStart, nextEnd)
+                        }
                     }
-                    val startUs = chunkIndex * CHUNK_DURATION_US
-                    val endUs = minOf(startUs + CHUNK_DURATION_US, info.durationUs)
+
                     setProgress(workDataOf(KEY_PROGRESS to chunkIndex + 1, KEY_TOTAL to chunks))
                     repo.updateProgress(sessionId, chunkIndex + 1, chunks)
                     setForeground(buildForegroundInfo(sessionId, "Фрагмент ${chunkIndex + 1}/$chunks", chunkIndex + 1, chunks))
 
-                    val audio = AudioProcessor.decodeAndResampleSegment(applicationContext, sourceUri, startUs, endUs)
+                    val tDecode = System.currentTimeMillis()
+                    val audio = nextAudio.await()
+                    val tMel = System.currentTimeMillis()
                     val spec = mel.extractFeatures(audio)
+                    val tInfer = System.currentTimeMillis()
                     val text = if (spec != null) engine.transcribe(spec.flatData, spec.seqLen).trim() else ""
-                    if (text.isNotEmpty()) {
-                        if (isNotEmpty()) append(' ')
-                        append(text)
-                    }
-                    // Промежуточное сохранение превью — пользователь видит прогресс в истории.
-                    repo.updateTranscript(sessionId, take(120).toString().replace("\n", " "), TranscriptionStatus.TRANSCRIBING)
+                    val tDone = System.currentTimeMillis()
+                    android.util.Log.i("TranscribeTiming", "chunk ${chunkIndex + 1}/$chunks: decode=${tMel - tDecode}ms mel=${tInfer - tMel}ms infer=${tDone - tInfer}ms total=${tDone - tDecode}ms")
+                    chunkTexts.add(text)
+
+                    val preview = chunkTexts.joinToString(" ").take(120).replace("\n", " ")
+                    repo.updateTranscript(sessionId, preview, TranscriptionStatus.TRANSCRIBING)
                 }
+
+                chunkTexts.joinToString(" ")
             }.ifBlank { "В аудио не найдено речи" }
+
+            if (wasStopped) {
+                engine.close()
+                repo.updateStatus(sessionId, TranscriptionStatus.INTERRUPTED, "Остановлено пользователем")
+                return@withContext Result.success()
+            }
 
             engine.close()
 
@@ -110,11 +142,15 @@ class TranscriptionWorker(
             CompletionFeedback.play(applicationContext)
             Result.success()
         } catch (e: AudioProcessor.AudioProcessingException) {
+            engine?.close()
             repo.updateStatus(sessionId, TranscriptionStatus.ERROR, "Аудио: ${e.message}")
             retryOrFailure(e)
         } catch (e: Exception) {
+            engine?.close()
             repo.updateStatus(sessionId, TranscriptionStatus.ERROR, e.message ?: "Неизвестная ошибка")
             retryOrFailure(e)
+        } finally {
+            if (wakeLock.isHeld) wakeLock.release()
         }
     }
 

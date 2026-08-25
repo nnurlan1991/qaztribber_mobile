@@ -10,6 +10,8 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -399,6 +401,20 @@ private fun AppContent(
     DisposableEffect(Unit) {
         onDispose {
             if (RecordingController.isRecording) RecordingController.abort(context)
+        }
+    }
+
+    // Запрос exemption от battery optimization — чтобы транскрибация не убивалась в фоне.
+    LaunchedEffect(Unit) {
+        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (!pm.isIgnoringBatteryOptimizations(context.packageName)) {
+            runCatching {
+                context.startActivity(
+                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                        data = Uri.parse("package:${context.packageName}")
+                    }
+                )
+            }
         }
     }
 
@@ -1985,7 +2001,7 @@ private suspend fun transcribeAudioFile(
     }
 }
 
-private const val CHUNK_DURATION_US = 20_000_000L
+private const val CHUNK_DURATION_US = SegmentationConfig.CHUNK_DURATION_US
 
 private fun formatDuration(durationUs: Long): String {
     val seconds = durationUs / 1_000_000L

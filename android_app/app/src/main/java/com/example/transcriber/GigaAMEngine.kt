@@ -3,10 +3,13 @@ package com.example.transcriber
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
+import ai.onnxruntime.providers.NNAPIFlags
 import android.content.Context
+import android.util.Log
 import org.json.JSONArray
 import java.io.InputStreamReader
 import java.nio.FloatBuffer
+import java.util.EnumSet
 
 /** Owns one ONNX session. All expensive calls must be made off the main thread. */
 class GigaAMEngine(context: Context) {
@@ -18,15 +21,26 @@ class GigaAMEngine(context: Context) {
     @Synchronized
     fun loadModel(modelFile: java.io.File, vocabFileName: String): ModelLoadResult {
         return try {
-            android.util.Log.i("GigaAMEngine", "loadModel: ${modelFile.absolutePath} (${modelFile.length()} bytes)")
+            Log.i(TAG, "loadModel: ${modelFile.absolutePath} (${modelFile.length()} bytes)")
             val vocabulary = loadVocabulary(vocabFileName)
-            android.util.Log.i("GigaAMEngine", "Vocabulary loaded: ${vocabulary.size} tokens")
+            Log.i(TAG, "Vocabulary loaded: ${vocabulary.size} tokens")
             require(modelFile.exists() && modelFile.length() > 0) {
                 "Файл модели не найден или пустой"
             }
-            android.util.Log.i("GigaAMEngine", "Creating OrtSession...")
-            val newSession = environment.createSession(modelFile.absolutePath, OrtSession.SessionOptions())
-            android.util.Log.i("GigaAMEngine", "OrtSession created successfully")
+
+            val cpuCores = Runtime.getRuntime().availableProcessors()
+            Log.i(TAG, "Device CPU cores: $cpuCores")
+
+            val userChoice = InferenceConfig.getUserChoice(appContext)
+            val provider = when (userChoice) {
+                InferenceConfig.Provider.AUTO ->
+                    InferenceConfig.getResolved(appContext) ?: InferenceConfig.resolveAuto(appContext)
+                else -> userChoice
+            }
+            Log.i(TAG, "Inference provider: $provider (user choice: $userChoice)")
+
+            val newSession = createSessionWithProvider(modelFile, provider, cpuCores)
+            Log.i(TAG, "OrtSession created. Inputs: ${newSession.inputNames}")
 
             val inputs = newSession.inputNames
             require("features" in inputs && "feature_lengths" in inputs) {
@@ -38,8 +52,58 @@ class GigaAMEngine(context: Context) {
             decoder = CTCDecoder(vocabulary)
             ModelLoadResult.Success(modelFile.length())
         } catch (error: Exception) {
+            Log.e(TAG, "loadModel failed: ${error.message}")
             ModelLoadResult.Failure(error.message ?: "Не удалось открыть ONNX-модель")
         }
+    }
+
+    private fun createSessionWithProvider(
+        modelFile: java.io.File,
+        provider: InferenceConfig.Provider,
+        cpuCores: Int
+    ): OrtSession {
+        val opts = buildBaseOptions(cpuCores)
+
+        when (provider) {
+            InferenceConfig.Provider.XNNPACK -> {
+                opts.addXnnpack(mapOf("intra_op_num_threads" to cpuCores.toString()))
+                Log.i(TAG, "XNNPACK EP enabled (threads=$cpuCores)")
+            }
+            InferenceConfig.Provider.NNAPI -> {
+                // CPU_DISABLED: NPU must handle all ops — no silent fallback to nnapi-reference.
+                // Если NPU не справляется — session creation упадёт → fallback на XNNPACK.
+                opts.addNnapi(EnumSet.of(NNAPIFlags.CPU_DISABLED, NNAPIFlags.USE_FP16))
+                Log.i(TAG, "NNAPI EP enabled (CPU_DISABLED + FP16, NPU-only)")
+            }
+            InferenceConfig.Provider.CPU_ONLY -> {
+                Log.i(TAG, "CPU-only EP (default ORT)")
+            }
+            InferenceConfig.Provider.AUTO -> {
+                opts.addXnnpack(mapOf("intra_op_num_threads" to cpuCores.toString()))
+            }
+        }
+
+        return try {
+            environment.createSession(modelFile.absolutePath, opts)
+        } catch (e: Exception) {
+            if (provider == InferenceConfig.Provider.NNAPI) {
+                Log.w(TAG, "NNAPI failed (${e.message}), falling back to XNNPACK")
+                InferenceConfig.cacheResolved(appContext, InferenceConfig.Provider.XNNPACK)
+                val fbOpts = buildBaseOptions(cpuCores).apply {
+                    addXnnpack(mapOf("intra_op_num_threads" to cpuCores.toString()))
+                }
+                environment.createSession(modelFile.absolutePath, fbOpts)
+            } else {
+                throw e
+            }
+        }
+    }
+
+    private fun buildBaseOptions(cpuCores: Int) = OrtSession.SessionOptions().apply {
+        setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+        setIntraOpNumThreads(cpuCores)
+        setInterOpNumThreads(2)
+        setMemoryPatternOptimization(true)
     }
 
     fun transcribe(flatFeatures: FloatArray, seqLen: Int): String {
@@ -50,6 +114,7 @@ class GigaAMEngine(context: Context) {
         }
 
         return try {
+            val t0 = System.currentTimeMillis()
             OnnxTensor.createTensor(
                 environment,
                 FloatBuffer.wrap(flatFeatures),
@@ -59,6 +124,8 @@ class GigaAMEngine(context: Context) {
                     currentSession.run(
                         mapOf("features" to featuresTensor, "feature_lengths" to lengthsTensor)
                     ).use { results ->
+                        val t1 = System.currentTimeMillis()
+                        android.util.Log.i("GigaAMEngine", "inference: seqLen=$seqLen, ${t1 - t0}ms")
                         require(results.size() > 0) { "Модель не вернула результат" }
                         @Suppress("UNCHECKED_CAST")
                         val logits = (results[0].value as Array<Array<FloatArray>>).firstOrNull()
@@ -93,6 +160,7 @@ class GigaAMEngine(context: Context) {
     }
 
     private companion object {
+        const val TAG = "GigaAMEngine"
         const val MEL_BANDS = 64
     }
 }

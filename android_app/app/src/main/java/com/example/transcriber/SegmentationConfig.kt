@@ -11,7 +11,7 @@ package com.example.transcriber
  */
 object SegmentationConfig {
     const val ON_AIR_THRESHOLD_MS = 5L * 60 * 1000          // 5 минут
-    const val CHUNK_DURATION_US = 20_000_000L               // 20 секунд на чанк инференса
+    const val CHUNK_DURATION_US = 10_000_000L               // 10 секунд на чанк инференса
     val CHUNK_SAMPLES: Int = (MicrophoneRecorder.SAMPLE_RATE * (CHUNK_DURATION_US / 1_000_000L)).toInt()
 }
 

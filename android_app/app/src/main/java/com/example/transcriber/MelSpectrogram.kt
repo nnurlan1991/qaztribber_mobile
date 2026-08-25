@@ -45,6 +45,17 @@ class MelSpectrogram(private val context: Context) {
                 }
             }
         }
+        // Initialize native FFT path if .so loaded
+        val filters = melFilters
+        if (nativeLoaded && filters != null) {
+            val flat = FloatArray(nFreqs * nMels)
+            for (f in 0 until nFreqs) {
+                for (m in 0 until nMels) {
+                    flat[f * nMels + m] = filters[f][m]
+                }
+            }
+            nativeInit(flat, nFreqs, nMels)
+        }
         true
     } catch (_: Exception) {
         melFilters = null
@@ -52,6 +63,18 @@ class MelSpectrogram(private val context: Context) {
     }
 
     fun extractFeatures(audioData: FloatArray): FlatSpectrogram? {
+        // Use native FFT+NEON path if available, fall back to Kotlin DFT
+        if (nativeLoaded) {
+            val result = nativeExtractFeatures(audioData)
+            if (result != null) {
+                val seqLen = result.size / nMels
+                return FlatSpectrogram(result, seqLen)
+            }
+        }
+        return extractFeaturesKotlin(audioData)
+    }
+
+    fun extractFeaturesKotlin(audioData: FloatArray): FlatSpectrogram? {
         val filters = melFilters ?: return null
         
         // Number of samples
@@ -107,4 +130,17 @@ class MelSpectrogram(private val context: Context) {
         val flatData: FloatArray,
         val seqLen: Int
     )
+
+    companion object {
+        private val nativeLoaded: Boolean = try {
+            System.loadLibrary("mel_native")
+            true
+        } catch (_: UnsatisfiedLinkError) {
+            false
+        }
+
+        @JvmStatic private external fun nativeInit(melFiltersFlat: FloatArray, nFreqs: Int, nMels: Int): Boolean
+        @JvmStatic private external fun nativeExtractFeatures(audioData: FloatArray): FloatArray?
+        @JvmStatic private external fun nativeRelease()
+    }
 }
