@@ -18,12 +18,8 @@ import kotlinx.coroutines.launch
  * онбординге и уйти на Home — загрузка продолжится в фоне. То же самое для
  * экрана настроек — закрытие настроек не прерывает загрузку.
  *
- * Поддерживает **параллельную** загрузку обеих моделей (small + large) одновременно.
- * По завершении каждой модели воспроизводит премиальный гонг + вибрацию.
- * Прогресс и статус отображаются на обоих экранах (онбординг + настройки) через
- * единые [smallState] / [largeState] StateFlow.
- *
- * Дублирующие нажатия «Скачать» игнорируются — если модель уже качается,
+ * Модель v2 состоит из трёх файлов (encoder + decoder + joint), качаются последовательно.
+ * Дублирующие нажатия «Скачать» игнорируются — если загрузка уже идёт,
  * повторный вызов [startDownload] no-op.
  */
 object ModelDownloadManager {
@@ -33,18 +29,14 @@ object ModelDownloadManager {
     private var downloader: ModelDownloader? = null
     private var appContext: Context? = null
 
-    private val _smallState = MutableStateFlow(DownloadUiState())
-    val smallState: StateFlow<DownloadUiState> = _smallState
+    private val _state = MutableStateFlow(DownloadUiState())
+    val state: StateFlow<DownloadUiState> = _state
 
-    private val _largeState = MutableStateFlow(DownloadUiState())
-    val largeState: StateFlow<DownloadUiState> = _largeState
-
-    /** Одноразовые события завершения загрузки модели (для toast, auto-select и т.д.). */
+    /** Одноразовые события завершения загрузки (для toast, авто-загрузки и т.д.). */
     private val _completionEvents = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val completionEvents: SharedFlow<String> = _completionEvents
 
-    private var smallJob: Job? = null
-    private var largeJob: Job? = null
+    private var job: Job? = null
 
     /** Инициализировать (вызывать из Application.onCreate или при первом обращении). */
     fun init(context: Context) {
@@ -52,107 +44,90 @@ object ModelDownloadManager {
             appContext = context.applicationContext
             downloader = ModelDownloader(context.applicationContext)
             // Синхронизируем стартовое состояние с диском
-            val smallDl = ModelStorage.isModelDownloaded(context, ModelStorage.SMALL_MODEL)
-            val largeDl = ModelStorage.isModelDownloaded(context, ModelStorage.LARGE_MODEL)
-            _smallState.value = _smallState.value.copy(
-                isDownloaded = smallDl,
-                state = if (smallDl) com.example.transcriber.ui.DownloadState.COMPLETED else com.example.transcriber.ui.DownloadState.IDLE
-            )
-            _largeState.value = _largeState.value.copy(
-                isDownloaded = largeDl,
-                state = if (largeDl) com.example.transcriber.ui.DownloadState.COMPLETED else com.example.transcriber.ui.DownloadState.IDLE
+            val ready = ModelStorage.isModelReady(context)
+            _state.value = _state.value.copy(
+                isDownloaded = ready,
+                state = if (ready) com.example.transcriber.ui.DownloadState.COMPLETED else com.example.transcriber.ui.DownloadState.IDLE
             )
         }
     }
 
-    /** Запустить скачивание модели. Если уже качается — no-op (защита от дубликатов). */
-    fun startDownload(context: Context, modelName: String) {
+    /** Запустить скачивание модели (encoder + advance). Если уже качается — no-op. */
+    fun startDownload(context: Context) {
         init(context)
-        val isSmall = modelName == ModelStorage.SMALL_MODEL
-        val job = if (isSmall) smallJob else largeJob
         if (job?.isActive == true) return
 
         val ctx = appContext ?: context.applicationContext
-        val displayName = if (isSmall) "Малая модель" else "Большая модель"
 
         // Запускаем foreground-сервис для надёжной фоновой работы
-        TranscriptionForegroundService.start(ctx, "Скачивание: $displayName", 0)
+        TranscriptionForegroundService.start(ctx, "Скачивание модели", 0)
 
-        val newJob = scope.launch {
-            val stateFlow = if (isSmall) _smallState else _largeState
-            stateFlow.value = stateFlow.value.copy(
-                state = com.example.transcriber.ui.DownloadState.CONNECTING,
-                error = null
-            )
-            val result = downloader!!.download(modelName) { progress, dl, total, speed, eta ->
-                stateFlow.value = stateFlow.value.copy(
-                    state = com.example.transcriber.ui.DownloadState.DOWNLOADING,
-                    progress = progress, downloaded = dl, total = total, speed = speed, eta = eta
+        job = scope.launch {
+            for (modelName in listOf(ModelStorage.ENCODER_MODEL, ModelStorage.DECODER_MODEL, ModelStorage.JOINT_MODEL)) {
+                if (ModelStorage.isModelDownloaded(ctx, modelName)) continue
+                _state.value = _state.value.copy(
+                    state = com.example.transcriber.ui.DownloadState.CONNECTING,
+                    error = null
                 )
-                val pct = if (total > 0) (progress * 100).toInt() else 0
-                TranscriptionForegroundService.updateStage(ctx, "Скачивание: $displayName $pct%", pct)
-            }
-            when (result) {
-                is ModelDownloader.DownloadResult.Success -> {
-                    stateFlow.value = stateFlow.value.copy(
-                        state = com.example.transcriber.ui.DownloadState.COMPLETED,
-                        isDownloaded = true,
-                        downloaded = stateFlow.value.total
+                val result = downloader!!.download(modelName) { progress, dl, total, speed, eta ->
+                    _state.value = _state.value.copy(
+                        state = com.example.transcriber.ui.DownloadState.DOWNLOADING,
+                        progress = progress, downloaded = dl, total = total, speed = speed, eta = eta
                     )
-                    CompletionFeedback.play(ctx)
-                    _completionEvents.emit(modelName)
+                    val pct = if (total > 0) (progress * 100).toInt() else 0
+                    TranscriptionForegroundService.updateStage(ctx, "Скачивание модели $pct%", pct)
                 }
-                is ModelDownloader.DownloadResult.Error -> {
-                    stateFlow.value = stateFlow.value.copy(
-                        state = com.example.transcriber.ui.DownloadState.ERROR,
-                        error = result.message
-                    )
-                }
-                ModelDownloader.DownloadResult.Cancelled -> {
-                    stateFlow.value = stateFlow.value.copy(
-                        state = com.example.transcriber.ui.DownloadState.CANCELLED
-                    )
+                when (result) {
+                    is ModelDownloader.DownloadResult.Success -> { /* файл готов, качаем следующий */ }
+                    is ModelDownloader.DownloadResult.Error -> {
+                        _state.value = _state.value.copy(
+                            state = com.example.transcriber.ui.DownloadState.ERROR,
+                            error = result.message
+                        )
+                        TranscriptionForegroundService.stop(ctx)
+                        return@launch
+                    }
+                    ModelDownloader.DownloadResult.Cancelled -> {
+                        _state.value = _state.value.copy(
+                            state = com.example.transcriber.ui.DownloadState.CANCELLED
+                        )
+                        TranscriptionForegroundService.stop(ctx)
+                        return@launch
+                    }
                 }
             }
-            // Если ни одна модель больше не качается — останавливаем foreground-сервис
-            if (!isAnyDownloading()) {
-                TranscriptionForegroundService.stop(ctx)
-            }
-        }
-        if (isSmall) smallJob = newJob else largeJob = newJob
-    }
-
-    /** Отменить скачивание конкретной модели. */
-    fun cancel(modelName: String) {
-        val isSmall = modelName == ModelStorage.SMALL_MODEL
-        val job = if (isSmall) smallJob else largeJob
-        job?.cancel()
-        val stateFlow = if (isSmall) _smallState else _largeState
-        stateFlow.value = stateFlow.value.copy(
-            state = com.example.transcriber.ui.DownloadState.CANCELLED
-        )
-        val ctx = appContext
-        if (ctx != null && !isAnyDownloading()) {
+            _state.value = _state.value.copy(
+                state = com.example.transcriber.ui.DownloadState.COMPLETED,
+                isDownloaded = true,
+                downloaded = _state.value.total
+            )
+            CompletionFeedback.play(ctx)
+            _completionEvents.emit(ModelStorage.ENCODER_MODEL)
             TranscriptionForegroundService.stop(ctx)
         }
     }
 
-    /** Сбросить состояние модели (вызывать после удаления модели с диска). */
-    fun resetState(modelName: String) {
-        val isSmall = modelName == ModelStorage.SMALL_MODEL
-        val stateFlow = if (isSmall) _smallState else _largeState
-        stateFlow.value = DownloadUiState(
-            state = com.example.transcriber.ui.DownloadState.IDLE,
-            isDownloaded = false
+    /** Отменить скачивание. */
+    fun cancel() {
+        job?.cancel()
+        _state.value = _state.value.copy(
+            state = com.example.transcriber.ui.DownloadState.CANCELLED
         )
+        val ctx = appContext ?: return
+        TranscriptionForegroundService.stop(ctx)
     }
 
-    /** Качается ли сейчас хоть одна модель. */
-    fun isAnyDownloading(): Boolean =
-        smallJob?.isActive == true || largeJob?.isActive == true
+    /** Сбросить состояние (вызывать после удаления моделей с диска). */
+    fun resetState() {
+        job = null
+        _state.value = DownloadUiState()
+    }
+
+    /** Качается ли сейчас модель. */
+    fun isDownloading(): Boolean = job?.isActive == true
 }
 
-/** UI-состояние одной модели. */
+/** UI-состояние загрузки модели. */
 data class DownloadUiState(
     val state: com.example.transcriber.ui.DownloadState = com.example.transcriber.ui.DownloadState.IDLE,
     val progress: Float = 0f,

@@ -2,7 +2,7 @@
 
 ## Общая информация
 
-**QazTriber Mobile** — Android-приложение (Kotlin, Jetpack Compose) для **офлайн-распознавания речи** на базе моделей **GigaAM-Multilingual** (200M и 600M, ONNX INT8). Модели **скачиваются с VPS** (`qaztribber.aidi-lab.kz/models/`) при первом запуске через `ModelDownloader` и кешируются в `filesDir/models/`. В APK только `vocab.json` + `mel_filters.json`. Инференс локально через **onnxruntime-android**.
+**QazTriber Mobile** — Android-приложение (Kotlin, Jetpack Compose) для **офлайн-распознавания речи** на базе модели **GigaAM-Multilingual-v2** (0.8B, RNN-T, 21 язык включая казахский, ONNX INT8). Модель из трёх ONNX-графов **скачивается с VPS** (`qaztribber.aidi-lab.kz/models/`) при первом запуске через `ModelDownloader` и кешируются в `filesDir/models/`. В APK только `tokens_e2e.json` + `lang_vectors.json` + `mel_filters.json`. Инференс локально через **onnxruntime-android**; транскрипт с пунктуацией и заглавными (e2e-голова).
 
 **Версия:** 2.0 (versionCode=2). Firebase проект `qaztriber` (общий с десктопом).
 
@@ -28,11 +28,10 @@ minSdk = 26, targetSdk = 34, compileSdk = 34.
 qaztribber_mobile/
 ├── android_app/app/src/main/java/com/example/transcriber/
 │   ├── MainActivity.kt              # Activity + Compose-навигация, TranscriberRoot gate, HomeScreen()
-│   ├── GigaAMEngine.kt              # ONNX-инференс: loadModel, transcribe, close
+│   ├── GigaAMEngine.kt              # ONNX-инференс (3 сессии) + жадный RNN-T декод
 │   ├── AudioProcessor.kt            # Декодирование и ресемплинг входного аудио (16 кГц)
 │   ├── MicrophoneRecorder.kt        # Захват с микрофона (AudioRecord, PCM 16-bit)
-│   ├── MelSpectrogram.kt            # mel-спектрограмма (80 фильтров, окно 25ms, шаг 10ms)
-│   ├── CTCDecoder.kt                # Жадный CTC-декодер
+│   ├── MelSpectrogram.kt            # mel-спектрограмма (64 фильтра, n_fft 320, hop 160)
 │   ├── AudioCompressor.kt           # AAC-компрессия, playableAudioFile()
 │   ├── WavWriter.kt / FileStorage.kt    # Запись WAV, сессионные папки
 │   ├── ModelStorage.kt              # Файлы моделей в filesDir/models/, BASE_URL VPS
@@ -64,9 +63,11 @@ qaztribber_mobile/
 │       └── LanguageSelectorScreen.kt
 ├── android_app/app/src/test/java/com/example/transcriber/
 │   ├── AuthManagerUserTest.kt       # Тесты User data class (4 теста)
+│   ├── RnntTextTest.kt              # Тесты SentencePiece-детокенизации RNN-T (4 теста)
 │   └── ui/AppStringsTest.kt         # Тесты локализации approval-gate (7 тестов)
-├── assets/                          # Только vocab.json + mel_filters.json (модели НЕ здесь)
-├── convert_gigaam.py                # Скрипт конвертации PyTorch → ONNX INT8
+├── assets/                          # tokens_e2e.json + lang_vectors.json + mel_filters.json (модели НЕ здесь)
+├── convert_gigaam_v2.py             # Конвертация GigaAM-Multilingual-v2 → 3 ONNX-графа (RNN-T)
+├── modeling_gigaam_export.py        # Хелпер экспорта decoder/joint компонетов RNN-T
 └── requirements.txt                 # Python-зависимости
 ```
 
@@ -77,11 +78,18 @@ qaztribber_mobile/
     ▼
 AudioProcessor (ресемплинг) → MicrophoneRecorder/FileStorage
     ▼
-MelSpectrogram (80 mel, окно 25ms, шаг 10ms)
+MelSpectrogram (64 mel, n_fft 320, hop 160, center=false)
     ▼
-GigaAMEngine (ONNX Runtime) → logits [time × vocab_size]
+GigaAMEngine (3 ORT-сессии):
+  v2_encoder.onnx  (INT8): audio_signal[1,64,T] + length + language_vector[1,32]
+                       → head_outputs[2,1,T',320] (проекции joint обеих голов)
+  v2_decoder.onnx  (f32):  предикшн-LSTM e2e — x,hi,ci → dec,ho,co
+  v2_joint.onnx    (f32):  enc[1,1,320]+dec[1,1,P] → логиты [1,1,1,V+1]
     ▼
-CTCDecoder (жадный CTC) → текст → SessionRepository.finalizeTranscript → FileStorage + Room
+Жадный RNN-T цикл (GigaAMEngine.greedyDecode, blank→следующий кадр,
+макс 10 токенов/кадр) → RnntText.decode (SentencePiece pieces)
+    ▼
+текст (e2e: с пунктуацией/заглавными) → SessionRepository.finalizeTranscript → FileStorage + Room
 ```
 
 Оркестрация фоном: `TranscriptionWorker` (WorkManager) + `TranscriptionForegroundService`. Статусы в БД (`TranscriptionStatus`), UI наблюдает через Flow.
@@ -127,12 +135,19 @@ when {
 
 Если модель не загружена — кнопка записи и прикрепления файла **не активна**. Toast подсказывает скачать/загрузить модель.
 
-## Модели
+## Модель
 
-| Модель | Размер | Файл в filesDir |
-|--------|--------|-----------------|
-| GigaAM-Multilingual 200M (small) | ~214 MB | `small_model.onnx` |
-| GigaAM-Multilingual 600M (large) | ~591 MB | `large_model.onnx` |
+**GigaAM-Multilingual-v2** (ai-sage, revision `rnnt`): 0.8B параметров, RNN-T, 21 язык (kk WER 3.95), MIT.
+Языковое кондиционирование: one-hot `language_vector` (в приложении — `auto`). Мел-конфиг идентичен v1 (64 mels / n_fft 320 / hop 160 / center=false).
+
+| Граф | Размер | Файл в filesDir |
+|------|--------|-----------------|
+| Энкодер (INT8, MatMul/Gemm) | ~745 MB | `v2_encoder.onnx` |
+| Предикшн-LSTM e2e | ~8.4 MB | `v2_decoder.onnx` |
+| Joint e2e | ~5.5 MB | `v2_joint.onnx` |
+
+Конвертация: `convert_gigaam_v2.py` (экспорт + INT8 + паритет-тест на реальной речи). Базовый URL: `https://qaztriber.aidi-lab.kz/models/`.
+Выбор small/large удалён — одна модель, `modelUsed` в БД теперь `"v2"`. Старые `small_model.onnx`/`large_model.onnx` удаляются автоматически при старте приложения (`ModelStorage.cleanupLegacyModels`).
 
 Обе квантованы в INT8 (`convert_gigaam.py`). Базовый URL: `https://qaztribber.aidi-lab.kz/models/`.
 

@@ -41,26 +41,19 @@ import com.example.transcriber.ModelStorage
  * Объясняет пользователю, что для работы нужны языковые модели, которые будут
  * храниться на устройстве и обрабатывать речь локально (без интернета).
  *
- * Обе модели можно качать **параллельно**. Кнопка «Продолжить» активна сразу —
- * загрузка продолжится в фоне после перехода на Home.
+ * Кнопка «Продолжить» активна сразу — загрузка продолжится в фоне после перехода на Home.
  * Layout без вертикального скролла — всё помещается на одном экране.
  */
 @Composable
 fun OnboardingScreen(
-    smallModelState: DownloadState,
-    largeModelState: DownloadState,
-    smallProgress: Float, smallDownloaded: Long, smallTotal: Long, smallSpeed: Long, smallEta: Long,
-    largeProgress: Float, largeDownloaded: Long, largeTotal: Long, largeSpeed: Long, largeEta: Long,
+    modelState: DownloadState,
+    progress: Float, downloaded: Long, total: Long, speed: Long, eta: Long,
     errorMessage: String?,
-    isSmallDownloaded: Boolean,
-    isLargeDownloaded: Boolean,
+    isModelDownloaded: Boolean,
     isModelLoading: Boolean,
-    onDownloadSmall: () -> Unit,
-    onDownloadLarge: () -> Unit,
-    onCancelSmall: () -> Unit,
-    onCancelLarge: () -> Unit,
-    onRetrySmall: () -> Unit,
-    onRetryLarge: () -> Unit,
+    onDownload: () -> Unit,
+    onCancel: () -> Unit,
+    onRetry: () -> Unit,
     onContinue: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme
@@ -99,39 +92,21 @@ fun OnboardingScreen(
         )
         Spacer(Modifier.height(12.dp))
 
-        // Карточка малой модели
+        // Карточка модели
         ModelDownloadCard(
-            title = com.example.transcriber.ui.t("model_small"),
-            subtitle = com.example.transcriber.ui.t("onboarding_small_subtitle"),
-            isDownloaded = isSmallDownloaded,
-            state = smallModelState,
-            progress = smallProgress,
-            downloadedBytes = smallDownloaded,
-            totalBytes = smallTotal,
-            speedBps = smallSpeed,
-            etaSec = smallEta,
+            title = com.example.transcriber.ui.t("model_v2"),
+            subtitle = com.example.transcriber.ui.t("onboarding_model_subtitle"),
+            isDownloaded = isModelDownloaded,
+            state = modelState,
+            progress = progress,
+            downloadedBytes = downloaded,
+            totalBytes = total,
+            speedBps = speed,
+            etaSec = eta,
             errorMessage = errorMessage,
-            onDownload = onDownloadSmall,
-            onCancel = onCancelSmall,
-            onRetry = onRetrySmall
-        )
-        Spacer(Modifier.height(8.dp))
-
-        // Карточка большой модели
-        ModelDownloadCard(
-            title = com.example.transcriber.ui.t("model_large"),
-            subtitle = com.example.transcriber.ui.t("onboarding_large_subtitle"),
-            isDownloaded = isLargeDownloaded,
-            state = largeModelState,
-            progress = largeProgress,
-            downloadedBytes = largeDownloaded,
-            totalBytes = largeTotal,
-            speedBps = largeSpeed,
-            etaSec = largeEta,
-            errorMessage = errorMessage,
-            onDownload = onDownloadLarge,
-            onCancel = onCancelLarge,
-            onRetry = onRetryLarge
+            onDownload = onDownload,
+            onCancel = onCancel,
+            onRetry = onRetry
         )
 
         Spacer(Modifier.weight(1f))
@@ -160,7 +135,7 @@ fun OnboardingScreen(
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            "Можно продолжить сразу — модели докачаются в фоне",
+            "Можно продолжить сразу — модель докачается в фоне",
             color = c.onSurfaceVariant.copy(alpha = 0.6f),
             fontSize = 10.sp,
             modifier = Modifier.fillMaxWidth(),

@@ -1,16 +1,16 @@
-# Graph Report - qaztribber_mobile  (2026-08-25)
+# Graph Report - qaztribber_mobile  (2026-12-03)
 
 ## Corpus Check
-- 71 files · ~146,018 words
+- 73 files · ~147,543 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 516 nodes · 1013 edges · 44 communities (29 shown, 15 thin omitted)
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 143 edges (avg confidence: 0.8)
+- 576 nodes · 1089 edges · 46 communities (30 shown, 16 thin omitted)
+- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 145 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c5ad9d2a`
+- Built from commit: `ae71c611`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -51,44 +51,46 @@
 - [[_COMMUNITY_Community 41|Community 41]]
 - [[_COMMUNITY_Community 42|Community 42]]
 - [[_COMMUNITY_Community 43|Community 43]]
+- [[_COMMUNITY_Community 44|Community 44]]
+- [[_COMMUNITY_Community 45|Community 45]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `Text` - 55 edges
 2. `AppContent()` - 21 edges
 3. `FileStorage` - 21 edges
-4. `HomeScreen()` - 18 edges
-5. `SessionRepository` - 17 edges
-6. `AuthManager` - 17 edges
-7. `QazTopBar()` - 15 edges
-8. `SessionDao` - 14 edges
-9. `GigaAMEngine` - 13 edges
+4. `GigaAMEngine` - 20 edges
+5. `HomeScreen()` - 18 edges
+6. `SessionRepository` - 17 edges
+7. `AuthManager` - 17 edges
+8. `QazTopBar()` - 15 edges
+9. `SessionDao` - 14 edges
 10. `TranscriberRoot()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `export_head_components()` --calls--> `type`  [INFERRED]
+  modeling_gigaam_export.py → opencode.json
+- `main()` --calls--> `export_head_components()`  [INFERRED]
+  convert_gigaam_v2.py → modeling_gigaam_export.py
+- `TranscriberRoot()` --calls--> `AuthScreen()`  [INFERRED]
+  android_app/app/src/main/java/com/example/transcriber/MainActivity.kt → android_app/app/src/main/java/com/example/transcriber/ui/AuthScreen.kt
 - `OnboardingGate()` --calls--> `ModelDownloader`  [INFERRED]
   android_app/app/src/main/java/com/example/transcriber/MainActivity.kt → android_app/app/src/main/java/com/example/transcriber/ModelDownloader.kt
-- `AccountScreen()` --calls--> `Text`  [INFERRED]
-  android_app/app/src/main/java/com/example/transcriber/ui/AccountScreen.kt → android_app/app/src/main/java/com/example/transcriber/MainActivity.kt
-- `ModelManagementCard()` --calls--> `Text`  [INFERRED]
-  android_app/app/src/main/java/com/example/transcriber/ui/AccountScreen.kt → android_app/app/src/main/java/com/example/transcriber/MainActivity.kt
-- `HistoryScreen()` --calls--> `Text`  [INFERRED]
-  android_app/app/src/main/java/com/example/transcriber/ui/HistoryScreen.kt → android_app/app/src/main/java/com/example/transcriber/MainActivity.kt
-- `SessionCard()` --calls--> `Text`  [INFERRED]
-  android_app/app/src/main/java/com/example/transcriber/ui/HistoryScreen.kt → android_app/app/src/main/java/com/example/transcriber/MainActivity.kt
+- `StatusPanel()` --calls--> `Text`  [INFERRED]
+  android_app/app/src/main/java/com/example/transcriber/ui/StatusPanel.kt → android_app/app/src/main/java/com/example/transcriber/MainActivity.kt
 
-## Communities (44 total, 15 thin omitted)
+## Communities (46 total, 16 thin omitted)
 
 ### Community 0 - "Compose UI Components"
-Cohesion: 0.10
-Nodes (29): AccountScreen(), formatMb(), ModelManagementCard(), DownloadState, DownloadStatusPanel(), formatBytes(), formatEta(), formatDate() (+21 more)
+Cohesion: 0.07
+Nodes (54): Text, AboutScreen(), AboutSectionCard(), TechItem(), AccountScreen(), formatMb(), ModelManagementCard(), AuthScreen() (+46 more)
 
 ### Community 1 - "MainActivity Navigation"
-Cohesion: 0.11
-Nodes (46): About, Account, AppContent(), AudioSection(), Detail, Dictaphone, formatBytes(), formatDateHome() (+38 more)
+Cohesion: 0.14
+Nodes (37): About, Account, AppContent(), AudioSection(), Detail, Dictaphone, formatBytes(), formatDateHome() (+29 more)
 
 ### Community 2 - "Opencode Config"
-Cohesion: 0.10
-Nodes (15): type, url, mcp, Figma, $schema, AuthException, AuthManager, User (+7 more)
+Cohesion: 0.18
+Nodes (8): AuthException, AuthManager, User, Cancelled, DownloadResult, Error, ModelDownloader, Success
 
 ### Community 3 - "ONNX Inference Engine"
 Cohesion: 0.15
@@ -103,8 +105,8 @@ Cohesion: 0.15
 Nodes (4): AppDatabase, get(), migrate(), SessionDao
 
 ### Community 8 - "Toast + Player UI"
-Cohesion: 0.30
-Nodes (14): showGoldToast(), ActionChip(), AudioPlayerCard(), FileRow(), formatDurationMs(), formatFileSize(), formatTime(), MetaCard() (+6 more)
+Cohesion: 0.09
+Nodes (22): auto, az, ba, be, de, en, es, fr (+14 more)
 
 ### Community 9 - "App Strings + i18n"
 Cohesion: 0.21
@@ -139,12 +141,12 @@ Cohesion: 0.10
 Nodes (19): Java_com_example_transcriber_MelSpectrogram_nativeExtractFeatures(), Java_com_example_transcriber_MelSpectrogram_nativeInit(), MelState, fftCfg, hannWindow, melFiltersT, kf_bfly2(), kf_bfly3() (+11 more)
 
 ### Community 37 - "Community 37"
-Cohesion: 0.11
-Nodes (17): Auth & Approval Gate, code:bash (cd android_app && ./gradlew :app:installDebug), code:bash (cd android_app && ./gradlew :app:testDebugUnitTest), code:block3 (qaztribber_mobile/), code:block4 (Микрофон/Файл (16 кГц моно)), code:kotlin (when {), code:bash (gh release upload v2.0 path/to/QazTriber-v2.0.apk --clobber), Gate моделей (защита от старта без загруженной модели) (+9 more)
+Cohesion: 0.10
+Nodes (18): Auth & Approval Gate, code:bash (cd android_app && ./gradlew :app:installDebug), code:bash (cd android_app && ./gradlew :app:testDebugUnitTest), code:block3 (qaztribber_mobile/), code:block4 (Микрофон/Файл (16 кГц моно)), code:kotlin (when {), code:bash (gh release upload v2.0 path/to/QazTriber-v2.0.apk --clobber), Gate моделей (защита от старта без загруженной модели) (+10 more)
 
 ### Community 38 - "Community 38"
-Cohesion: 0.24
-Nodes (5): CTCDecoder, Failure, GigaAMEngine, ModelLoadResult, Success
+Cohesion: 0.15
+Nodes (7): CTCDecoder, DecoderState, Failure, GigaAMEngine, ModelLoadResult, RnntText, Success
 
 ### Community 39 - "Community 39"
 Cohesion: 0.17
@@ -162,25 +164,29 @@ Nodes (7): Детальный план реализации: Транскриб�
 Cohesion: 0.40
 Nodes (4): ЭТАП 1: Конвертация весов GigaAM-Multilingual в ONNX и INT8 квантование, ЭТАП 2: Модуль обработки аудио на Android (Resampling & Bufferization), ЭТАП 3: Локальный инференс через ONNX Runtime Mobile и CTC-декодер, ЭТАП 4: Пользовательский интерфейс на Jetpack Compose
 
+### Community 44 - "Community 44"
+Cohesion: 0.11
+Nodes (18): detokenize_simple(), export_sidecars(), main(), make_speech_wav(), parity_test(), quantize_android_safe(), Convert GigaAM-Multilingual-v2 (RNN-T) to Android-ready ONNX artifacts.  Produce, Сквозной паритет: python-модель vs ONNX-графы (encoder int8 + компоненты). (+10 more)
+
 ## Knowledge Gaps
-- **42 isolated node(s):** `$schema`, `type`, `TranscriptionStatus`, `Provider`, `fftCfg` (+37 more)
+- **64 isolated node(s):** `$schema`, `TranscriptionStatus`, `Provider`, `fftCfg`, `hannWindow` (+59 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AppContent()` connect `MainActivity Navigation` to `Compose UI Components`, `Opencode Config`, `Community 38`, `Microphone Recorder`, `Toast + Player UI`, `Audio Processor`?**
-  _High betweenness centrality (0.144) - this node is a cross-community bridge._
-- **Why does `Text` connect `MainActivity Navigation` to `Compose UI Components`, `Toast + Player UI`, `Status Panel`, `Microphone Recorder`?**
-  _High betweenness centrality (0.114) - this node is a cross-community bridge._
+- **Why does `AppContent()` connect `MainActivity Navigation` to `Compose UI Components`, `Opencode Config`, `Community 38`, `Microphone Recorder`, `Audio Processor`?**
+  _High betweenness centrality (0.150) - this node is a cross-community bridge._
+- **Why does `Text` connect `Compose UI Components` to `MainActivity Navigation`, `Status Panel`, `Microphone Recorder`?**
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **Why does `ModelDownloader` connect `Opencode Config` to `Model Download Manager`, `MainActivity Navigation`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **Are the 41 inferred relationships involving `Text` (e.g. with `AccountScreen()` and `ModelManagementCard()`) actually correct?**
   _`Text` has 41 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 12 inferred relationships involving `AppContent()` (e.g. with `.add()` and `.loadModel()`) actually correct?**
   _`AppContent()` has 12 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 2 inferred relationships involving `GigaAMEngine` (e.g. with `.onCreate()` and `.doWork()`) actually correct?**
+  _`GigaAMEngine` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 9 inferred relationships involving `HomeScreen()` (e.g. with `QazTopBar()` and `QazGlassCard()`) actually correct?**
   _`HomeScreen()` has 9 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Fail conversion early if it produced an operator absent from ORT Android.`, `$schema`, `type` to the rest of the system?**
-  _47 weakly-connected nodes found - possible documentation gaps or missing edges._

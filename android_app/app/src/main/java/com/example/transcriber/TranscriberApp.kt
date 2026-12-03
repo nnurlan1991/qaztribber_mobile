@@ -19,6 +19,7 @@ class TranscriberApp : Application() {
         super.onCreate()
         instance = this
         ModelDownloadManager.init(this)
+        ModelStorage.cleanupLegacyModels(this)
     }
 
     companion object {

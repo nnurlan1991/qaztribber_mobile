@@ -64,16 +64,11 @@ object AppStrings {
         "home_not_ready" to "НЕ ГОТОВО",
 
         // === Модели ===
-        "model_small" to "Малая модель",
-        "model_large" to "Большая модель",
-        "model_small_short" to "Малая",
-        "model_large_short" to "Большая",
-        "model_small_subtitle" to "Повседневная запись",
-        "model_large_subtitle" to "Максимальная точность",
-        "model_loading_small" to "Загрузка малой модели…",
-        "model_loading_large" to "Загрузка большой модели…",
-        "model_small_ready" to "Малая модель готова",
-        "model_large_ready" to "Большая модель готова",
+        "model_v2" to "Модель распознавания",
+        "model_v2_subtitle" to "21 язык · казахский · с пунктуацией",
+        "model_v2_short" to "v2",
+        "model_loading" to "Загрузка модели…",
+        "model_ready" to "Модель готова",
         "model_not_loaded" to "Модель не загружена",
         "model_deleted" to "Модель удалена",
         "model_load_failed" to "Не удалось загрузить: %s",
@@ -83,8 +78,7 @@ object AppStrings {
         "model_downloaded_selected" to "Модель %s скачана и выбрана",
         "model_downloading" to "Скачивание модели %s…",
         "model_downloading_pct" to "Скачивание %s: %d%%",
-        "model_delete_small" to "Удалить малую модель?",
-        "model_delete_large" to "Удалить большую модель?",
+        "model_delete_v2" to "Удалить модель?",
         "model_delete_text" to "Файл модели (%s) будет удалён для освобождения места.",
         "model_ready" to "✓ Готова",
 
@@ -213,11 +207,10 @@ object AppStrings {
 
         // === Onboarding ===
         "onboarding_welcome" to "Добро пожаловать!",
-        "onboarding_desc" to "Для распознавания речи Qaztribber использует языковые модели. Они будут храниться на вашем устройстве и обрабатывать речь локально — без интернета и передачи данных на сервер.",
+        "onboarding_desc" to "Для распознавания речи Qaztribber использует языковую модель. Она будет храниться на вашем устройстве и обрабатывать речь локально — без интернета и передачи данных на сервер.",
         "onboarding_download_hint" to "Скачайте хотя бы одну модель, чтобы продолжить",
-        "onboarding_small_subtitle" to "Повседневная запись · 305 МБ",
-        "onboarding_large_subtitle" to "Максимальная точность · 797 МБ",
-        "onboarding_storage_hint" to "Можно скачать одну или обе модели. Хранилище: ~1.1 ГБ",
+        "onboarding_model_subtitle" to "21 язык · казахский · с пунктуацией",
+        "onboarding_storage_hint" to "Модель скачивается один раз. Хранилище: ~0.8 ГБ",
 
         // === Dictaphone ===
         "dictaphone_title" to "Записи диктофона",
@@ -331,16 +324,11 @@ object AppStrings {
         "home_not_ready" to "ДАЙЫН ЕМЕС",
 
         // === Моделдер ===
-        "model_small" to "Шағын модель",
-        "model_large" to "Үлкен модель",
-        "model_small_short" to "Шағын",
-        "model_large_short" to "Үлкен",
-        "model_small_subtitle" to "Күнделікті жазба",
-        "model_large_subtitle" to "Ең жоғары дәлдік",
-        "model_loading_small" to "Шағын модель жүктелуде…",
-        "model_loading_large" to "Үлкен модель жүктелуде…",
-        "model_small_ready" to "Шағын модель дайын",
-        "model_large_ready" to "Үлкен модель дайын",
+        "model_v2" to "Тану моделі",
+        "model_v2_subtitle" to "21 тіл · қазақша · тыныс белгілерімен",
+        "model_v2_short" to "v2",
+        "model_loading" to "Модель жүктелуде…",
+        "model_ready" to "Модель дайын",
         "model_not_loaded" to "Модель жүктелмеген",
         "model_deleted" to "Модель жойылды",
         "model_load_failed" to "Жүктеу мүмкін болмады: %s",
@@ -350,8 +338,7 @@ object AppStrings {
         "model_downloaded_selected" to "%s моделі жүктеліп, таңдалды",
         "model_downloading" to "%s моделін жүктеу…",
         "model_downloading_pct" to "%s жүктелуде: %d%%",
-        "model_delete_small" to "Шағын модельді жою керек пе?",
-        "model_delete_large" to "Үлкен модельді жою керек пе?",
+        "model_delete_v2" to "Модельді жою керек пе?",
         "model_delete_text" to "Модель файлы (%s) орын босату үшін жойылады.",
         "model_ready" to "✓ Дайын",
 
@@ -480,11 +467,10 @@ object AppStrings {
 
         // === Onboarding ===
         "onboarding_welcome" to "Қош келдіңіз!",
-        "onboarding_desc" to "Дауысты тану үшін Qaztribber тіл модельдерін қолданады. Олар сіздің құрылғыңызда сақталады және дыбысты жергілікті өңдейді — интернет пен серверге деректер жіберусіз.",
+        "onboarding_desc" to "Дауысты тану үшін Qaztribber тіл моделін қолданады. Ол сіздің құрылғыңызда сақталады және дыбысты жергілікті өңдейді — интернет пен серверге деректер жіберусіз.",
         "onboarding_download_hint" to "Жалғастыру үшін кем дегенде бір модельді жүктеңіз",
-        "onboarding_small_subtitle" to "Күнделікті жазба · 305 МБ",
-        "onboarding_large_subtitle" to "Ең жоғары дәлдік · 797 МБ",
-        "onboarding_storage_hint" to "Бір немесе екі модельді жүктей аласыз. Сақтауыш: ~1.1 ГБ",
+        "onboarding_model_subtitle" to "21 тіл · қазақша · тыныс белгілерімен",
+        "onboarding_storage_hint" to "Модель бір рет жүктеледі. Сақтауыш: ~0.8 ГБ",
 
         // === Диктофон ===
         "dictaphone_title" to "Диктофон жазбалары",

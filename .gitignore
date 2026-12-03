@@ -45,3 +45,5 @@ firebase-debug.log
 
 # Release APKs (uploaded to GitHub Releases, not committed)
 QazTriber-v*.apk
+exported_models_v2/
+exported_models_v2.log

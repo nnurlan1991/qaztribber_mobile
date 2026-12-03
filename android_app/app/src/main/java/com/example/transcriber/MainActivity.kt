@@ -137,8 +137,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
-private const val SMALL_MODEL = "small"
-private const val LARGE_MODEL = "large"
+private const val MODEL_TAG = "v2"
 private const val LIGHT_THEME = "light"
 private const val DARK_THEME = "dark"
 private const val SYSTEM_THEME = "system"
@@ -221,9 +220,9 @@ private fun TranscriberRoot(
     QaztribberTheme(selectedTheme) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             // Онбординг-гейт: если модели не скачаны и онбординг не пройден — показываем OnboardingScreen.
-            var hasAnyModel by remember { mutableStateOf(ModelStorage.hasAnyModel(context)) }
+            var modelReady by remember { mutableStateOf(ModelStorage.isModelReady(context)) }
             var onboardingDone by remember { mutableStateOf(themePref.getBoolean("onboarding_done", false)) }
-            val showOnboarding = !hasAnyModel && !onboardingDone
+            val showOnboarding = !modelReady && !onboardingDone
 
                 when {
                 !languageSelected -> {
@@ -256,7 +255,7 @@ private fun TranscriberRoot(
                         onDone = {
                             themePref.edit().putBoolean("onboarding_done", true).apply()
                             onboardingDone = true
-                            hasAnyModel = ModelStorage.hasAnyModel(context)
+                            modelReady = ModelStorage.isModelReady(context)
                             screen = Screen.Home
                         }
                     )
@@ -305,50 +304,38 @@ private fun OnboardingGate(
     val prefs = remember { context.getSharedPreferences("qaztribber_settings", android.content.Context.MODE_PRIVATE) }
 
     // Наблюдаем за глобальным менеджером загрузки (переживает переключение экранов)
-    val smallUi by ModelDownloadManager.smallState.collectAsState()
-    val largeUi by ModelDownloadManager.largeState.collectAsState()
-    val isSmallDownloaded = smallUi.isDownloaded
-    val isLargeDownloaded = largeUi.isDownloaded
+    val ui by ModelDownloadManager.state.collectAsState()
     var isModelLoading by remember { mutableStateOf(false) }
 
     com.example.transcriber.ui.OnboardingScreen(
-        smallModelState = smallUi.state,
-        largeModelState = largeUi.state,
-        smallProgress = smallUi.progress, smallDownloaded = smallUi.downloaded, smallTotal = smallUi.total, smallSpeed = smallUi.speed, smallEta = smallUi.eta,
-        largeProgress = largeUi.progress, largeDownloaded = largeUi.downloaded, largeTotal = largeUi.total, largeSpeed = largeUi.speed, largeEta = largeUi.eta,
-        errorMessage = smallUi.error ?: largeUi.error,
-        isSmallDownloaded = isSmallDownloaded,
-        isLargeDownloaded = isLargeDownloaded,
+        modelState = ui.state,
+        progress = ui.progress, downloaded = ui.downloaded, total = ui.total, speed = ui.speed, eta = ui.eta,
+        errorMessage = ui.error,
+        isModelDownloaded = ui.isDownloaded,
         isModelLoading = isModelLoading,
-        onDownloadSmall = { ModelDownloadManager.startDownload(context, ModelStorage.SMALL_MODEL) },
-        onDownloadLarge = { ModelDownloadManager.startDownload(context, ModelStorage.LARGE_MODEL) },
-        onCancelSmall = { ModelDownloadManager.cancel(ModelStorage.SMALL_MODEL) },
-        onCancelLarge = { ModelDownloadManager.cancel(ModelStorage.LARGE_MODEL) },
-        onRetrySmall = { ModelDownloadManager.startDownload(context, ModelStorage.SMALL_MODEL) },
-        onRetryLarge = { ModelDownloadManager.startDownload(context, ModelStorage.LARGE_MODEL) },
+        onDownload = { ModelDownloadManager.startDownload(context) },
+        onCancel = { ModelDownloadManager.cancel() },
+        onRetry = { ModelDownloadManager.startDownload(context) },
         onContinue = {
-            // Загружаем модель в память, потом переходим на Home.
-            // Загрузка второй модели (если ещё качается) продолжится в фоне.
-            val modelToLoad = when {
-                isSmallDownloaded -> ModelStorage.SMALL_MODEL
-                isLargeDownloaded -> ModelStorage.LARGE_MODEL
-                else -> {
-                    // Ни одна модель не скачана — просто пропускаем онбординг,
-                    // загрузка продолжится в фоне, модель можно будет загрузить из Settings.
-                    prefs.edit().putBoolean("onboarding_done", true).apply()
-                    onDone()
-                    return@OnboardingScreen
-                }
+            if (!ModelStorage.isModelReady(context)) {
+                // Модель не скачана — просто пропускаем онбординг,
+                // загрузка продолжится в фоне, модель можно будет загрузить из Settings.
+                prefs.edit().putBoolean("onboarding_done", true).apply()
+                onDone()
+                return@OnboardingScreen
             }
-            val modelKey = if (isSmallDownloaded) SMALL_MODEL else LARGE_MODEL
             isModelLoading = true
             scope.launch {
-                val file = ModelStorage.modelFile(context, modelToLoad)
-                val result = withContext(Dispatchers.IO) { engine.loadModel(file, "vocab.json") }
+                val result = withContext(Dispatchers.IO) {
+                    engine.loadModel(
+                        ModelStorage.modelFile(context, ModelStorage.ENCODER_MODEL),
+                        ModelStorage.modelFile(context, ModelStorage.DECODER_MODEL),
+                        ModelStorage.modelFile(context, ModelStorage.JOINT_MODEL)
+                    )
+                }
                 isModelLoading = false
                 when (result) {
                     is GigaAMEngine.ModelLoadResult.Success -> {
-                        prefs.edit().putString("model", modelKey).apply()
                         prefs.edit().putBoolean("onboarding_done", true).apply()
                         onDone()
                     }
@@ -418,7 +405,6 @@ private fun AppContent(
         }
     }
 
-    var selectedModel by rememberSaveable { mutableStateOf(prefs.getString("model", SMALL_MODEL) ?: SMALL_MODEL) }
     var selectedLanguage by rememberSaveable { mutableStateOf(prefs.getString("lang", "mixed") ?: "mixed") }
     var modelStatus by rememberSaveable { mutableStateOf(AppStrings.get(appLanguage, "model_not_loaded")) }
     var isModelLoading by rememberSaveable { mutableStateOf(false) }
@@ -493,10 +479,9 @@ private fun AppContent(
     }
 
     /** Пункт 1: Проверка готовности модели перед транскрибацией. Возвращает null если готова, иначе причину. */
-    fun checkModelReadiness(model: String = selectedModel): String? {
-        val modelFileName = if (model == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
+    fun checkModelReadiness(): String? {
         return when {
-            !ModelStorage.isModelDownloaded(context, modelFileName) ->
+            !ModelStorage.isModelReady(context) ->
                 "Модель не скачана. Откройте «Аккаунт» для скачивания."
             isModelLoading -> "Модель загружается, подождите…"
             !isModelLoaded -> "Модель не загружена в память. Нажмите «Загрузить»."
@@ -504,31 +489,32 @@ private fun AppContent(
         }
     }
 
-    fun loadModel(model: String = selectedModel, showUserFeedback: Boolean = true) {
-        val modelFileName = if (model == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
-        // Проверка: скачана ли модель.
-        if (!ModelStorage.isModelDownloaded(context, modelFileName)) {
+    fun loadModel(showUserFeedback: Boolean = true) {
+        // Проверка: скачаны ли оба графа модели.
+        if (!ModelStorage.isModelReady(context)) {
             modelStatus = AppStrings.get(appLanguage, "model_not_downloaded")
             isModelLoaded = false
             if (showUserFeedback) com.example.transcriber.ui.showGoldToast(context, AppStrings.get(appLanguage, "model_download_first"), Toast.LENGTH_LONG)
             return
         }
         // Пункт 3: если модель уже в памяти — не загружаем повторно.
-        if (isModelLoaded && model == selectedModel) return
+        if (isModelLoaded) return
         isModelLoading = true
         isModelLoaded = false
-        modelStatus = if (model == SMALL_MODEL) AppStrings.get(appLanguage, "model_loading_small") else AppStrings.get(appLanguage, "model_loading_large")
+        modelStatus = AppStrings.get(appLanguage, "model_loading")
         scope.launch {
-            val file = ModelStorage.modelFile(context, modelFileName)
-            val result = withContext(Dispatchers.IO) { engine.loadModel(file, "vocab.json") }
+            val result = withContext(Dispatchers.IO) {
+                engine.loadModel(
+                    ModelStorage.modelFile(context, ModelStorage.ENCODER_MODEL),
+                    ModelStorage.modelFile(context, ModelStorage.DECODER_MODEL),
+                    ModelStorage.modelFile(context, ModelStorage.JOINT_MODEL)
+                )
+            }
             isModelLoading = false
             when (result) {
                 is GigaAMEngine.ModelLoadResult.Success -> {
                     isModelLoaded = true
-                    selectedModel = model
-                    modelStatus = if (model == SMALL_MODEL) AppStrings.get(appLanguage, "model_small_ready") else AppStrings.get(appLanguage, "model_large_ready")
-                    // Пункт 7: сохраняем как модель по умолчанию
-                    prefs.edit().putString("model", model).apply()
+                    modelStatus = AppStrings.get(appLanguage, "model_ready")
                     CompletionFeedback.play(context)
                     scope.launch(Dispatchers.Default) {
                         val dummy = FloatArray(16000)
@@ -549,20 +535,10 @@ private fun AppContent(
     LaunchedEffect(Unit) {
         if (!modelAutoLoadTriggered.value) {
             modelAutoLoadTriggered.value = true
-            val savedModel = prefs.getString("model", SMALL_MODEL) ?: SMALL_MODEL
-            val modelFileName = if (savedModel == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
-            if (ModelStorage.isModelDownloaded(context, modelFileName) && !isModelLoaded && !isModelLoading) {
-                loadModel(savedModel, showUserFeedback = false)
-            } else if (!ModelStorage.isModelDownloaded(context, modelFileName)) {
-                val otherFileName = if (savedModel == SMALL_MODEL) ModelStorage.LARGE_MODEL else ModelStorage.SMALL_MODEL
-                if (ModelStorage.isModelDownloaded(context, otherFileName)) {
-                    val otherModel = if (savedModel == SMALL_MODEL) LARGE_MODEL else SMALL_MODEL
-                    selectedModel = otherModel
-                    prefs.edit().putString("model", otherModel).apply()
-                    loadModel(otherModel, showUserFeedback = false)
-                } else {
-                    modelStatus = AppStrings.get(appLanguage, "model_not_downloaded")
-                }
+            if (ModelStorage.isModelReady(context) && !isModelLoaded && !isModelLoading) {
+                loadModel(showUserFeedback = false)
+            } else if (!ModelStorage.isModelReady(context)) {
+                modelStatus = AppStrings.get(appLanguage, "model_not_downloaded")
             }
         }
     }
@@ -603,7 +579,7 @@ private fun AppContent(
                     }
                 }
                 is RecordingResult.Batch -> {
-                    TranscriptionWorker.enqueue(context, result.sessionId, Uri.fromFile(result.wavFile), selectedModel, userId)
+                    TranscriptionWorker.enqueue(context, result.sessionId, Uri.fromFile(result.wavFile), MODEL_TAG, userId)
                     // Воркер сам управляет статусом и уведомлением; гасим переходный флаг.
                     isTranscribing = false
                     TranscriptionForegroundService.stop(context)
@@ -635,9 +611,7 @@ private fun AppContent(
                     com.example.transcriber.ui.showGoldToast(context, "Аудиофайл не найден для повторной транскрибации", Toast.LENGTH_LONG)
                     return@launch
                 }
-            // Пункт 2: используем текущую выбранную модель, а не модель из исходной сессии.
-            val currentModel = if (selectedModel == SMALL_MODEL) "small" else "large"
-            repo.updateModelUsed(sessionId, currentModel)
+            repo.updateModelUsed(sessionId, MODEL_TAG)
             TranscriptionForegroundService.start(context, "Транскрибация…")
             val info = withContext(Dispatchers.IO) { runCatching { AudioProcessor.inspectAudio(context, sourceUri) } }
             if (info.isFailure) {
@@ -665,7 +639,7 @@ private fun AppContent(
             } else {
                 // BATCH: фоновый воркер (переживает сворачивание приложения).
                 repo.updateStatus(sessionId, TranscriptionStatus.TRANSCRIBING)
-                TranscriptionWorker.enqueue(context, sessionId, sourceUri, selectedModel, userId)
+                TranscriptionWorker.enqueue(context, sessionId, sourceUri, MODEL_TAG, userId)
                 TranscriptionForegroundService.stop(context)
             }
         }
@@ -686,7 +660,7 @@ private fun AppContent(
         if (activeSession != null && activeSession.statusEnum != TranscriptionStatus.RECORDING) return
         val sessionId = UUID.randomUUID().toString()
         scope.launch {
-            repo.createSession(sessionId, "MIC", null, 0L, userId, selectedModel)
+            repo.createSession(sessionId, "MIC", null, 0L, userId, MODEL_TAG)
             try {
                 RecordingController.start(context, sessionId, ::updateAmplitude) { finishRecording() }
                 isRecording = true
@@ -748,7 +722,7 @@ private fun AppContent(
         pendingFileUri = null
         pendingFileName = null
         scope.launch {
-            repo.createSession(sessionId, sourceLabel, name, durationMs, userId, selectedModel, sourceUri = uri.toString())
+            repo.createSession(sessionId, sourceLabel, name, durationMs, userId, MODEL_TAG, sourceUri = uri.toString())
             // Пункт 4: foreground-уведомление при транскрибации
             TranscriptionForegroundService.start(context, "Транскрибация…")
             if (durationMs < SegmentationConfig.ON_AIR_THRESHOLD_MS) {
@@ -774,7 +748,7 @@ private fun AppContent(
             } else {
                 // BATCH: фоновый воркер.
                 repo.updateStatus(sessionId, TranscriptionStatus.TRANSCRIBING)
-                TranscriptionWorker.enqueue(context, sessionId, uri, selectedModel, userId)
+                TranscriptionWorker.enqueue(context, sessionId, uri, MODEL_TAG, userId)
                 // Воркер показывает собственное уведомление; гасим переходный сервис.
                 TranscriptionForegroundService.stop(context)
             }
@@ -834,56 +808,26 @@ private fun AppContent(
         is Screen.Settings -> {
             // Единое состояние загрузки моделей через ModelDownloadManager — переживает
             // закрытие настроек и навигацию по приложению. Онбординг использует тот же менеджер.
-            val smallUi by ModelDownloadManager.smallState.collectAsState()
-            val largeUi by ModelDownloadManager.largeState.collectAsState()
-
-            // Реакция на завершение загрузки: auto-select модели + toast
-            LaunchedEffect(Unit) {
-                ModelDownloadManager.completionEvents.collect { modelName ->
-                    val isSmall = modelName == ModelStorage.SMALL_MODEL
-                    val displayName = if (isSmall) AppStrings.get(appLanguage, "model_small") else AppStrings.get(appLanguage, "model_large")
-                    val newModel = if (isSmall) SMALL_MODEL else LARGE_MODEL
-                    selectedModel = newModel
-                    prefs.edit().putString("model", newModel).apply()
-                    com.example.transcriber.ui.showGoldToast(context, AppStrings.get(appLanguage, "model_downloaded_selected", displayName), Toast.LENGTH_SHORT)
-                }
-            }
+            val ui by ModelDownloadManager.state.collectAsState()
 
             SettingsScreen(
-                selectedModel = selectedModel, selectedTheme = selectedTheme, modelStatus = modelStatus, isModelLoaded = isModelLoaded,
-                isSmallDownloaded = smallUi.isDownloaded, isLargeDownloaded = largeUi.isDownloaded,
-                smallModelSize = ModelStorage.modelSizeBytes(context, ModelStorage.SMALL_MODEL),
-                largeModelSize = ModelStorage.modelSizeBytes(context, ModelStorage.LARGE_MODEL),
-                smallModelState = smallUi.state, largeModelState = largeUi.state,
-                smallProgress = smallUi.progress, smallDownloaded = smallUi.downloaded, smallTotal = smallUi.total, smallSpeed = smallUi.speed, smallEta = smallUi.eta,
-                largeProgress = largeUi.progress, largeDownloaded = largeUi.downloaded, largeTotal = largeUi.total, largeSpeed = largeUi.speed, largeEta = largeUi.eta,
-                downloadError = smallUi.error ?: largeUi.error,
-                scope = scope,
+                selectedTheme = selectedTheme, modelStatus = modelStatus, isModelLoaded = isModelLoaded,
+                isModelDownloaded = ui.isDownloaded,
+                modelSize = ModelStorage.totalModelsSize(context),
+                modelState = ui.state,
+                progress = ui.progress, downloadedBytes = ui.downloaded, totalBytes = ui.total, speedBps = ui.speed, etaSec = ui.eta,
+                downloadError = ui.error,
                 onBack = { onScreenChange(Screen.Home) }, onThemeSelected = onThemeSelected,
-                onModelSelected = { model ->
-                    val modelFileName = if (model == SMALL_MODEL) ModelStorage.SMALL_MODEL else ModelStorage.LARGE_MODEL
-                    if (ModelStorage.isModelDownloaded(context, modelFileName) && model != selectedModel) {
-                        selectedModel = model; isModelLoaded = false; isModelLoading = true
-                        modelStatus = if (model == SMALL_MODEL) AppStrings.get(appLanguage, "model_loading_small") else AppStrings.get(appLanguage, "model_loading_large")
-                        prefs.edit().putString("model", model).apply()
-                        onScreenChange(Screen.Home); loadModel(model)
-                    }
-                },
-                onDownloadSmall = { ModelDownloadManager.startDownload(context, ModelStorage.SMALL_MODEL) },
-                onDownloadLarge = { ModelDownloadManager.startDownload(context, ModelStorage.LARGE_MODEL) },
-                onCancelSmall = { ModelDownloadManager.cancel(ModelStorage.SMALL_MODEL) },
-                onCancelLarge = { ModelDownloadManager.cancel(ModelStorage.LARGE_MODEL) },
-                onRetrySmall = { ModelDownloadManager.startDownload(context, ModelStorage.SMALL_MODEL) },
-                onRetryLarge = { ModelDownloadManager.startDownload(context, ModelStorage.LARGE_MODEL) },
-                onDeleteSmall = {
-                    ModelStorage.deleteModel(context, ModelStorage.SMALL_MODEL)
-                    ModelDownloadManager.resetState(ModelStorage.SMALL_MODEL)
-                    if (selectedModel == SMALL_MODEL) { isModelLoaded = false; modelStatus = AppStrings.get(appLanguage, "model_deleted") }
-                },
-                onDeleteLarge = {
-                    ModelStorage.deleteModel(context, ModelStorage.LARGE_MODEL)
-                    ModelDownloadManager.resetState(ModelStorage.LARGE_MODEL)
-                    if (selectedModel == LARGE_MODEL) { isModelLoaded = false; modelStatus = AppStrings.get(appLanguage, "model_deleted") }
+                onDownload = { ModelDownloadManager.startDownload(context) },
+                onCancel = { ModelDownloadManager.cancel() },
+                onRetry = { ModelDownloadManager.startDownload(context) },
+                onDelete = {
+                    ModelStorage.deleteModel(context, ModelStorage.ENCODER_MODEL)
+                    ModelStorage.deleteModel(context, ModelStorage.DECODER_MODEL)
+                    ModelStorage.deleteModel(context, ModelStorage.JOINT_MODEL)
+                    ModelDownloadManager.resetState()
+                    isModelLoaded = false
+                    modelStatus = AppStrings.get(appLanguage, "model_deleted")
                 },
                 onOpenLink = { url ->
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -1030,7 +974,6 @@ private fun AppContent(
             onOpenRecord = { onScreenChange(Screen.Home) }
         )
         Screen.Home -> HomeScreen(
-            selectedModel = selectedModel,
             selectedLanguage = selectedLanguage,
             modelStatus = modelStatus,
             isModelLoaded = isModelLoaded,
@@ -1056,7 +999,7 @@ private fun AppContent(
             onOpenMore = { onScreenChange(Screen.More) },
             onOpenDictaphone = { onScreenChange(Screen.Dictaphone) },
             onSignOut = onSignOut,
-            onLoadModel = { loadModel(selectedModel) },
+            onLoadModel = { loadModel() },
             onRecord = {
                 // Пункт 2/3: во время транскрибации блокируем запуск новой записи.
                 if (isTranscribing) return@HomeScreen
@@ -1111,7 +1054,6 @@ private fun AppContent(
 
 @Composable
 private fun HomeScreen(
-    selectedModel: String,
     selectedLanguage: String,
     modelStatus: String,
     isModelLoaded: Boolean,
@@ -1169,7 +1111,7 @@ private fun HomeScreen(
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            if (selectedModel == SMALL_MODEL) com.example.transcriber.ui.t("model_small_short") else com.example.transcriber.ui.t("model_large_short"),
+                            com.example.transcriber.ui.t("model_v2_short"),
                             color = c.primary,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
@@ -1328,7 +1270,7 @@ private fun SourceCard(icon: androidx.compose.ui.graphics.vector.ImageVector, la
 }
 
 @Composable
-private fun HeaderRow(selectedModel: String, isModelLoaded: Boolean, onOpenSettings: () -> Unit, onOpenHistory: () -> Unit, onSignOut: () -> Unit) {
+private fun HeaderRow(isModelLoaded: Boolean, onOpenSettings: () -> Unit, onOpenHistory: () -> Unit, onSignOut: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         QazLogo(size = 34.dp)
@@ -1682,27 +1624,24 @@ private fun TextOverlay(
 
 @Composable
 private fun SettingsScreen(
-    selectedModel: String, selectedTheme: String, modelStatus: String, isModelLoaded: Boolean,
-    isSmallDownloaded: Boolean, isLargeDownloaded: Boolean,
-    smallModelSize: Long, largeModelSize: Long,
-    smallModelState: com.example.transcriber.ui.DownloadState, largeModelState: com.example.transcriber.ui.DownloadState,
-    smallProgress: Float, smallDownloaded: Long, smallTotal: Long, smallSpeed: Long, smallEta: Long,
-    largeProgress: Float, largeDownloaded: Long, largeTotal: Long, largeSpeed: Long, largeEta: Long,
+    selectedTheme: String, modelStatus: String, isModelLoaded: Boolean,
+    isModelDownloaded: Boolean,
+    modelSize: Long,
+    modelState: com.example.transcriber.ui.DownloadState,
+    progress: Float, downloadedBytes: Long, totalBytes: Long, speedBps: Long, etaSec: Long,
     downloadError: String?,
-    scope: kotlinx.coroutines.CoroutineScope,
-    onBack: () -> Unit, onThemeSelected: (String) -> Unit, onModelSelected: (String) -> Unit,
-    onDownloadSmall: () -> Unit, onDownloadLarge: () -> Unit,
-    onCancelSmall: () -> Unit, onRetrySmall: () -> Unit,
-    onCancelLarge: () -> Unit, onRetryLarge: () -> Unit,
-    onDeleteSmall: () -> Unit, onDeleteLarge: () -> Unit,
+    onBack: () -> Unit, onThemeSelected: (String) -> Unit,
+    onDownload: () -> Unit,
+    onCancel: () -> Unit,
+    onRetry: () -> Unit,
+    onDelete: () -> Unit,
     onOpenLink: (String) -> Unit, onOpenAbout: () -> Unit, onSignOut: () -> Unit, onOpenAccount: () -> Unit,
     onOpenMore: () -> Unit = {}, onOpenHistory: () -> Unit = {}, onOpenRecord: () -> Unit = {},
     appLanguage: com.example.transcriber.ui.AppLanguage = com.example.transcriber.ui.AppLanguage.RU,
     onLanguageSelected: (com.example.transcriber.ui.AppLanguage) -> Unit = {}
 ) {
     val c = MaterialTheme.colorScheme
-    var showDeleteSmallDialog by remember { mutableStateOf(false) }
-    var showDeleteLargeDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         QazTopBar(title = com.example.transcriber.ui.t("settings_title"), onBack = onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -1718,36 +1657,20 @@ private fun SettingsScreen(
         Spacer(Modifier.height(20.dp))
         QazSectionHeader(icon = Icons.Default.GraphicEq, title = com.example.transcriber.ui.t("settings_models"))
         com.example.transcriber.ui.ModelManagementCard(
-            title = com.example.transcriber.ui.t("model_small"),
-            subtitle = com.example.transcriber.ui.t("model_small_subtitle"),
-            isDownloaded = isSmallDownloaded,
-            sizeBytes = smallModelSize,
-            state = smallModelState,
-            progress = smallProgress, downloadedBytes = smallDownloaded, totalBytes = smallTotal,
-            speedBps = smallSpeed, etaSec = smallEta,
+            title = com.example.transcriber.ui.t("model_v2"),
+            subtitle = com.example.transcriber.ui.t("model_v2_subtitle"),
+            isDownloaded = isModelDownloaded,
+            sizeBytes = modelSize,
+            state = modelState,
+            progress = progress, downloadedBytes = downloadedBytes, totalBytes = totalBytes,
+            speedBps = speedBps, etaSec = etaSec,
             errorMessage = downloadError,
-            isActive = isSmallDownloaded && selectedModel == SMALL_MODEL,
-            onSelect = if (isSmallDownloaded) { { onModelSelected(SMALL_MODEL) } } else null,
-            onDownload = onDownloadSmall,
-            onCancel = onCancelSmall,
-            onRetry = onRetrySmall,
-            onDelete = { showDeleteSmallDialog = true }
-        )
-        com.example.transcriber.ui.ModelManagementCard(
-            title = com.example.transcriber.ui.t("model_large"),
-            subtitle = com.example.transcriber.ui.t("model_large_subtitle"),
-            isDownloaded = isLargeDownloaded,
-            sizeBytes = largeModelSize,
-            state = largeModelState,
-            progress = largeProgress, downloadedBytes = largeDownloaded, totalBytes = largeTotal,
-            speedBps = largeSpeed, etaSec = largeEta,
-            errorMessage = downloadError,
-            isActive = isLargeDownloaded && selectedModel == LARGE_MODEL,
-            onSelect = if (isLargeDownloaded) { { onModelSelected(LARGE_MODEL) } } else null,
-            onDownload = onDownloadLarge,
-            onCancel = onCancelLarge,
-            onRetry = onRetryLarge,
-            onDelete = { showDeleteLargeDialog = true }
+            isActive = isModelDownloaded,
+            onSelect = null,
+            onDownload = onDownload,
+            onCancel = onCancel,
+            onRetry = onRetry,
+            onDelete = { showDeleteDialog = true }
         )
         Spacer(Modifier.height(20.dp))
         QazSectionHeader(icon = Icons.Default.Person, title = com.example.transcriber.ui.t("settings_account"))
@@ -1817,30 +1740,17 @@ private fun SettingsScreen(
         Spacer(Modifier.height(16.dp))
         QazBottomBar(active = HomeNav.Settings, onRecord = onOpenRecord, onHistory = onOpenHistory, onMore = onOpenMore, onSettings = { })
     }
-    if (showDeleteSmallDialog) {
+    if (showDeleteDialog) {
         androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showDeleteSmallDialog = false },
-            title = { Text(com.example.transcriber.ui.t("model_delete_small")) },
-            text = { Text(com.example.transcriber.ui.t("model_delete_text", com.example.transcriber.ui.formatMb(smallModelSize))) },
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text(com.example.transcriber.ui.t("model_delete_v2")) },
+            text = { Text(com.example.transcriber.ui.t("model_delete_text", com.example.transcriber.ui.formatMb(modelSize))) },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { showDeleteSmallDialog = false; onDeleteSmall() }) {
+                androidx.compose.material3.TextButton(onClick = { showDeleteDialog = false; onDelete() }) {
                     Text(com.example.transcriber.ui.t("delete"), color = c.error)
                 }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { showDeleteSmallDialog = false }) { Text(com.example.transcriber.ui.t("cancel")) } }
-        )
-    }
-    if (showDeleteLargeDialog) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showDeleteLargeDialog = false },
-            title = { Text(com.example.transcriber.ui.t("model_delete_large")) },
-            text = { Text(com.example.transcriber.ui.t("model_delete_text", com.example.transcriber.ui.formatMb(largeModelSize))) },
-            confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { showDeleteLargeDialog = false; onDeleteLarge() }) {
-                    Text(com.example.transcriber.ui.t("delete"), color = c.error)
-                }
-            },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { showDeleteLargeDialog = false }) { Text(com.example.transcriber.ui.t("cancel")) } }
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { showDeleteDialog = false }) { Text(com.example.transcriber.ui.t("cancel")) } }
         )
     }
 }

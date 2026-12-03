@@ -49,7 +49,7 @@ class TranscriptionWorker(
             ?: return@withContext Result.failure()
         val sourceUriStr = inputData.getString(KEY_SOURCE_URI)
             ?: return@withContext Result.failure()
-        val model = inputData.getString(KEY_MODEL) ?: "small"
+        val model = inputData.getString(KEY_MODEL) ?: "v2"
         val sourceUri = Uri.parse(sourceUriStr)
 
         val session = repo.getById(sessionId) ?: return@withContext Result.failure()
@@ -64,13 +64,15 @@ class TranscriptionWorker(
             // Движок и mel-экстрактор создаются внутри воркера — не зависят от Activity.
             val engine = GigaAMEngine(applicationContext).also { engine = it }
             val mel = MelSpectrogram(applicationContext).also { it.loadFilters("mel_filters.json") }
-            val modelFileName = if (model == "large") ModelStorage.LARGE_MODEL else ModelStorage.SMALL_MODEL
-            val modelFile = ModelStorage.modelFile(applicationContext, modelFileName)
-            if (!modelFile.exists()) {
+            if (!ModelStorage.isModelReady(applicationContext)) {
                 repo.updateStatus(sessionId, TranscriptionStatus.ERROR, "Модель не скачана на устройстве")
                 return@withContext Result.failure()
             }
-            val loadResult = engine.loadModel(modelFile, "vocab.json")
+            val loadResult = engine.loadModel(
+                ModelStorage.modelFile(applicationContext, ModelStorage.ENCODER_MODEL),
+                ModelStorage.modelFile(applicationContext, ModelStorage.DECODER_MODEL),
+                ModelStorage.modelFile(applicationContext, ModelStorage.JOINT_MODEL)
+            )
             if (loadResult !is GigaAMEngine.ModelLoadResult.Success) {
                 engine.close()
                 repo.updateStatus(
