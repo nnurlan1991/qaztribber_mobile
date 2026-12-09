@@ -1969,7 +1969,7 @@
       "label": ".close()",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
-      "source_location": "L295",
+      "source_location": "L286",
       "id": "transcriber_gigaamengine_gigaamengine_close",
       "community": 38,
       "norm_label": ".close()"
@@ -1978,7 +1978,7 @@
       "label": ".loadPieces()",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
-      "source_location": "L306",
+      "source_location": "L297",
       "id": "transcriber_gigaamengine_gigaamengine_loadpieces",
       "community": 38,
       "norm_label": ".loadpieces()"
@@ -1987,7 +1987,7 @@
       "label": "ModelLoadResult",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
-      "source_location": "L314",
+      "source_location": "L305",
       "id": "transcriber_gigaamengine_modelloadresult",
       "community": 38,
       "norm_label": "modelloadresult"
@@ -1996,7 +1996,7 @@
       "label": "Success",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
-      "source_location": "L315",
+      "source_location": "L306",
       "id": "transcriber_gigaamengine_success",
       "community": 38,
       "norm_label": "success"
@@ -2005,7 +2005,7 @@
       "label": "Failure",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
-      "source_location": "L316",
+      "source_location": "L307",
       "id": "transcriber_gigaamengine_failure",
       "community": 38,
       "norm_label": "failure"
@@ -2014,7 +2014,7 @@
       "label": "RnntText",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
-      "source_location": "L327",
+      "source_location": "L318",
       "id": "transcriber_gigaamengine_rnnttext",
       "community": 38,
       "norm_label": "rnnttext"
@@ -2023,7 +2023,7 @@
       "label": ".decode()",
       "file_type": "code",
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
-      "source_location": "L328",
+      "source_location": "L319",
       "id": "transcriber_gigaamengine_rnnttext_decode",
       "community": 38,
       "norm_label": ".decode()"
@@ -5215,9 +5215,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L42",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "convert_gigaam_v2_py",
-      "target": "qaztribber_mobile_convert_gigaam_v2_quantize_android_safe",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_quantize_android_safe"
     },
     {
       "relation": "contains",
@@ -5225,9 +5225,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L51",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "convert_gigaam_v2_py",
-      "target": "qaztribber_mobile_convert_gigaam_v2_export_sidecars",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_export_sidecars"
     },
     {
       "relation": "contains",
@@ -5235,9 +5235,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L80",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "convert_gigaam_v2_py",
-      "target": "qaztribber_mobile_convert_gigaam_v2_detokenize_simple",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_detokenize_simple"
     },
     {
       "relation": "contains",
@@ -5245,9 +5245,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L91",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "convert_gigaam_v2_py",
-      "target": "qaztribber_mobile_convert_gigaam_v2_make_speech_wav",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_make_speech_wav"
     },
     {
       "relation": "contains",
@@ -5255,9 +5255,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L101",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "convert_gigaam_v2_py",
-      "target": "qaztribber_mobile_convert_gigaam_v2_parity_test",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_parity_test"
     },
     {
       "relation": "contains",
@@ -5265,9 +5265,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L168",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "convert_gigaam_v2_py",
-      "target": "qaztribber_mobile_convert_gigaam_v2_main",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_main"
     },
     {
       "relation": "rationale_for",
@@ -5275,9 +5275,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_convert_gigaam_v2_rationale_1",
-      "target": "convert_gigaam_v2_py",
-      "confidence_score": 1.0
+      "target": "convert_gigaam_v2_py"
     },
     {
       "relation": "calls",
@@ -5286,9 +5286,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L200",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_convert_gigaam_v2_main",
-      "target": "qaztribber_mobile_convert_gigaam_v2_quantize_android_safe",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_quantize_android_safe"
     },
     {
       "relation": "calls",
@@ -5297,9 +5297,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L179",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_convert_gigaam_v2_main",
-      "target": "qaztribber_mobile_convert_gigaam_v2_export_sidecars",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_export_sidecars"
     },
     {
       "relation": "calls",
@@ -5308,9 +5308,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L160",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_convert_gigaam_v2_parity_test",
-      "target": "qaztribber_mobile_convert_gigaam_v2_detokenize_simple",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_detokenize_simple"
     },
     {
       "relation": "calls",
@@ -5319,9 +5319,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L109",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_convert_gigaam_v2_parity_test",
-      "target": "qaztribber_mobile_convert_gigaam_v2_make_speech_wav",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_make_speech_wav"
     },
     {
       "relation": "calls",
@@ -5330,9 +5330,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L210",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_convert_gigaam_v2_main",
-      "target": "qaztribber_mobile_convert_gigaam_v2_parity_test",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_parity_test"
     },
     {
       "relation": "rationale_for",
@@ -5340,9 +5340,9 @@
       "source_file": "convert_gigaam_v2.py",
       "source_location": "L102",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_convert_gigaam_v2_rationale_102",
-      "target": "qaztribber_mobile_convert_gigaam_v2_parity_test",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_convert_gigaam_v2_parity_test"
     },
     {
       "relation": "calls",
@@ -5525,9 +5525,9 @@
       "source_file": "modeling_gigaam_export.py",
       "source_location": "L9",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "modeling_gigaam_export_py",
-      "target": "qaztribber_mobile_modeling_gigaam_export_jointtail",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_modeling_gigaam_export_jointtail"
     },
     {
       "relation": "contains",
@@ -5535,9 +5535,9 @@
       "source_file": "modeling_gigaam_export.py",
       "source_location": "L23",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "modeling_gigaam_export_py",
-      "target": "qaztribber_mobile_modeling_gigaam_export_export_head_components",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_modeling_gigaam_export_export_head_components"
     },
     {
       "relation": "rationale_for",
@@ -5545,9 +5545,9 @@
       "source_file": "modeling_gigaam_export.py",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_modeling_gigaam_export_rationale_1",
-      "target": "modeling_gigaam_export_py",
-      "confidence_score": 1.0
+      "target": "modeling_gigaam_export_py"
     },
     {
       "relation": "method",
@@ -5555,9 +5555,9 @@
       "source_file": "modeling_gigaam_export.py",
       "source_location": "L13",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_modeling_gigaam_export_jointtail",
-      "target": "qaztribber_mobile_modeling_gigaam_export_jointtail_init",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_modeling_gigaam_export_jointtail_init"
     },
     {
       "relation": "method",
@@ -5565,9 +5565,9 @@
       "source_file": "modeling_gigaam_export.py",
       "source_location": "L17",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_modeling_gigaam_export_jointtail",
-      "target": "qaztribber_mobile_modeling_gigaam_export_jointtail_forward",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_modeling_gigaam_export_jointtail_forward"
     },
     {
       "relation": "calls",
@@ -5576,9 +5576,9 @@
       "source_file": "modeling_gigaam_export.py",
       "source_location": "L29",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_modeling_gigaam_export_export_head_components",
-      "target": "qaztribber_mobile_modeling_gigaam_export_jointtail",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_modeling_gigaam_export_jointtail"
     },
     {
       "relation": "rationale_for",
@@ -5586,9 +5586,9 @@
       "source_file": "modeling_gigaam_export.py",
       "source_location": "L10",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_modeling_gigaam_export_rationale_10",
-      "target": "qaztribber_mobile_modeling_gigaam_export_jointtail",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_modeling_gigaam_export_jointtail"
     },
     {
       "relation": "rationale_for",
@@ -5596,9 +5596,9 @@
       "source_file": "modeling_gigaam_export.py",
       "source_location": "L24",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_modeling_gigaam_export_rationale_24",
-      "target": "qaztribber_mobile_modeling_gigaam_export_export_head_components",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_modeling_gigaam_export_export_head_components"
     },
     {
       "relation": "contains",
@@ -5637,9 +5637,9 @@
       "source_file": "android_app/app/src/test/java/com/example/transcriber/RnntTextTest.kt",
       "source_location": "L7",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_test_java_com_example_transcriber_rnnttexttest_kt",
-      "target": "transcriber_rnnttexttest_rnnttexttest",
-      "confidence_score": 1.0
+      "target": "transcriber_rnnttexttest_rnnttexttest"
     },
     {
       "relation": "method",
@@ -5647,9 +5647,9 @@
       "source_file": "android_app/app/src/test/java/com/example/transcriber/RnntTextTest.kt",
       "source_location": "L18",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_rnnttexttest_rnnttexttest",
-      "target": "transcriber_rnnttexttest_rnnttexttest_joins_pieces_and_converts_underscores_to_spaces",
-      "confidence_score": 1.0
+      "target": "transcriber_rnnttexttest_rnnttexttest_joins_pieces_and_converts_underscores_to_spaces"
     },
     {
       "relation": "method",
@@ -5657,9 +5657,9 @@
       "source_file": "android_app/app/src/test/java/com/example/transcriber/RnntTextTest.kt",
       "source_location": "L23",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_rnnttexttest_rnnttexttest",
-      "target": "transcriber_rnnttexttest_rnnttexttest_skips_special_tokens_and_out_of_range_ids",
-      "confidence_score": 1.0
+      "target": "transcriber_rnnttexttest_rnnttexttest_skips_special_tokens_and_out_of_range_ids"
     },
     {
       "relation": "method",
@@ -5667,9 +5667,9 @@
       "source_file": "android_app/app/src/test/java/com/example/transcriber/RnntTextTest.kt",
       "source_location": "L28",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_rnnttexttest_rnnttexttest",
-      "target": "transcriber_rnnttexttest_rnnttexttest_empty_input_gives_empty_string",
-      "confidence_score": 1.0
+      "target": "transcriber_rnnttexttest_rnnttexttest_empty_input_gives_empty_string"
     },
     {
       "relation": "method",
@@ -5677,9 +5677,9 @@
       "source_file": "android_app/app/src/test/java/com/example/transcriber/RnntTextTest.kt",
       "source_location": "L33",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_rnnttexttest_rnnttexttest",
-      "target": "transcriber_rnnttexttest_rnnttexttest_lone_underscore_piece_is_a_space_leading_spaces_trimmed",
-      "confidence_score": 1.0
+      "target": "transcriber_rnnttexttest_rnnttexttest_lone_underscore_piece_is_a_space_leading_spaces_trimmed"
     },
     {
       "relation": "contains",
@@ -10304,9 +10304,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelDownloadManager.kt",
       "source_location": "L127",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_modeldownloadmanager_modeldownloadmanager",
-      "target": "transcriber_modeldownloadmanager_modeldownloadmanager_isdownloading",
-      "confidence_score": 1.0
+      "target": "transcriber_modeldownloadmanager_modeldownloadmanager_isdownloading"
     },
     {
       "relation": "method",
@@ -10508,9 +10508,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L216",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_java_com_example_transcriber_gigaamengine_kt",
-      "target": "transcriber_gigaamengine_decoderstate",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_decoderstate"
     },
     {
       "relation": "contains",
@@ -10548,9 +10548,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L327",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_java_com_example_transcriber_gigaamengine_kt",
-      "target": "transcriber_gigaamengine_rnnttext",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_rnnttext"
     },
     {
       "relation": "method",
@@ -10598,9 +10598,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L184",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine",
-      "target": "transcriber_gigaamengine_gigaamengine_greedydecode",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_greedydecode"
     },
     {
       "relation": "method",
@@ -10608,9 +10608,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L218",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine",
-      "target": "transcriber_gigaamengine_gigaamengine_rundecoder",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_rundecoder"
     },
     {
       "relation": "method",
@@ -10618,9 +10618,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L242",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine",
-      "target": "transcriber_gigaamengine_gigaamengine_runjoint",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_runjoint"
     },
     {
       "relation": "method",
@@ -10628,9 +10628,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L259",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine",
-      "target": "transcriber_gigaamengine_gigaamengine_argmax",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_argmax"
     },
     {
       "relation": "method",
@@ -10638,9 +10638,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L271",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine",
-      "target": "transcriber_gigaamengine_gigaamengine_detokenize",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_detokenize"
     },
     {
       "relation": "method",
@@ -10648,9 +10648,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L286",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine",
-      "target": "transcriber_gigaamengine_gigaamengine_flatten",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_flatten"
     },
     {
       "relation": "method",
@@ -10668,9 +10668,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L306",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine",
-      "target": "transcriber_gigaamengine_gigaamengine_loadpieces",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_loadpieces"
     },
     {
       "relation": "calls",
@@ -10730,9 +10730,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L47",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine_loadmodel",
-      "target": "transcriber_gigaamengine_gigaamengine_loadpieces",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_loadpieces"
     },
     {
       "relation": "calls",
@@ -10818,9 +10818,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L171",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine_transcribe",
-      "target": "transcriber_gigaamengine_gigaamengine_greedydecode",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_greedydecode"
     },
     {
       "relation": "calls",
@@ -10829,9 +10829,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L191",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine_greedydecode",
-      "target": "transcriber_gigaamengine_gigaamengine_rundecoder",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_rundecoder"
     },
     {
       "relation": "calls",
@@ -10840,9 +10840,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L198",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine_greedydecode",
-      "target": "transcriber_gigaamengine_gigaamengine_runjoint",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_runjoint"
     },
     {
       "relation": "calls",
@@ -10851,9 +10851,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L199",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine_greedydecode",
-      "target": "transcriber_gigaamengine_gigaamengine_argmax",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_argmax"
     },
     {
       "relation": "calls",
@@ -10862,9 +10862,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L213",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine_greedydecode",
-      "target": "transcriber_gigaamengine_gigaamengine_detokenize",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_detokenize"
     },
     {
       "relation": "calls",
@@ -10873,9 +10873,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L235",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine_rundecoder",
-      "target": "transcriber_gigaamengine_decoderstate",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_decoderstate"
     },
     {
       "relation": "calls",
@@ -10884,9 +10884,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L232",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine_rundecoder",
-      "target": "transcriber_gigaamengine_gigaamengine_flatten",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_gigaamengine_flatten"
     },
     {
       "relation": "calls",
@@ -10895,9 +10895,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L271",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_gigaamengine_detokenize",
-      "target": "transcriber_gigaamengine_rnnttext_decode",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_rnnttext_decode"
     },
     {
       "relation": "method",
@@ -10905,9 +10905,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/GigaAMEngine.kt",
       "source_location": "L328",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_gigaamengine_rnnttext",
-      "target": "transcriber_gigaamengine_rnnttext_decode",
-      "confidence_score": 1.0
+      "target": "transcriber_gigaamengine_rnnttext_decode"
     },
     {
       "relation": "contains",
@@ -12385,9 +12385,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L43",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_modelstorage_modelstorage",
-      "target": "transcriber_modelstorage_modelstorage_ismodelready",
-      "confidence_score": 1.0
+      "target": "transcriber_modelstorage_modelstorage_ismodelready"
     },
     {
       "relation": "method",
@@ -12405,9 +12405,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L51",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_modelstorage_modelstorage",
-      "target": "transcriber_modelstorage_modelstorage_cleanuplegacymodels",
-      "confidence_score": 1.0
+      "target": "transcriber_modelstorage_modelstorage_cleanuplegacymodels"
     },
     {
       "relation": "method",
@@ -12481,9 +12481,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L53",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_modelstorage_modelstorage_cleanuplegacymodels",
-      "target": "transcriber_modelstorage_modelstorage_modelfile",
-      "confidence_score": 1.0
+      "target": "transcriber_modelstorage_modelstorage_modelfile"
     },
     {
       "relation": "calls",
@@ -12492,9 +12492,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L44",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_modelstorage_modelstorage_ismodelready",
-      "target": "transcriber_modelstorage_modelstorage_ismodeldownloaded",
-      "confidence_score": 1.0
+      "target": "transcriber_modelstorage_modelstorage_ismodeldownloaded"
     },
     {
       "relation": "calls",
@@ -12525,9 +12525,9 @@
       "source_file": "android_app/app/src/main/java/com/example/transcriber/ModelStorage.kt",
       "source_location": "L54",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "transcriber_modelstorage_modelstorage_cleanuplegacymodels",
-      "target": "transcriber_modelstorage_modelstorage_partfile",
-      "confidence_score": 1.0
+      "target": "transcriber_modelstorage_modelstorage_partfile"
     },
     {
       "relation": "contains",
@@ -15645,9 +15645,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_auto",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_auto"
     },
     {
       "relation": "contains",
@@ -15655,9 +15655,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_ru",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_ru"
     },
     {
       "relation": "contains",
@@ -15665,9 +15665,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_en",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_en"
     },
     {
       "relation": "contains",
@@ -15675,9 +15675,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_kk",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_kk"
     },
     {
       "relation": "contains",
@@ -15685,9 +15685,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_ky",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_ky"
     },
     {
       "relation": "contains",
@@ -15695,9 +15695,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_uz",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_uz"
     },
     {
       "relation": "contains",
@@ -15705,9 +15705,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_be",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_be"
     },
     {
       "relation": "contains",
@@ -15715,9 +15715,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_fr",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_fr"
     },
     {
       "relation": "contains",
@@ -15725,9 +15725,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_es",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_es"
     },
     {
       "relation": "contains",
@@ -15735,9 +15735,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_ba",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_ba"
     },
     {
       "relation": "contains",
@@ -15745,9 +15745,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_ka",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_ka"
     },
     {
       "relation": "contains",
@@ -15755,9 +15755,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_hy",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_hy"
     },
     {
       "relation": "contains",
@@ -15765,9 +15765,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_ro",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_ro"
     },
     {
       "relation": "contains",
@@ -15775,9 +15775,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_tk",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_tk"
     },
     {
       "relation": "contains",
@@ -15785,9 +15785,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_az",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_az"
     },
     {
       "relation": "contains",
@@ -15795,9 +15795,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_tg",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_tg"
     },
     {
       "relation": "contains",
@@ -15805,9 +15805,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_de",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_de"
     },
     {
       "relation": "contains",
@@ -15815,9 +15815,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_it",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_it"
     },
     {
       "relation": "contains",
@@ -15825,9 +15825,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_nl",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_nl"
     },
     {
       "relation": "contains",
@@ -15835,9 +15835,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_pl",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_pl"
     },
     {
       "relation": "contains",
@@ -15845,9 +15845,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_pt",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_pt"
     },
     {
       "relation": "contains",
@@ -15855,9 +15855,9 @@
       "source_file": "android_app/app/src/main/assets/lang_vectors.json",
       "source_location": "L1",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "android_app_app_src_main_assets_lang_vectors_json",
-      "target": "assets_lang_vectors_tt",
-      "confidence_score": 1.0
+      "target": "assets_lang_vectors_tt"
     },
     {
       "relation": "contains",
@@ -16175,9 +16175,9 @@
       "source_file": "CLAUDE.md",
       "source_location": "L138",
       "weight": 1.0,
+      "confidence_score": 1.0,
       "source": "qaztribber_mobile_claude_claude_md",
-      "target": "qaztribber_mobile_claude_\u043c\u043e\u0434\u0435\u043b\u044c",
-      "confidence_score": 1.0
+      "target": "qaztribber_mobile_claude_\u043c\u043e\u0434\u0435\u043b\u044c"
     },
     {
       "relation": "contains",
@@ -16503,5 +16503,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "ae71c6116f79f376ffa5aa4b704a54108f49f6e1"
+  "built_at_commit": "35855e8100b903e677622f9c1c0c40f212615d9e"
 }

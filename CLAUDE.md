@@ -174,7 +174,7 @@ when {
 Когда будешь делать релиз в гитхаб — обязательно выполни команду для обновления APK-ссылки (нужно чтобы люди могли скачивать APK из релиза):
 
 ```bash
-gh release upload v2.0 path/to/QazTriber-v2.0.apk --clobber
+gh release upload v2.2 path/to/QazTriber.apk --clobber
 ```
 
-Заменить `v2.0` на актуальный номер версии при новом релизе. Флаг `--clobber` перезаписывает существующий APK.
+Имя APK-файла в релизе — всегда `QazTriber.apk` (без версии): лендинг ссылается на `https://github.com/nnurlan1991/qaztribber_mobile/releases/latest/download/QazTriber.apk` и всегда тянет последний релиз. Тег релиза (`v2.2`) заменять на актуальный, имя файла — нет. APK подписывать debug-keystore (`~/.android/debug.keystore`, тот же сертификат, что у всех прошлых релизов).

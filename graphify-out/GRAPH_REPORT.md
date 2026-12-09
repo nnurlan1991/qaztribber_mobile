@@ -1,7 +1,7 @@
-# Graph Report - qaztribber_mobile  (2026-12-03)
+# Graph Report - qaztribber_mobile  (2026-12-09)
 
 ## Corpus Check
-- 73 files · ~147,543 words
+- 73 files · ~147,499 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ae71c611`
+- Built from commit: `35855e81`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

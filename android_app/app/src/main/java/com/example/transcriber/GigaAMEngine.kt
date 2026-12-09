@@ -228,10 +228,10 @@ class GigaAMEngine(context: Context) {
                     longArrayOf(lstmLayers.toLong(), 1, predHidden.toLong())
                 ).use { ciTensor ->
                     decoder.run(mapOf("x" to xTensor, "hi" to hiTensor, "ci" to ciTensor)).use { results ->
-                        // dec [1,1,P], ho [L,1,P], co [L,1,P]
+                        // dec [1,1,P], ho [L,1,P], co [L,1,P] — все 3D
                         val g = flatten(results[0].value as Array<Array<FloatArray>>)
-                        val ho2 = flatten(results[1].value as Array<Array<Array<FloatArray>>>)
-                        val co2 = flatten(results[2].value as Array<Array<Array<FloatArray>>>)
+                        val ho2 = flatten(results[1].value as Array<Array<FloatArray>>)
+                        val co2 = flatten(results[2].value as Array<Array<FloatArray>>)
                         return DecoderState(g, ho2, co2)
                     }
                 }
@@ -280,15 +280,6 @@ class GigaAMEngine(context: Context) {
                 out[idx++] = v
             }
         }
-        return out
-    }
-
-    private fun flatten(nested: Array<Array<Array<FloatArray>>>): FloatArray {
-        var count = 0
-        for (layer in nested) for (batch in layer) count += batch[0].size
-        val out = FloatArray(count)
-        var idx = 0
-        for (layer in nested) for (batch in layer) for (v in batch[0]) out[idx++] = v
         return out
     }
 
